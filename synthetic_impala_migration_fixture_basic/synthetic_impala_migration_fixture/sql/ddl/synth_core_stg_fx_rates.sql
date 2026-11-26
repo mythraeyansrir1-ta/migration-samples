@@ -1,0 +1,9 @@
+CREATE EXTERNAL TABLE IF NOT EXISTS SYNTH_CORE.stg_fx_rates (
+  record_id STRING,
+  customer_id STRING,
+  account_id STRING,
+  event_ts TIMESTAMP,
+  amount DECIMAL(18,2),
+  status STRING
+)  STORED AS TEXTFILE
+LOCATION '/warehouse/synthetic/synth_core/stg_fx_rates';

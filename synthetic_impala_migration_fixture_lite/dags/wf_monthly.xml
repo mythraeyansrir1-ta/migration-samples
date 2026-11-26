@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Month-end: Impala marts, Hive maintenance, exports. Submitted on demand with runDt = month end. -->
+<workflow-app name="minimart-monthly-${runDt}" xmlns="uri:oozie:workflow:0.5">
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+    </global>
+    <credentials>
+        <credential name="hs2" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="impala-monthly"/>
+
+    <action name="impala-monthly">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>ops_checks.sh</exec>
+            <argument>run-impala</argument>
+            <argument>sql/marts/mart_monthly_impala.sql</argument>
+            <argument>${runDt}</argument>
+            <file>${appPath}/scripts/ops_checks.sh#ops_checks.sh</file>
+            <file>${appPath}/sql/marts/mart_monthly_impala.sql#sql/marts/mart_monthly_impala.sql</file>
+        </shell>
+        <ok to="maintenance"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="maintenance" cred="hs2">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/maintenance.hql</script>
+            <param>run_dt=${runDt}</param>
+            <param>retain_from=${retainFrom}</param>
+        </hive2>
+        <ok to="exports"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="exports">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>spark_submit_job.sh</exec>
+            <argument>src/minimart/reporting/exports.py</argument>
+            <argument>${runDt}</argument>
+            <file>${appPath}/scripts/spark_submit_job.sh#spark_submit_job.sh</file>
+        </shell>
+        <ok to="end"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>minimart monthly failed: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+    <end name="end"/>
+</workflow-app>

@@ -1,0 +1,6 @@
+environment: test
+warehouse: /warehouse/synthetic/test
+jdbc_url: jdbc:fake://CHANGE_ME
+thresholds:
+  risk_high: 65
+  risk_medium: 35

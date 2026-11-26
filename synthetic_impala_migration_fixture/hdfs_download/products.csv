@@ -1,0 +1,6 @@
+"product_code","product_name","product_family","interest_rate","annual_fee","launch_date","is_active"
+"CC_STD","Standard Card","CARDS","0.1990","0.00","2015-01-01","Y"
+"CC_GOLD","Gold Card, Rewards","CARDS","0.2190","95.00","2017-05-01","Y"
+"LOAN_PERS","Personal Loan","LOANS","0.0890","0.00","2016-02-15","Y"
+"SAV_PLUS","Savings Plus","DEPOSITS","0.0150","0.00","2019-09-01","Y"
+"CC_LEGACY","Legacy ""Classic"" Card","CARDS","0.2490","25.00","2009-03-01","N"

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hourly monitoring, time-triggered only.
+     Synthetic Oozie coordinator; submit via scripts/run_oozie_job.sh. -->
+<coordinator-app name="synthmart_monitoring_hourly" frequency="${coord:hours(1)}" start="${coordStart}" end="${coordEnd}"
+                 timezone="${coordTimezone}" xmlns="uri:oozie:coordinator:0.4">
+    <controls>
+        <timeout>${coordTimeoutMinutes}</timeout>
+        <concurrency>${coordConcurrency}</concurrency>
+        <execution>FIFO</execution>
+        <throttle>${coordThrottle}</throttle>
+    </controls>
+    <action>
+        <workflow>
+            <app-path>${appPath}/dags/wf_monitoring.xml</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>dryRun</name><value>0</value></property>
+            </configuration>
+        </workflow>
+    </action>
+</coordinator-app>

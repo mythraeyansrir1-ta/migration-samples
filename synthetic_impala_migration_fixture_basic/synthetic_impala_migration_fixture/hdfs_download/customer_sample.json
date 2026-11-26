@@ -1,0 +1,17 @@
+[
+  {
+    "customer_id": "C001",
+    "segment": "MASS",
+    "active": true
+  },
+  {
+    "customer_id": "C002",
+    "segment": null,
+    "active": false
+  },
+  {
+    "customer_id": "C003",
+    "segment": "PREMIUM",
+    "active": true
+  }
+]

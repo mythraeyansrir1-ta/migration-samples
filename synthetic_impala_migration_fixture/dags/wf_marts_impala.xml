@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reporting marts (Spark + Hive + Impala) and Impala metadata refresh.
+     Synthetic Oozie workflow. Properties come from config/job.properties. -->
+<workflow-app name="synthmart_marts_impala" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>dryRun</name><value>1</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+    </parameters>
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+    <start to="marts_fork"/>
+
+    <fork name="marts_fork">
+        <path start="spark_marts"/>
+        <path start="customer_360"/>
+        <path start="application_funnel"/>
+    </fork>
+
+    <action name="spark_marts" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_spark_marts</name>
+            <jar>${appPath}/src/synthmart/analytics/run_marts.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="marts_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="customer_360" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_customer_360</name>
+            <jar>${appPath}/src/synthmart/analytics/customer_360_builder.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="marts_join"/>
+        <error to="customer_360_ctas_fallback"/>
+    </action>
+
+    <action name="customer_360_ctas_fallback" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/marts/mart_customer_360_ctas.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="marts_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="application_funnel" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/marts/mart_application_funnel.hql</script>
+            <param>start_date=${monthStart}</param>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="marts_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <join name="marts_join" to="product_perf_impala"/>
+
+    <action name="product_perf_impala">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>impala-shell</exec>
+            <argument>-i</argument>
+            <argument>${impalaHost}</argument>
+            <argument>-k</argument>
+            <argument>--ssl</argument>
+            <argument>--var=month_key=${monthKey}</argument>
+            <argument>--var=month_start=${monthStart}</argument>
+            <argument>--var=month_end=${runDate}</argument>
+            <argument>-f</argument>
+            <argument>mart_agg_monthly_product_perf_impala.sql</argument>
+            <file>${appPath}/sql/marts/mart_agg_monthly_product_perf_impala.sql#mart_agg_monthly_product_perf_impala.sql</file>
+        </shell>
+        <ok to="impala_refresh"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${360 * MINUTES}</sla:should-end>
+            <sla:max-duration>${60 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaAlertEmail}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="impala_refresh">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>impala_refresh_marts.sh</exec>
+            <argument>${runDate}</argument>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/impala_refresh_marts.sh#impala_refresh_marts.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <file>${appPath}/sql/maintenance/refresh_marts_impala.sql#refresh_marts_impala.sql</file>
+            <capture-output/>
+        </shell>
+        <ok to="impala_stats"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="impala_stats">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>impala_compute_stats.sh</exec>
+            <argument>${runDate}</argument>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/impala_compute_stats.sh#impala_compute_stats.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <file>${appPath}/sql/maintenance/compute_stats_marts_impala.sql#compute_stats_marts_impala.sql</file>
+            <capture-output/>
+        </shell>
+        <ok to="export_customer_360"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="export_customer_360" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_export_customer_360</name>
+            <jar>${appPath}/src/synthmart/ingestion/jdbc_export_customer_360.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${notifyEmail}</to>
+            <subject>[synthmart] marts_impala failed for ${runDate}</subject>
+            <body>Workflow ${wf:id()} failed at ${wf:lastErrorNode()}: ${wf:errorMessage(wf:lastErrorNode())}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>marts_impala failed, error message[${wf:errorMessage(wf:lastErrorNode())}]</message>
+    </kill>
+
+    <end name="end"/>
+</workflow-app>

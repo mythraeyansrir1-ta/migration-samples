@@ -1,0 +1,26 @@
+source_file,input_tables,input_paths,output_tables,output_paths,upstream_dependencies,pipeline,transformation_description
+src/ingestion/csv_ingest.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.csv_ingest_out,,,,CSV ingestion with schema enforcement and quarantine
+src/ingestion/jdbc_extract.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.jdbc_extract_out,,,,JDBC extraction with watermark controls
+src/ingestion/json_events.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.json_events_out,,,,JSON parsing and malformed record quarantine
+src/ingestion/avro_reader.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.avro_reader_out,,,,Avro ingestion and schema compatibility checks
+src/data_engineering/transaction_normalize.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.transaction_normalize_out,,,,Normalize transaction records and timestamps
+src/data_engineering/merchant_enrichment.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.merchant_enrichment_out,,,,Merchant category and risk enrichment
+src/data_engineering/account_resolution.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.account_resolution_out,,,,Resolve account/customer links with conflict rules
+src/data_engineering/transaction_dedup.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.transaction_dedup_out,,,,Deduplicate using business keys and source priority
+src/features/transaction_features.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.transaction_features_out,,,,Rolling transaction features by customer
+src/features/customer_activity.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.customer_activity_out,,,,Customer activity windows and recency features
+src/features/product_features.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.product_features_out,,,,Product ownership and utilization features
+src/features/identity_resolution.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.identity_resolution_out,,,,Probabilistic identity resolution candidate scoring
+src/analytics/monthly_spend.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.monthly_spend_out,,,,Monthly customer spend analytics
+src/analytics/lifecycle.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.lifecycle_out,,,,Lifecycle classification based on engagement
+src/analytics/portfolio_metrics.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.portfolio_metrics_out,,,,Portfolio concentration and exposure measures
+src/analytics/cohort_retention.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.cohort_retention_out,,,,Monthly cohort retention calculations
+src/scoring/transaction_risk.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.transaction_risk_out,,,,Multi-factor transaction risk scoring
+src/scoring/customer_risk.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.customer_risk_out,,,,Customer risk aggregation and override precedence
+src/scoring/application_eligibility.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.application_eligibility_out,,,,Eligibility decisions with policy thresholds
+src/scoring/case_priority.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.case_priority_out,,,,Case prioritization with severity and aging
+src/monitoring/quality_rules.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.quality_rules_out,,,,Reusable data-quality checks
+src/monitoring/reconciliation.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.reconciliation_out,,,,Source-to-target reconciliation metrics
+src/monitoring/late_arrivals.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.late_arrivals_out,,,,Late-arrival tracking and reprocessing window
+src/reporting/daily_summary.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.daily_summary_out,,,,Daily operational reporting
+src/reporting/portfolio_report.py,SYNTH_CORE.fact_transaction,,SYNTH_FEATURES.portfolio_report_out,,,,Portfolio rollups for reporting

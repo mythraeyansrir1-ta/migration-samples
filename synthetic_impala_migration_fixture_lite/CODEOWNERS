@@ -1,0 +1,7 @@
+# Fictional team handles.
+*                          @minimart-example/data-eng
+/src/minimart/features/    @minimart-example/risk-models
+/src/minimart/scoring/     @minimart-example/risk-models
+/src/minimart/reporting/   @minimart-example/bi
+/sql/marts/                @minimart-example/bi @minimart-example/data-eng
+/dags/                     @minimart-example/platform

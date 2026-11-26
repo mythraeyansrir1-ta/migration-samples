@@ -1,0 +1,29 @@
+[
+  {
+    "id": "POS-RDD-01",
+    "category": "RDD",
+    "file_path": "src/ingestion/rdd_parser.py",
+    "construct": "RDD.map/reduceByKey",
+    "description": "Irregular text parsing and keyed aggregation",
+    "expected_classification": "positive",
+    "why_relevant": "RDD semantics require migration review"
+  },
+  {
+    "id": "NEG-COMMENT-01",
+    "category": "HDFS",
+    "file_path": "docs/migration_constructs.md",
+    "construct": "HDFS mention",
+    "description": "Documentation mentions HDFS only",
+    "expected_classification": "negative",
+    "why_relevant": "Scanner should avoid comment/document false positives"
+  },
+  {
+    "id": "POS-UDF-01",
+    "category": "UDF",
+    "file_path": "src/features/udf_features.py",
+    "construct": "Python UDF",
+    "description": "UDF applies categorization logic",
+    "expected_classification": "positive",
+    "why_relevant": "UDF migration candidate"
+  }
+]

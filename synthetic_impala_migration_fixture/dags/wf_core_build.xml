@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Core build: dimensions, facts, snapshots, reconciliation, statistics.
+     Synthetic Oozie workflow. Properties come from config/job.properties. -->
+<workflow-app name="synthmart_core_build" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>dryRun</name><value>1</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+    </parameters>
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+    <start to="core_build"/>
+
+    <action name="core_build" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_core_build</name>
+            <jar>${appPath}/src/synthmart/data_engineering/run_core_build.py</jar>
+            <spark-opts>--num-executors 40 --executor-cores 4 --executor-memory 12g --driver-memory 6g --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="reconcile"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${240 * MINUTES}</sla:should-end>
+            <sla:max-duration>${180 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaAlertEmail}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="reconcile" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_reconcile</name>
+            <jar>${appPath}/src/synthmart/data_engineering/reconciliation.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="row_count_check"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="row_count_check" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/audit_row_count_check.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="analyze_core"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="analyze_core" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/analyze_core_tables.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="is_month_end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="is_month_end">
+        <switch>
+            <case to="compact_small_files">${wf:conf('isMonthEnd') eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="compact_small_files" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/concatenate_small_files.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${notifyEmail}</to>
+            <subject>[synthmart] core_build failed for ${runDate}</subject>
+            <body>Workflow ${wf:id()} failed at ${wf:lastErrorNode()}: ${wf:errorMessage(wf:lastErrorNode())}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>core_build failed, error message[${wf:errorMessage(wf:lastErrorNode())}]</message>
+    </kill>
+
+    <end name="end"/>
+</workflow-app>

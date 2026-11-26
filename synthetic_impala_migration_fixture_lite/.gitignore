@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.tox/
+.pytest_cache/
+config/env.local
+*.keytab
+spark-warehouse/
+metastore_db/
+derby.log

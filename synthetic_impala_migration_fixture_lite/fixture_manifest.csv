@@ -1,0 +1,29 @@
+file_path,top_level_folder,file_type,constructs,intentional_risk_categories,benign_lookalike_categories,python2_only,intentionally_malformed,notes
+config/job.properties,config,properties,HDFS_PATH_LITERAL,,,N,N,
+config/spark-defaults.conf,config,conf,SPARK_CONF_LEGACY,,,N,N,
+dags/coord_daily.xml,dags,xml,HDFS_PATH_LITERAL;OOZIE_COORDINATOR,,,N,N,
+dags/wf_daily.xml,dags,xml,BEELINE_HIVE_CLI;KERBEROS_KINIT;OOZIE_WORKFLOW,,,N,N,
+dags/wf_monthly.xml,dags,xml,BEELINE_HIVE_CLI;KERBEROS_KINIT;OOZIE_WORKFLOW,,,N,N,
+scripts/ops_checks.sh,scripts,sh,HDFS_PATH_LITERAL;HDFS_SHELL;IMPALA_SHELL;BEELINE_HIVE_CLI;KERBEROS_KINIT,DYNAMIC_SQL_STRING;HARDCODED_CREDENTIAL,SPARK_SUBMIT,N,N,Fake beeline password passed on the command line with -p; Unvalidated shell arguments interpolated into a beeline query; Usage message says spark-submit is not called by this script
+scripts/spark_submit_job.sh,scripts,sh,KERBEROS_KINIT;SPARK_SUBMIT,,,N,N,
+sql/ddl/01_raw_stage.hql,sql,hql,HIVE_DDL;HIVE_SERDE;HDFS_PATH_LITERAL;AVRO_DATABRICKS_FORMAT,,,N,N,
+sql/ddl/02_core_features_audit.hql,sql,hql,HIVE_DDL;HIVE_ACID;HIVE_SERDE;HDFS_PATH_LITERAL,,,N,N,
+sql/ddl/03_mart_impala.sql,sql,sql,HIVE_DDL;HDFS_PATH_LITERAL;IMPALA_SQL,,,N,N,
+sql/maintenance/maintenance.hql,sql,hql,HIVE_DDL;HIVE_ACID;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;MSCK_REPAIR;HDFS_PATH_LITERAL,,,N,N,
+sql/marts/mart_monthly_impala.sql,sql,sql,HIVE_DDL;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;CTAS;WINDOW_FUNCTION;IMPALA_SQL,,,N,N,
+sql/staging/stg_reference_load.hql,sql,hql,INSERT_OVERWRITE;WINDOW_FUNCTION,,,N,N,
+sql/views/views.hql,sql,hql,HIVE_DDL,,,N,N,
+src/legacy/old_txn_job.py,src,py,RDD_API;SQLCONTEXT_HIVECONTEXT;SPARKCONTEXT_DIRECT;DRIVER_COLLECT;SPARK_CONF_LEGACY;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;HDFS_PATH_LITERAL;SPARK_LEGACY_API;PYTHON2_SYNTAX,PYTHON2_SYNTAX,,Y,N,"Python 2 print statements, except X, e, <>, iteritems, xrange, unicode"
+src/minimart/analytics/marts.py,src,py,BROADCAST;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;WINDOW_FUNCTION,,,N,N,
+src/minimart/common/settings.py,src,py,HDFS_PATH_LITERAL,,,N,N,
+src/minimart/common/spark_utils.py,src,py,SQLCONTEXT_HIVECONTEXT;SPARKCONTEXT_DIRECT;PYTHON_UDF;SPARK_CONF_LEGACY;DYNAMIC_PARTITION_INSERT;WINDOW_FUNCTION,,,N,N,
+src/minimart/common/sql_io.py,src,py,HIVE_DDL;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;MSCK_REPAIR;JDBC_READ;JDBC_WRITE;IMPALA_SQL;IMPALA_SHELL;BEELINE_HIVE_CLI,,,N,N,
+src/minimart/common/tables.py,src,py,HDFS_PATH_LITERAL,,,N,N,
+src/minimart/data_engineering/build_core.py,src,py,PYTHON_UDF;CACHE_PERSIST;BROADCAST;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;WINDOW_FUNCTION,,,N,N,
+src/minimart/features/risk_features.py,src,py,CACHE_PERSIST;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;WINDOW_FUNCTION;HDFS_PATH_LITERAL,NONDETERMINISTIC_LOGIC,,N,N,DataFrame.sample without a seed; persisted calibration sample differs per run
+src/minimart/ingestion/jdbc_pull_reference.py,src,py,HDFS_PATH_LITERAL;JDBC_READ,HARDCODED_CREDENTIAL,,N,N,Hard-coded fake fallback password for the ops JDBC connection
+src/minimart/ingestion/load_customers_accounts.py,src,py,PYTHON_UDF;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;MSCK_REPAIR;HDFS_PATH_LITERAL;AVRO_DATABRICKS_FORMAT,,,N,N,
+src/minimart/ingestion/load_transactions.py,src,py,RDD_API;SPARKCONTEXT_DIRECT;CACHE_PERSIST;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;HDFS_PATH_LITERAL;HADOOP_FS_JVM;SPARK_LEGACY_API,,,N,N,
+src/minimart/monitoring/dq_audit.py,src,py,HIVE_ACID;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE,,DRIVER_COLLECT,N,N,"MetricBag.collect() is a plain-Python method, not a Spark action"
+src/minimart/reporting/exports.py,src,py,TO_PANDAS;HDFS_PATH_LITERAL;JDBC_WRITE,DYNAMIC_SQL_STRING;TO_PANDAS,SPARK_SUBMIT,N,N,toPandas() on the whole customer summary mart; SQL built by %-formatting caller-supplied table and WHERE text; spark-submit only appears in help/usage text
+src/minimart/scoring/batch_score.py,src,py,RDD_API;SPARKCONTEXT_DIRECT;PANDAS_UDF_LEGACY;DRIVER_COLLECT;BROADCAST;DYNAMIC_PARTITION_INSERT;INSERT_OVERWRITE;HDFS_PATH_LITERAL,DRIVER_COLLECT,NONDETERMINISTIC_LOGIC,N,N,"collect() of the full customer feature frame to the driver for driver explanations; Champion/challenger split uses a stable md5 hash of the key, not randomness"

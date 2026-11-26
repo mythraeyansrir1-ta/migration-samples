@@ -1,0 +1,5 @@
+source_module,target_module,relationship
+src/features/transaction_features.py,src/shared/dates.py,import
+src/scoring/customer_risk.py,src/shared/risk_rules.py,import
+src/analytics/lifecycle.py,src/shared/customer_rules.py,import
+src/reporting/daily_summary.py,src/shared/reconcile.py,import

@@ -1,0 +1,3 @@
+record_id,reason,payload
+R001,missing_customer_id,T003|A003
+R002,unknown_currency,XXX

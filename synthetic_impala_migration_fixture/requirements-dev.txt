@@ -1,0 +1,5 @@
+pytest==4.6.11
+pytest-cov==2.8.1
+flake8==3.7.9
+mock==3.0.5
+nbformat==4.4.0

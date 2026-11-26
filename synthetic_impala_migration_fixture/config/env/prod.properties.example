@@ -1,0 +1,13 @@
+# Production overrides TEMPLATE. Copy to prod.properties on the edge node;
+# real values are injected by the scheduler from the secret store.
+env=prod
+queueName=analytics_batch
+hdfs.root=hdfs://synthns
+hive.jdbc.url=jdbc:hive2://hiveserver.example.invalid:10000/default;ssl=true;principal=hive/_HOST@EXAMPLE.INVALID
+impala.host=impala-coordinator.example.invalid:21000
+ops.db.user=CHANGE_ME
+ops.db.password=CHANGE_ME
+reporting.db.user=CHANGE_ME
+reporting.db.password=CHANGE_ME
+spark.executor.instances=40
+export.enabled=true

@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS SYNTH_RAW.raw_payments (
+  record_id STRING,
+  customer_id STRING,
+  account_id STRING,
+  event_ts TIMESTAMP,
+  amount DECIMAL(18,2)
+) PARTITIONED BY (load_date STRING) STORED AS PARQUET
+LOCATION '/warehouse/synthetic/synth_raw/raw_payments';

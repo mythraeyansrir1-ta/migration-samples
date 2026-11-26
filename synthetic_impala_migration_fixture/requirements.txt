@@ -1,0 +1,10 @@
+# Runtime dependencies as installed on the CDH 6 edge nodes.
+# pyspark itself comes from the cluster parcel; this pin is for local testing only.
+pyspark==2.4.8
+py4j==0.10.7
+pandas==0.25.3
+numpy==1.16.6
+pyarrow==0.15.1
+scikit-learn==0.22.2
+impyla==0.16.3
+thrift-sasl==0.4.2

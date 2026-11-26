@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Daily ingestion: ops DB extract, landing checks, staging SQL, PySpark ingestors.
+     Synthetic Oozie workflow. Properties come from config/job.properties. -->
+<workflow-app name="synthmart_ingestion_daily" xmlns="uri:oozie:workflow:0.5">
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>dryRun</name><value>1</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+    </parameters>
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+    <start to="extract_ops_db"/>
+
+    <action name="extract_ops_db" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_extract_ops_db</name>
+            <jar>${appPath}/src/synthmart/ingestion/jdbc_extract_ops_db.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="check_landing"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="check_landing">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>check_landing_success.sh</exec>
+            <argument>${runDate}</argument>
+            <argument>accounts</argument>
+            <argument>customers</argument>
+            <argument>transactions</argument>
+            <argument>applications</argument>
+            <argument>interactions</argument>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/check_landing_success.sh#check_landing_success.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <capture-output/>
+        </shell>
+        <ok to="register_partitions"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="register_partitions">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>hive_cli_msck_repair.sh</exec>
+            <argument>${runDate}</argument>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/hive_cli_msck_repair.sh#hive_cli_msck_repair.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <file>${appPath}/sql/maintenance/msck_repair_raw.hql#msck_repair_raw.hql</file>
+            <capture-output/>
+        </shell>
+        <ok to="stage_reference_fork"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <fork name="stage_reference_fork">
+        <path start="stage_products"/>
+        <path start="stage_merchants"/>
+        <path start="stage_fx_rates"/>
+    </fork>
+
+    <action name="stage_products" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/staging/stg_products_load.hql</script>
+        </hive2>
+        <ok to="stage_reference_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="stage_merchants" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/staging/stg_merchants_load.hql</script>
+        </hive2>
+        <ok to="stage_reference_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="stage_fx_rates" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/staging/stg_fx_rates_load.hql</script>
+            <param>start_date=${runDate}</param>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="stage_reference_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <join name="stage_reference_join" to="ingest_all"/>
+
+    <action name="ingest_all" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_ingest_all</name>
+            <jar>${appPath}/src/synthmart/ingestion/ingest_runner.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="late_batches"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="late_batches" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/staging/stg_transactions_late_batches.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="close_batches"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="close_batches" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/compact_batch_control_acid.hql</script>
+            <param>run_date=${runDate}</param>
+        </hive2>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${notifyEmail}</to>
+            <subject>[synthmart] ingestion_daily failed for ${runDate}</subject>
+            <body>Workflow ${wf:id()} failed at ${wf:lastErrorNode()}: ${wf:errorMessage(wf:lastErrorNode())}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>ingestion_daily failed, error message[${wf:errorMessage(wf:lastErrorNode())}]</message>
+    </kill>
+
+    <end name="end"/>
+</workflow-app>

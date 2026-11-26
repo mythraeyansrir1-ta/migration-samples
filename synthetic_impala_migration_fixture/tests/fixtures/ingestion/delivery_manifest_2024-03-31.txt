@@ -1,0 +1,6 @@
+# synthetic delivery manifest - all values fictional
+source|file_name|record_count|md5|delivered_ts
+accounts|accounts_20240331.csv|1250|3B1F0C9A2D4E5F60718293A4B5C6D7E8|2024-03-31T22:41:10
+customers|customers_20240331.jsonl|980|0a1b2c3d4e5f60718293a4b5c6d7e8f9|2024-03-31T22:43:55
+transactions|txn_20240331_b01.psv|1532|9f2c4d6e8a0b1c3d5e7f9a1b3c5d7e9f|2024-03-31T23:10:04
+transactions|txn_20240331_b02.psv|1418|8e1b3c5d7f9a0b2c4d6e8f0a2b4c6d8e|2024-04-01T02:15:47

@@ -1,0 +1,6 @@
+Total number of applications (application-types: [] and states: [RUNNING, ACCEPTED]):4
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1711843200000_0101	synthmart_run_core_build	SPARK	svc_synthmart	root.etl.synthmart	RUNNING	UNDEFINED	10%	http://rm.example.invalid:8088/proxy/application_1711843200000_0101/
+application_1711843200000_0102	synthmart_run_core_build	SPARK	svc_synthmart	root.etl.synthmart	ACCEPTED	UNDEFINED	0%	N/A
+application_1711843200000_0103	adhoc_notebook	SPARK	analyst01	root.adhoc	RUNNING	UNDEFINED	50%	http://rm.example.invalid:8088/proxy/application_1711843200000_0103/
+application_1711843200000_0104	nightly_export	MAPREDUCE	svc_other	root.etl.synthmart	RUNNING	UNDEFINED	75%	N/A

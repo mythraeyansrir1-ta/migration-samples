@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Daily ingestion, triggered when the landing _SUCCESS markers exist.
+     Synthetic Oozie coordinator; submit via scripts/run_oozie_job.sh. -->
+<coordinator-app name="synthmart_ingestion_daily" frequency="${coord:days(1)}" start="${coordStart}" end="${coordEnd}"
+                 timezone="${coordTimezone}" xmlns="uri:oozie:coordinator:0.4">
+    <controls>
+        <timeout>${coordTimeoutMinutes}</timeout>
+        <concurrency>${coordConcurrency}</concurrency>
+        <execution>FIFO</execution>
+        <throttle>${coordThrottle}</throttle>
+    </controls>
+    <datasets>
+        <dataset name="accounts_landing" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${landingRoot}/accounts/load_date=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="customers_landing" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${landingRoot}/customers/load_date=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="transactions_landing" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${landingRoot}/transactions/load_date=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+    </datasets>
+    <input-events>
+        <data-in name="accounts_landing_in" dataset="accounts_landing">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+        <data-in name="customers_landing_in" dataset="customers_landing">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+        <data-in name="transactions_landing_in" dataset="transactions_landing">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+    <action>
+        <workflow>
+            <app-path>${appPath}/dags/wf_ingestion_daily.xml</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>dryRun</name><value>0</value></property>
+            </configuration>
+        </workflow>
+    </action>
+</coordinator-app>

@@ -1,0 +1,4 @@
+{"interaction_id": "I900001", "customer_id": "C0001", "channel": "MOBILE", "interaction_type": "LOGIN", "event_ts": "2024-03-31 07:58:11", "duration_seconds": 95, "sentiment_score": null, "tags": []}
+{"interaction_id": "I900002", "customer_id": "C0002", "channel": "CALL_CENTRE", "interaction_type": "COMPLAINT", "event_ts": "2024-03-31 10:40:00", "duration_seconds": 640, "sentiment_score": -0.62, "tags": ["fees", "card"]}
+{"interaction_id": "I900003", "customer_id": "C0004", "channel": "WEB", "interaction_type": "ENQUIRY", "event_ts": "2024-03-31 13:12:45", "duration_seconds": 210, "sentiment_score": 0.15, "tags": ["savings", "rates"]}
+{"interaction_id": "I900004", "customer_id": "C0005", "channel": "BRANCH", "interaction_type": "SERVICE_REQUEST", "event_ts": "2024-03-31 15:01:30", "duration_seconds": 900, "sentiment_score": 0.4, "tags": ["address_change"]}

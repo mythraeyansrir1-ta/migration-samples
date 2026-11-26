@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Starts dags/wf_daily.xml once the day's transaction batches have landed. -->
+<coordinator-app name="minimart-daily-coord" frequency="${coord:days(1)}"
+                 start="${coordStart}" end="${coordEnd}" timezone="UTC"
+                 xmlns="uri:oozie:coordinator:0.4">
+    <controls>
+        <timeout>720</timeout>
+        <concurrency>1</concurrency>
+        <execution>FIFO</execution>
+    </controls>
+    <datasets>
+        <dataset name="txn_landing" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${nameNode}/data/landing/txn_events/load_dt=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+    </datasets>
+    <input-events>
+        <data-in name="txn_in" dataset="txn_landing">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+    <action>
+        <workflow>
+            <app-path>${appPath}/dags/wf_daily.xml</app-path>
+            <configuration>
+                <property>
+                    <name>runDt</name>
+                    <value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value>
+                </property>
+            </configuration>
+        </workflow>
+    </action>
+</coordinator-app>

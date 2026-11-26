@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "Application",
+  "namespace": "synthmart.landing.v3",
+  "doc": "Synthetic credit application event. Matches synth_raw.applications_raw.",
+  "fields": [
+    {"name": "application_id", "type": "string"},
+    {"name": "customer_id", "type": "string"},
+    {"name": "product_code", "type": "string"},
+    {"name": "channel", "type": "string"},
+    {"name": "requested_amount", "type": ["null", "double"], "default": null},
+    {"name": "submitted_ts", "type": "string"},
+    {"name": "decision", "type": ["null", "string"], "default": null},
+    {"name": "decision_ts", "type": ["null", "string"], "default": null},
+    {"name": "attributes", "type": {"type": "map", "values": "string"}, "default": {}}
+  ]
+}

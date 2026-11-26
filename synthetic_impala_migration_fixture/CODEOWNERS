@@ -1,0 +1,14 @@
+# Synthetic ownership map. Team handles are fictional.
+*                               @synthco-example/data-platform
+/src/synthmart/ingestion/       @synthco-example/ingestion
+/src/synthmart/data_engineering/ @synthco-example/data-platform
+/src/synthmart/features/        @synthco-example/ml-features
+/src/synthmart/scoring/         @synthco-example/ml-features
+/src/synthmart/analytics/       @synthco-example/analytics
+/src/synthmart/reporting/       @synthco-example/analytics
+/src/synthmart/monitoring/      @synthco-example/data-platform
+/src/synthmart/legacy/          @synthco-example/data-platform
+/sql/                           @synthco-example/data-platform @synthco-example/analytics
+/dags/                          @synthco-example/data-platform
+/config/                        @synthco-example/data-platform
+/Jupyter_Notebooks/             @synthco-example/analytics @synthco-example/ml-features

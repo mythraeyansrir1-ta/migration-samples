@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Month-end: merchant ranking backfill, report packs, retention clean-up.
+     Synthetic Oozie workflow. Properties come from config/job.properties. -->
+<workflow-app name="synthmart_monthly_reports" xmlns="uri:oozie:workflow:0.5">
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>dryRun</name><value>1</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+        <property><name>rawCutoff</name><value>2023-12-31</value></property>
+        <property><name>stageCutoff</name><value>2023-09-30</value></property>
+        <property><name>auditCutoff</name><value>2022-12-31</value></property>
+    </parameters>
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+    <start to="merchant_rankings"/>
+
+    <action name="merchant_rankings" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/marts/mart_merchant_rankings_backfill.hql</script>
+            <param>start_date=${monthStart}</param>
+            <param>end_date=${monthEnd}</param>
+        </hive2>
+        <ok to="monthly_pack"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="monthly_pack" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_monthly_pack</name>
+            <jar>${appPath}/src/synthmart/reporting/monthly_pack.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="daily_reports"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="daily_reports" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_daily_reports</name>
+            <jar>${appPath}/src/synthmart/reporting/run_reports.py</jar>
+            <spark-opts>${sparkOpts} --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="retention"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="retention" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            </configuration>
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/maintenance/drop_expired_partitions.hql</script>
+            <param>raw_cutoff=${rawCutoff}</param>
+            <param>stage_cutoff=${stageCutoff}</param>
+            <param>audit_cutoff=${auditCutoff}</param>
+        </hive2>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${notifyEmail}</to>
+            <subject>[synthmart] monthly_reports failed for ${runDate}</subject>
+            <body>Workflow ${wf:id()} failed at ${wf:lastErrorNode()}: ${wf:errorMessage(wf:lastErrorNode())}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>monthly_reports failed, error message[${wf:errorMessage(wf:lastErrorNode())}]</message>
+    </kill>
+
+    <end name="end"/>
+</workflow-app>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hourly monitoring: DQ, freshness/SLA checks, HDFS usage, stale YARN apps.
+     Synthetic Oozie workflow. Properties come from config/job.properties. -->
+<workflow-app name="synthmart_monitoring" xmlns="uri:oozie:workflow:0.5">
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>dryRun</name><value>1</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+    </parameters>
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+    <start to="monitoring_fork"/>
+
+    <fork name="monitoring_fork">
+        <path start="dq_runner"/>
+        <path start="hdfs_space"/>
+        <path start="stale_apps"/>
+    </fork>
+
+    <action name="dq_runner" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_dq_runner</name>
+            <jar>${appPath}/src/synthmart/monitoring/dq_runner.py</jar>
+            <spark-opts>--num-executors 4 --executor-memory 4g --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="monitoring_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="hdfs_space">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>hdfs_space_check.sh</exec>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/hdfs_space_check.sh#hdfs_space_check.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <capture-output/>
+        </shell>
+        <ok to="monitoring_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="stale_apps">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <exec>yarn_kill_stale_apps.sh</exec>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <env-var>SERVICE_PRINCIPAL=${servicePrincipal}</env-var>
+            <env-var>SERVICE_KEYTAB=${serviceKeytab}</env-var>
+            <file>${appPath}/scripts/yarn_kill_stale_apps.sh#yarn_kill_stale_apps.sh</file>
+            <file>${appPath}/scripts/common_env.sh#common_env.sh</file>
+            <capture-output/>
+        </shell>
+        <ok to="monitoring_join"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <join name="monitoring_join" to="run_monitoring"/>
+
+    <action name="run_monitoring" cred="hcat_creds">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <job-tracker>${jobTracker}</job-tracker>
+            <name-node>${nameNode}</name-node>
+            <configuration>
+                <property><name>oozie.launcher.mapred.job.queue.name</name><value>${queueName}</value></property>
+            </configuration>
+            <master>${sparkMaster}</master>
+            <mode>${sparkMode}</mode>
+            <name>synthmart_run_monitoring</name>
+            <jar>${appPath}/src/synthmart/monitoring/run_monitoring.py</jar>
+            <spark-opts>--num-executors 2 --executor-memory 4g --py-files ${pyFiles} --files ${appPath}/config/log4j.properties --conf spark.yarn.appMasterEnv.SYNTH_ENV=${env}</spark-opts>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--env</arg>
+            <arg>${env}</arg>
+        </spark>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${notifyEmail}</to>
+            <subject>[synthmart] monitoring failed for ${runDate}</subject>
+            <body>Workflow ${wf:id()} failed at ${wf:lastErrorNode()}: ${wf:errorMessage(wf:lastErrorNode())}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>monitoring failed, error message[${wf:errorMessage(wf:lastErrorNode())}]</message>
+    </kill>
+
+    <end name="end"/>
+</workflow-app>

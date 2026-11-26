@@ -1,0 +1,6 @@
+# Edge-node runtime. pyspark comes from the CDH parcel; pinned here for local tests.
+pyspark==2.4.8
+py4j==0.10.7
+pandas==0.25.3
+numpy==1.16.6
+pyarrow==0.15.1

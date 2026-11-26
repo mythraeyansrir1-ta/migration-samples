@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bundle that runs the full synthmart daily chain plus hourly monitoring.
+     Submit with: scripts/run_oozie_job.sh dags/bundle_synthmart.xml -->
+<bundle-app name="synthmart_bundle" xmlns="uri:oozie:bundle:0.2">
+    <controls>
+        <kick-off-time>${kickOffTime}</kick-off-time>
+    </controls>
+    <coordinator name="synthmart_ingestion_daily">
+        <app-path>${appPath}/dags/coord_ingestion_daily.xml</app-path>
+    </coordinator>
+    <coordinator name="synthmart_core_build">
+        <app-path>${appPath}/dags/coord_core_build.xml</app-path>
+    </coordinator>
+    <coordinator name="synthmart_features_scoring">
+        <app-path>${appPath}/dags/coord_features_scoring.xml</app-path>
+    </coordinator>
+    <coordinator name="synthmart_marts_daily">
+        <app-path>${appPath}/dags/coord_marts_daily.xml</app-path>
+    </coordinator>
+    <coordinator name="synthmart_monitoring_hourly">
+        <app-path>${appPath}/dags/coord_monitoring_hourly.xml</app-path>
+        <configuration>
+            <property><name>coordTimeoutMinutes</name><value>30</value></property>
+        </configuration>
+    </coordinator>
+</bundle-app>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Features and scoring after the fact partition lands.
+     Synthetic Oozie coordinator; submit via scripts/run_oozie_job.sh. -->
+<coordinator-app name="synthmart_features_scoring" frequency="${coord:days(1)}" start="${coordStart}" end="${coordEnd}"
+                 timezone="${coordTimezone}" xmlns="uri:oozie:coordinator:0.4">
+    <controls>
+        <timeout>${coordTimeoutMinutes}</timeout>
+        <concurrency>${coordConcurrency}</concurrency>
+        <execution>FIFO</execution>
+        <throttle>${coordThrottle}</throttle>
+    </controls>
+    <datasets>
+        <dataset name="fact_transaction" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${nameNode}/warehouse/tablespace/managed/hive/synth_core.db/fact_transaction/txn_date=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag></done-flag>
+        </dataset>
+    </datasets>
+    <input-events>
+        <data-in name="fact_transaction_in" dataset="fact_transaction">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+    <action>
+        <workflow>
+            <app-path>${appPath}/dags/wf_features_scoring.xml</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>dryRun</name><value>0</value></property>
+            </configuration>
+        </workflow>
+    </action>
+</coordinator-app>

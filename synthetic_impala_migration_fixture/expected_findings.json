@@ -1,0 +1,1267 @@
+{
+  "fixture": "synthetic_impala_migration_fixture",
+  "schema_version": 1,
+  "description": "Expected scanner outcomes for this synthetic fixture. 'positive' means a scanner rule of that category should fire on the file; 'negative' means it should not (benign lookalike). Line hints are approximate. Categories describe constructs, not migration answers.",
+  "rule_categories": [
+    "AVRO_DATABRICKS_FORMAT",
+    "BEELINE_HIVE_CLI",
+    "BROADCAST",
+    "CACHE_PERSIST",
+    "CTAS",
+    "DRIVER_COLLECT",
+    "DYNAMIC_PARTITION_INSERT",
+    "DYNAMIC_SQL_STRING",
+    "HADOOP_FS_JVM",
+    "HARDCODED_CREDENTIAL",
+    "HDFS_PATH_LITERAL",
+    "HDFS_SHELL",
+    "HIVE_ACID",
+    "HIVE_DDL",
+    "HIVE_SERDE",
+    "IMPALA_SHELL",
+    "IMPALA_SQL",
+    "INSERT_OVERWRITE",
+    "JDBC_READ",
+    "JDBC_WRITE",
+    "KERBEROS_KINIT",
+    "MALFORMED_FILE",
+    "MSCK_REPAIR",
+    "NONDETERMINISTIC_LOGIC",
+    "OOZIE_COORDINATOR",
+    "OOZIE_WORKFLOW",
+    "PANDAS_UDF_LEGACY",
+    "PYTHON2_SYNTAX",
+    "PYTHON_UDF",
+    "RDD_API",
+    "SPARKCONTEXT_DIRECT",
+    "SPARK_CONF_LEGACY",
+    "SPARK_LEGACY_API",
+    "SPARK_ML_DEPRECATED_API",
+    "SPARK_SUBMIT",
+    "SQLCONTEXT_HIVECONTEXT",
+    "TO_PANDAS",
+    "WINDOW_FUNCTION"
+  ],
+  "summary": {
+    "positive": 120,
+    "negative": 15,
+    "intentional_risk": 22
+  },
+  "cases": [
+    {
+      "id": "F0001",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "src/synthmart/ingestion/jdbc_extract_ops_db.py",
+      "expected": "positive",
+      "line_hint": 18,
+      "description": "Hard-coded fake fallback JDBC password literal used when the env secret is missing",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0002",
+      "rule_category": "NONDETERMINISTIC_LOGIC",
+      "file_path": "src/synthmart/data_engineering/surrogate_keys.py",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "monotonically_increasing_id() persisted as a surrogate key; values change between runs",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0003",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "src/synthmart/ingestion/landing_validator.py",
+      "expected": "negative",
+      "line_hint": 3,
+      "description": "HDFS only mentioned in the module docstring; validator works on local files/strings",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0004",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/synthmart/ingestion/manifest_parser.py",
+      "expected": "negative",
+      "line_hint": 49,
+      "description": "Plain-Python collect() method on a manifest grouping class, not a Spark action",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0005",
+      "rule_category": "NONDETERMINISTIC_LOGIC",
+      "file_path": "src/synthmart/features/feature_sampling.py",
+      "expected": "positive",
+      "line_hint": 33,
+      "description": "sampleBy (and sample at line 37) called without a seed, so the training extract differs on every run",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0006",
+      "rule_category": "NONDETERMINISTIC_LOGIC",
+      "file_path": "src/synthmart/scoring/champion_challenger.py",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "champion/challenger assignment uses F.rand() and random.random() (line 13) without a seed; group membership is not reproducible",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0007",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/synthmart/scoring/explainability.py",
+      "expected": "positive",
+      "line_hint": 45,
+      "description": "collects the entire feat_store_wide table (all feature dates) to the driver, then filters in Python",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0008",
+      "rule_category": "TO_PANDAS",
+      "file_path": "src/synthmart/features/feature_export.py",
+      "expected": "positive",
+      "line_hint": 37,
+      "description": "toPandas() on the whole unfiltered feat_store_wide table before filtering to the run date",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0009",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "src/synthmart/scoring/model_registry.py",
+      "expected": "negative",
+      "line_hint": 26,
+      "description": "ModelRegistry.persist() writes a JSON file on a plain Python class; not Spark caching",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0010",
+      "rule_category": "RDD_API",
+      "file_path": "src/synthmart/features/feature_transforms.py",
+      "expected": "negative",
+      "line_hint": 43,
+      "description": "functools.reduce and builtin map/filter over Python lists; not RDD reduce/map",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0011",
+      "rule_category": "DYNAMIC_SQL_STRING",
+      "file_path": "src/synthmart/analytics/ad_hoc_queries.py",
+      "expected": "positive",
+      "line_hint": 34,
+      "description": "SQL assembled by string formatting from caller-supplied table, column, WHERE and filter values (build_filter/build_query) and passed to spark.sql",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0012",
+      "rule_category": "TO_PANDAS",
+      "file_path": "src/synthmart/reporting/dashboard_extract.py",
+      "expected": "positive",
+      "line_hint": 42,
+      "description": "toPandas() over the entire synth_mart.customer_360 table on the driver with no filter or limit",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0013",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "src/synthmart/monitoring/heartbeat.py",
+      "expected": "negative",
+      "line_hint": 4,
+      "description": "docstring/comments mention HDFS and an hdfs:// URI historically used; module only writes local files",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0014",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/synthmart/monitoring/metrics_collector.py",
+      "expected": "negative",
+      "line_hint": 41,
+      "description": "MetricsCollector.collect() drains an in-process Python dict; not a Spark action (also has a non-Spark persist())",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0015",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "src/synthmart/reporting/text_formatting.py",
+      "expected": "negative",
+      "line_hint": 12,
+      "description": "usage/help strings that mention spark-submit; nothing is launched",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0016",
+      "rule_category": "RDD_API",
+      "file_path": "src/synthmart/analytics/kpi_math.py",
+      "expected": "negative",
+      "line_hint": 24,
+      "description": "functools.reduce and builtin map/filter over Python lists, not RDD transformations",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0017",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/reporting/email_digest.py",
+      "expected": "negative",
+      "line_hint": 6,
+      "description": "from __future__ import print_function and print(... % ...) calls are valid Python 3",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0018",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/legacy/legacy_txn_loader.py",
+      "expected": "positive",
+      "line_hint": 31,
+      "description": "Python 2 only: except X, e; print statements; print >>sys.stderr; iteritems; unicode; long literal 50000L",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0019",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/legacy/legacy_customer_merge.py",
+      "expected": "positive",
+      "line_hint": 28,
+      "description": "Python 2 only: dict.has_key, string.letters, tuple-unpacking lambdas, long(), xrange, print statements, 1000000L",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0020",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/legacy/legacy_report_mailer.py",
+      "expected": "positive",
+      "line_hint": 42,
+      "description": "Python 2 only: urllib2/urllib.urlencode, except X, e, backtick repr, print statements",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0021",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/legacy/legacy_utils.py",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Python 2 only: octal literal 0755, long literals, commands module, iteritems, unicode, xrange, print statements",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0022",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/synthmart/legacy/legacy_hive_export.py",
+      "expected": "positive",
+      "line_hint": 23,
+      "description": "Python 2 only: print statements, commands.getstatusoutput, implicit relative import of legacy_utils",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0023",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "src/synthmart/legacy/legacy_report_mailer.py",
+      "expected": "positive",
+      "line_hint": 20,
+      "description": "Fake plaintext SMTP password literal (CHANGE_ME_mailer_plaintext_pw) sent in request payload",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0024",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "scripts/legacy_beeline_export.sh",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Fake plaintext beeline password literal passed with -p",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0025",
+      "rule_category": "DYNAMIC_SQL_STRING",
+      "file_path": "scripts/run_adhoc_impala.sh",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Unvalidated positional args $1/$2 interpolated directly into an impala-shell query string (table name and predicate)",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0026",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "scripts/check_env.sh",
+      "expected": "negative",
+      "line_hint": 14,
+      "description": "Echoed message mentions spark-submit; the script never invokes it",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0027",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "sql/staging/stg_accounts_dedupe_check.hql",
+      "expected": "negative",
+      "line_hint": 2,
+      "description": "SQL comment mentions /data/landing HDFS paths; the queries only read Hive tables",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0028",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "Jupyter_Notebooks/old_backups/ops_db_extract_old-Copy1.ipynb",
+      "expected": "positive",
+      "line_hint": 31,
+      "description": "Fake JDBC password literal passed in spark.read.jdbc properties",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0029",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "Jupyter_Notebooks/exploratory/11_reversal_patterns.ipynb",
+      "expected": "positive",
+      "line_hint": 33,
+      "description": "collect() of the entire synth_core.fact_transaction table to the driver",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0030",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "Jupyter_Notebooks/old_backups/churn_model_v0_backup_2018.ipynb",
+      "expected": "positive",
+      "line_hint": 29,
+      "description": "python2 kernel: print statements and dict.iteritems()",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0031",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "Jupyter_Notebooks/old_backups/txn_loader_test_backup_2018.ipynb",
+      "expected": "positive",
+      "line_hint": 20,
+      "description": "python2 kernel: except X, e / print statement / tuple-unpacking lambda",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0032",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "Jupyter_Notebooks/old_backups/customer_merge_scratch-Copy1.ipynb",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "python2 kernel: unicode(), xrange, has_key, string.letters",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0033",
+      "rule_category": "MALFORMED_FILE",
+      "file_path": "Jupyter_Notebooks/old_backups/churn_eda_autosave_corrupt.ipynb",
+      "expected": "positive",
+      "line_hint": 2,
+      "description": "Intentionally truncated notebook JSON (interrupted autosave); not parseable",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0034",
+      "rule_category": "JDBC_READ",
+      "file_path": "tests/unit/common/test_sql_templates.py",
+      "expected": "negative",
+      "line_hint": 42,
+      "description": "sqlite3 in-memory database used to sanity-check rendered SQL; not a JDBC/remote connection",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0035",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "docs/coding_standards.md",
+      "expected": "negative",
+      "line_hint": 17,
+      "description": "Prose mentioning spark-submit; no command is executed",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0036",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "Jupyter_Notebooks/exploratory/14_hdfs_layout_notes.ipynb",
+      "expected": "negative",
+      "line_hint": 8,
+      "description": "Markdown cell describing HDFS layout and Oozie; no code",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0037",
+      "rule_category": "OOZIE_WORKFLOW",
+      "file_path": "Jupyter_Notebooks/exploratory/14_hdfs_layout_notes.ipynb",
+      "expected": "negative",
+      "line_hint": 8,
+      "description": "Markdown mention of an Oozie coordinator; not a workflow definition",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0038",
+      "rule_category": "TO_PANDAS",
+      "file_path": "Jupyter_Notebooks/exploratory/01_accounts_landing_profile.ipynb",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "Representative to pandas construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0039",
+      "rule_category": "TO_PANDAS",
+      "file_path": "Jupyter_Notebooks/exploratory/02_customer_segments_overview.ipynb",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative to pandas construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0040",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "Jupyter_Notebooks/exploratory/06_fx_rates_sanity.ipynb",
+      "expected": "positive",
+      "line_hint": 10,
+      "description": "Representative driver collect construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0041",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/synthmart/analytics/application_funnel.py",
+      "expected": "positive",
+      "line_hint": 43,
+      "description": "Representative driver collect construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0042",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/synthmart/analytics/product_performance.py",
+      "expected": "positive",
+      "line_hint": 57,
+      "description": "Representative driver collect construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0043",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "Jupyter_Notebooks/exploratory/12_impala_vs_hive_counts.ipynb",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0044",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "Jupyter_Notebooks/old_backups/impala_report_scratch_backup_2019.ipynb",
+      "expected": "positive",
+      "line_hint": 1,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0045",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "dags/wf_marts_impala.xml",
+      "expected": "positive",
+      "line_hint": 114,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0046",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "scripts/check_env.sh",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0047",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "Jupyter_Notebooks/feature_work/01_txn_velocity_prototype.ipynb",
+      "expected": "positive",
+      "line_hint": 12,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0048",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "Jupyter_Notebooks/feature_work/08_lag_features_experiment.ipynb",
+      "expected": "positive",
+      "line_hint": 12,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0049",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "sql/marts/mart_customer_360_ctas.hql",
+      "expected": "positive",
+      "line_hint": 41,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0050",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "sql/marts/mart_merchant_rankings_backfill.hql",
+      "expected": "positive",
+      "line_hint": 14,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0051",
+      "rule_category": "RDD_API",
+      "file_path": "Jupyter_Notebooks/feature_work/09_feature_hashing_rdd.ipynb",
+      "expected": "positive",
+      "line_hint": 14,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0052",
+      "rule_category": "RDD_API",
+      "file_path": "Jupyter_Notebooks/old_backups/risk_features_v1_backup.ipynb",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0053",
+      "rule_category": "RDD_API",
+      "file_path": "src/synthmart/common/rdd_helpers.py",
+      "expected": "positive",
+      "line_hint": 21,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0054",
+      "rule_category": "RDD_API",
+      "file_path": "src/synthmart/features/rdd_feature_hashing.py",
+      "expected": "positive",
+      "line_hint": 32,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0055",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "Jupyter_Notebooks/model_development/02_risk_pd_gbt_challenger.ipynb",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0056",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "Jupyter_Notebooks/model_development/04_churn_model_v2_class_weights.ipynb",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0057",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "config/coordinator.properties",
+      "expected": "positive",
+      "line_hint": 4,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0058",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "config/env/dev.properties",
+      "expected": "positive",
+      "line_hint": 4,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0059",
+      "rule_category": "HDFS_SHELL",
+      "file_path": "Jupyter_Notebooks/model_development/10_model_registry_walkthrough.ipynb",
+      "expected": "positive",
+      "line_hint": 12,
+      "description": "Representative hdfs shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0060",
+      "rule_category": "HDFS_SHELL",
+      "file_path": "scripts/archive_landing.sh",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative hdfs shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0061",
+      "rule_category": "HDFS_SHELL",
+      "file_path": "scripts/check_landing_success.sh",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Representative hdfs shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0062",
+      "rule_category": "HDFS_SHELL",
+      "file_path": "src/synthmart/common/hdfs_utils.py",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Representative hdfs shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0063",
+      "rule_category": "SPARK_ML_DEPRECATED_API",
+      "file_path": "Jupyter_Notebooks/model_development/12_onehot_encoder_pipeline.ipynb",
+      "expected": "positive",
+      "line_hint": 10,
+      "description": "Representative spark ml deprecated api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0064",
+      "rule_category": "SPARK_ML_DEPRECATED_API",
+      "file_path": "src/synthmart/features/encoders.py",
+      "expected": "positive",
+      "line_hint": 6,
+      "description": "Representative spark ml deprecated api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0065",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "Jupyter_Notebooks/old_backups/churn_model_v0_backup_2018.ipynb",
+      "expected": "positive",
+      "line_hint": 2,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0066",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "Jupyter_Notebooks/old_backups/risk_features_v1_backup.ipynb",
+      "expected": "positive",
+      "line_hint": 1,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0067",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "src/synthmart/common/spark_session.py",
+      "expected": "positive",
+      "line_hint": 42,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0068",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "src/synthmart/legacy/legacy_customer_merge.py",
+      "expected": "positive",
+      "line_hint": 1,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0069",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "Jupyter_Notebooks/old_backups/churn_model_v0_backup_2018.ipynb",
+      "expected": "positive",
+      "line_hint": 1,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0070",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "Jupyter_Notebooks/old_backups/txn_loader_test_backup_2018.ipynb",
+      "expected": "positive",
+      "line_hint": 1,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0071",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "src/synthmart/common/logging_utils.py",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0072",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "src/synthmart/common/rdd_helpers.py",
+      "expected": "positive",
+      "line_hint": 21,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0073",
+      "rule_category": "JDBC_READ",
+      "file_path": "Jupyter_Notebooks/old_backups/ops_db_extract_old-Copy1.ipynb",
+      "expected": "positive",
+      "line_hint": 5,
+      "description": "Representative jdbc read construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0074",
+      "rule_category": "JDBC_READ",
+      "file_path": "src/synthmart/common/jdbc_utils.py",
+      "expected": "positive",
+      "line_hint": 32,
+      "description": "Representative jdbc read construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0075",
+      "rule_category": "JDBC_READ",
+      "file_path": "src/synthmart/ingestion/jdbc_extract_ops_db.py",
+      "expected": "positive",
+      "line_hint": 41,
+      "description": "Representative jdbc read construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0076",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "Jupyter_Notebooks/old_backups/risk_features_v1_backup.ipynb",
+      "expected": "positive",
+      "line_hint": 6,
+      "description": "Representative cache persist construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0077",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "src/synthmart/analytics/customer_360_builder.py",
+      "expected": "positive",
+      "line_hint": 56,
+      "description": "Representative cache persist construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0078",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "src/synthmart/analytics/retention_curves.py",
+      "expected": "positive",
+      "line_hint": 43,
+      "description": "Representative cache persist construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0079",
+      "rule_category": "SPARK_LEGACY_API",
+      "file_path": "Jupyter_Notebooks/old_backups/risk_features_v1_backup.ipynb",
+      "expected": "positive",
+      "line_hint": 4,
+      "description": "Representative spark legacy api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0080",
+      "rule_category": "SPARK_LEGACY_API",
+      "file_path": "src/synthmart/legacy/legacy_txn_loader.py",
+      "expected": "positive",
+      "line_hint": 67,
+      "description": "Representative spark legacy api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0081",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "Jupyter_Notebooks/reporting/application_funnel_monthly.ipynb",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0082",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "sql/ddl/07_synth_mart_tables_impala.sql",
+      "expected": "positive",
+      "line_hint": 110,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0083",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "sql/maintenance/compute_stats_marts_impala.sql",
+      "expected": "positive",
+      "line_hint": 4,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0084",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "src/synthmart/analytics/impala_query_runner.py",
+      "expected": "positive",
+      "line_hint": 45,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0085",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "config/job.properties",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0086",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "config/spark-defaults.conf",
+      "expected": "positive",
+      "line_hint": 10,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0087",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "scripts/spark_submit_wrapper.sh",
+      "expected": "positive",
+      "line_hint": 35,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0088",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "src/synthmart/common/spark_session.py",
+      "expected": "positive",
+      "line_hint": 15,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0089",
+      "rule_category": "OOZIE_COORDINATOR",
+      "file_path": "dags/bundle_synthmart.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie coordinator construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0090",
+      "rule_category": "OOZIE_COORDINATOR",
+      "file_path": "dags/coord_core_build.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie coordinator construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0091",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "dags/wf_core_build.xml",
+      "expected": "positive",
+      "line_hint": 79,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0092",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "dags/wf_ingestion_daily.xml",
+      "expected": "positive",
+      "line_hint": 97,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0093",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "scripts/beeline_run_hql.sh",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0094",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "scripts/check_env.sh",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0095",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "dags/wf_core_build.xml",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0096",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "dags/wf_features_scoring.xml",
+      "expected": "positive",
+      "line_hint": 17,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0097",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "scripts/check_env.sh",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0098",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "scripts/kinit_service.sh",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0099",
+      "rule_category": "OOZIE_WORKFLOW",
+      "file_path": "dags/wf_core_build.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie workflow construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0100",
+      "rule_category": "OOZIE_WORKFLOW",
+      "file_path": "dags/wf_features_scoring.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie workflow construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0101",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "scripts/common_env.sh",
+      "expected": "positive",
+      "line_hint": 16,
+      "description": "Representative spark submit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0102",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "src/synthmart/legacy/legacy_txn_loader.py",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative spark submit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0103",
+      "rule_category": "HIVE_DDL",
+      "file_path": "sql/ddl/01_synth_raw_tables.hql",
+      "expected": "positive",
+      "line_hint": 8,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0104",
+      "rule_category": "HIVE_DDL",
+      "file_path": "sql/ddl/02_synth_stage_tables.hql",
+      "expected": "positive",
+      "line_hint": 6,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0105",
+      "rule_category": "HIVE_DDL",
+      "file_path": "src/synthmart/common/hive_utils.py",
+      "expected": "positive",
+      "line_hint": 46,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0106",
+      "rule_category": "HIVE_DDL",
+      "file_path": "src/synthmart/features/feature_store_writer.py",
+      "expected": "positive",
+      "line_hint": 25,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0107",
+      "rule_category": "HIVE_SERDE",
+      "file_path": "sql/ddl/01_synth_raw_tables.hql",
+      "expected": "positive",
+      "line_hint": 22,
+      "description": "Representative hive serde construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0108",
+      "rule_category": "HIVE_SERDE",
+      "file_path": "sql/ddl/08_synth_audit_tables.hql",
+      "expected": "positive",
+      "line_hint": 18,
+      "description": "Representative hive serde construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0109",
+      "rule_category": "AVRO_DATABRICKS_FORMAT",
+      "file_path": "sql/ddl/01_synth_raw_tables.hql",
+      "expected": "positive",
+      "line_hint": 95,
+      "description": "Representative avro databricks format construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0110",
+      "rule_category": "AVRO_DATABRICKS_FORMAT",
+      "file_path": "src/synthmart/ingestion/ingest_applications.py",
+      "expected": "positive",
+      "line_hint": 21,
+      "description": "Representative avro databricks format construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0111",
+      "rule_category": "HIVE_ACID",
+      "file_path": "sql/ddl/09_synth_audit_batch_control_acid.hql",
+      "expected": "positive",
+      "line_hint": 6,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0112",
+      "rule_category": "HIVE_ACID",
+      "file_path": "sql/maintenance/compact_batch_control_acid.hql",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0113",
+      "rule_category": "HIVE_ACID",
+      "file_path": "src/synthmart/ingestion/batch_control_client.py",
+      "expected": "positive",
+      "line_hint": 26,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0114",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "sql/maintenance/concatenate_small_files.hql",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0115",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "sql/marts/mart_agg_monthly_product_perf_impala.sql",
+      "expected": "positive",
+      "line_hint": 8,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0116",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "src/synthmart/analytics/collections_watchlist.py",
+      "expected": "positive",
+      "line_hint": 44,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0117",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "src/synthmart/analytics/customer_360_builder.py",
+      "expected": "positive",
+      "line_hint": 62,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0118",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "sql/maintenance/msck_repair_raw.hql",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0119",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "src/synthmart/common/hive_utils.py",
+      "expected": "positive",
+      "line_hint": 46,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0120",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "src/synthmart/ingestion/partition_registrar.py",
+      "expected": "positive",
+      "line_hint": 48,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0121",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "sql/marts/mart_application_funnel.hql",
+      "expected": "positive",
+      "line_hint": 5,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0122",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "sql/marts/mart_merchant_rankings_backfill.hql",
+      "expected": "positive",
+      "line_hint": 4,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0123",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "src/synthmart/analytics/collections_watchlist.py",
+      "expected": "positive",
+      "line_hint": 44,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0124",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "src/synthmart/analytics/customer_360_builder.py",
+      "expected": "positive",
+      "line_hint": 62,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0125",
+      "rule_category": "CTAS",
+      "file_path": "sql/marts/mart_customer_360_ctas.hql",
+      "expected": "positive",
+      "line_hint": 10,
+      "description": "Representative ctas construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0126",
+      "rule_category": "CTAS",
+      "file_path": "src/synthmart/features/feature_store_writer.py",
+      "expected": "positive",
+      "line_hint": 25,
+      "description": "Representative ctas construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0127",
+      "rule_category": "PYTHON_UDF",
+      "file_path": "src/synthmart/analytics/collections_watchlist.py",
+      "expected": "positive",
+      "line_hint": 29,
+      "description": "Representative python udf construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0128",
+      "rule_category": "PYTHON_UDF",
+      "file_path": "src/synthmart/analytics/segmentation.py",
+      "expected": "positive",
+      "line_hint": 40,
+      "description": "Representative python udf construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0129",
+      "rule_category": "BROADCAST",
+      "file_path": "src/synthmart/analytics/daily_txn_summary.py",
+      "expected": "positive",
+      "line_hint": 27,
+      "description": "Representative broadcast construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0130",
+      "rule_category": "BROADCAST",
+      "file_path": "src/synthmart/analytics/portfolio_summary.py",
+      "expected": "positive",
+      "line_hint": 26,
+      "description": "Representative broadcast construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0131",
+      "rule_category": "HADOOP_FS_JVM",
+      "file_path": "src/synthmart/common/hdfs_utils.py",
+      "expected": "positive",
+      "line_hint": 41,
+      "description": "Representative hadoop fs jvm construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0132",
+      "rule_category": "HADOOP_FS_JVM",
+      "file_path": "src/synthmart/data_engineering/partition_compactor.py",
+      "expected": "positive",
+      "line_hint": 45,
+      "description": "Representative hadoop fs jvm construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0133",
+      "rule_category": "JDBC_WRITE",
+      "file_path": "src/synthmart/common/jdbc_utils.py",
+      "expected": "positive",
+      "line_hint": 45,
+      "description": "Representative jdbc write construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0134",
+      "rule_category": "JDBC_WRITE",
+      "file_path": "src/synthmart/ingestion/jdbc_export_customer_360.py",
+      "expected": "positive",
+      "line_hint": 32,
+      "description": "Representative jdbc write construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0135",
+      "rule_category": "PANDAS_UDF_LEGACY",
+      "file_path": "src/synthmart/scoring/scoring_udfs.py",
+      "expected": "positive",
+      "line_hint": 8,
+      "description": "Representative pandas udf legacy construct",
+      "source": "construct"
+    }
+  ]
+}

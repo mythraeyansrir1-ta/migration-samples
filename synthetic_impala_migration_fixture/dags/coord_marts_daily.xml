@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Marts after the daily risk scores are written.
+     Synthetic Oozie coordinator; submit via scripts/run_oozie_job.sh. -->
+<coordinator-app name="synthmart_marts_daily" frequency="${coord:days(1)}" start="${coordStart}" end="${coordEnd}"
+                 timezone="${coordTimezone}" xmlns="uri:oozie:coordinator:0.4">
+    <controls>
+        <timeout>${coordTimeoutMinutes}</timeout>
+        <concurrency>${coordConcurrency}</concurrency>
+        <execution>FIFO</execution>
+        <throttle>${coordThrottle}</throttle>
+    </controls>
+    <datasets>
+        <dataset name="model_scores" frequency="${coord:days(1)}" initial-instance="${coordStart}" timezone="UTC">
+            <uri-template>${nameNode}/user/analytics/features/model_scores/score_date=${YEAR}-${MONTH}-${DAY}/model_name=risk_pd</uri-template>
+            <done-flag></done-flag>
+        </dataset>
+    </datasets>
+    <input-events>
+        <data-in name="model_scores_in" dataset="model_scores">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+    <action>
+        <workflow>
+            <app-path>${appPath}/dags/wf_marts_impala.xml</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>dryRun</name><value>0</value></property>
+                <property><name>monthKey</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM')}</value></property>
+                <property><name>monthStart</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM')}-01</value></property>
+            </configuration>
+        </workflow>
+    </action>
+</coordinator-app>

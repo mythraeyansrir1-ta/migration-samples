@@ -1,0 +1,806 @@
+{
+  "fixture": "synthetic_impala_migration_fixture",
+  "schema_version": 1,
+  "description": "Expected scanner outcomes for this synthetic fixture. 'positive' means a scanner rule of that category should fire on the file; 'negative' means it should not (benign lookalike). Line hints are approximate. Categories describe constructs, not migration answers.",
+  "rule_categories": [
+    "AVRO_DATABRICKS_FORMAT",
+    "BEELINE_HIVE_CLI",
+    "BROADCAST",
+    "CACHE_PERSIST",
+    "CTAS",
+    "DRIVER_COLLECT",
+    "DYNAMIC_PARTITION_INSERT",
+    "DYNAMIC_SQL_STRING",
+    "HADOOP_FS_JVM",
+    "HARDCODED_CREDENTIAL",
+    "HDFS_PATH_LITERAL",
+    "HDFS_SHELL",
+    "HIVE_ACID",
+    "HIVE_DDL",
+    "HIVE_SERDE",
+    "IMPALA_SHELL",
+    "IMPALA_SQL",
+    "INSERT_OVERWRITE",
+    "JDBC_READ",
+    "JDBC_WRITE",
+    "KERBEROS_KINIT",
+    "MSCK_REPAIR",
+    "NONDETERMINISTIC_LOGIC",
+    "OOZIE_COORDINATOR",
+    "OOZIE_WORKFLOW",
+    "PANDAS_UDF_LEGACY",
+    "PYTHON2_SYNTAX",
+    "PYTHON_UDF",
+    "RDD_API",
+    "SPARKCONTEXT_DIRECT",
+    "SPARK_CONF_LEGACY",
+    "SPARK_LEGACY_API",
+    "SPARK_SUBMIT",
+    "SQLCONTEXT_HIVECONTEXT",
+    "TO_PANDAS",
+    "WINDOW_FUNCTION"
+  ],
+  "summary": {
+    "positive": 80,
+    "negative": 4,
+    "intentional_risk": 8
+  },
+  "cases": [
+    {
+      "id": "F0001",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "src/minimart/ingestion/jdbc_pull_reference.py",
+      "expected": "positive",
+      "line_hint": 16,
+      "description": "Hard-coded fake fallback password for the ops JDBC connection",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0002",
+      "rule_category": "HARDCODED_CREDENTIAL",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 50,
+      "description": "Fake beeline password passed on the command line with -p",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0003",
+      "rule_category": "NONDETERMINISTIC_LOGIC",
+      "file_path": "src/minimart/features/risk_features.py",
+      "expected": "positive",
+      "line_hint": 102,
+      "description": "DataFrame.sample without a seed; persisted calibration sample differs per run",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0004",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/minimart/scoring/batch_score.py",
+      "expected": "positive",
+      "line_hint": 86,
+      "description": "collect() of the full customer feature frame to the driver for driver explanations",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0005",
+      "rule_category": "TO_PANDAS",
+      "file_path": "src/minimart/reporting/exports.py",
+      "expected": "positive",
+      "line_hint": 39,
+      "description": "toPandas() on the whole customer summary mart",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0006",
+      "rule_category": "DYNAMIC_SQL_STRING",
+      "file_path": "src/minimart/reporting/exports.py",
+      "expected": "positive",
+      "line_hint": 32,
+      "description": "SQL built by %-formatting caller-supplied table and WHERE text",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0007",
+      "rule_category": "DYNAMIC_SQL_STRING",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 51,
+      "description": "Unvalidated shell arguments interpolated into a beeline query",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0008",
+      "rule_category": "PYTHON2_SYNTAX",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 34,
+      "description": "Python 2 print statements, except X, e, <>, iteritems, xrange, unicode",
+      "source": "intentional_risk"
+    },
+    {
+      "id": "F0009",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/minimart/monitoring/dq_audit.py",
+      "expected": "negative",
+      "line_hint": 35,
+      "description": "MetricBag.collect() is a plain-Python method, not a Spark action",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0010",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "src/minimart/reporting/exports.py",
+      "expected": "negative",
+      "line_hint": 22,
+      "description": "spark-submit only appears in help/usage text",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0011",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "negative",
+      "line_hint": 60,
+      "description": "Usage message says spark-submit is not called by this script",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0012",
+      "rule_category": "NONDETERMINISTIC_LOGIC",
+      "file_path": "src/minimart/scoring/batch_score.py",
+      "expected": "negative",
+      "line_hint": 50,
+      "description": "Champion/challenger split uses a stable md5 hash of the key, not randomness",
+      "source": "benign_lookalike"
+    },
+    {
+      "id": "F0013",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "config/job.properties",
+      "expected": "positive",
+      "line_hint": 2,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0014",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "dags/coord_daily.xml",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0015",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0016",
+      "rule_category": "HDFS_PATH_LITERAL",
+      "file_path": "sql/ddl/01_raw_stage.hql",
+      "expected": "positive",
+      "line_hint": 26,
+      "description": "Representative hdfs path literal construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0017",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "config/spark-defaults.conf",
+      "expected": "positive",
+      "line_hint": 7,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0018",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 27,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0019",
+      "rule_category": "SPARK_CONF_LEGACY",
+      "file_path": "src/minimart/common/spark_utils.py",
+      "expected": "positive",
+      "line_hint": 14,
+      "description": "Representative spark conf legacy construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0020",
+      "rule_category": "OOZIE_COORDINATOR",
+      "file_path": "dags/coord_daily.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie coordinator construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0021",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "dags/wf_daily.xml",
+      "expected": "positive",
+      "line_hint": 82,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0022",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "dags/wf_monthly.xml",
+      "expected": "positive",
+      "line_hint": 31,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0023",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 13,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0024",
+      "rule_category": "BEELINE_HIVE_CLI",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 15,
+      "description": "Representative beeline hive cli construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0025",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "dags/wf_daily.xml",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0026",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "dags/wf_monthly.xml",
+      "expected": "positive",
+      "line_hint": 8,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0027",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 36,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0028",
+      "rule_category": "KERBEROS_KINIT",
+      "file_path": "scripts/spark_submit_job.sh",
+      "expected": "positive",
+      "line_hint": 23,
+      "description": "Representative kerberos kinit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0029",
+      "rule_category": "OOZIE_WORKFLOW",
+      "file_path": "dags/wf_daily.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie workflow construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0030",
+      "rule_category": "OOZIE_WORKFLOW",
+      "file_path": "dags/wf_monthly.xml",
+      "expected": "positive",
+      "line_hint": 3,
+      "description": "Representative oozie workflow construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0031",
+      "rule_category": "HDFS_SHELL",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 26,
+      "description": "Representative hdfs shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0032",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "scripts/ops_checks.sh",
+      "expected": "positive",
+      "line_hint": 38,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0033",
+      "rule_category": "IMPALA_SHELL",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 47,
+      "description": "Representative impala shell construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0034",
+      "rule_category": "SPARK_SUBMIT",
+      "file_path": "scripts/spark_submit_job.sh",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "Representative spark submit construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0035",
+      "rule_category": "HIVE_DDL",
+      "file_path": "sql/ddl/01_raw_stage.hql",
+      "expected": "positive",
+      "line_hint": 11,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0036",
+      "rule_category": "HIVE_DDL",
+      "file_path": "sql/ddl/02_core_features_audit.hql",
+      "expected": "positive",
+      "line_hint": 14,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0037",
+      "rule_category": "HIVE_DDL",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 33,
+      "description": "Representative hive ddl construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0038",
+      "rule_category": "HIVE_SERDE",
+      "file_path": "sql/ddl/01_raw_stage.hql",
+      "expected": "positive",
+      "line_hint": 24,
+      "description": "Representative hive serde construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0039",
+      "rule_category": "HIVE_SERDE",
+      "file_path": "sql/ddl/02_core_features_audit.hql",
+      "expected": "positive",
+      "line_hint": 228,
+      "description": "Representative hive serde construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0040",
+      "rule_category": "AVRO_DATABRICKS_FORMAT",
+      "file_path": "sql/ddl/01_raw_stage.hql",
+      "expected": "positive",
+      "line_hint": 94,
+      "description": "Representative avro databricks format construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0041",
+      "rule_category": "AVRO_DATABRICKS_FORMAT",
+      "file_path": "src/minimart/ingestion/load_customers_accounts.py",
+      "expected": "positive",
+      "line_hint": 69,
+      "description": "Representative avro databricks format construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0042",
+      "rule_category": "HIVE_ACID",
+      "file_path": "sql/ddl/02_core_features_audit.hql",
+      "expected": "positive",
+      "line_hint": 5,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0043",
+      "rule_category": "HIVE_ACID",
+      "file_path": "sql/maintenance/maintenance.hql",
+      "expected": "positive",
+      "line_hint": 6,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0044",
+      "rule_category": "HIVE_ACID",
+      "file_path": "src/minimart/monitoring/dq_audit.py",
+      "expected": "positive",
+      "line_hint": 47,
+      "description": "Representative hive acid construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0045",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "sql/ddl/03_mart_impala.sql",
+      "expected": "positive",
+      "line_hint": 87,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0046",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "sql/marts/mart_monthly_impala.sql",
+      "expected": "positive",
+      "line_hint": 16,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0047",
+      "rule_category": "IMPALA_SQL",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 43,
+      "description": "Representative impala sql construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0048",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "sql/maintenance/maintenance.hql",
+      "expected": "positive",
+      "line_hint": 34,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0049",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "sql/marts/mart_monthly_impala.sql",
+      "expected": "positive",
+      "line_hint": 23,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0050",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 29,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0051",
+      "rule_category": "DYNAMIC_PARTITION_INSERT",
+      "file_path": "src/minimart/analytics/marts.py",
+      "expected": "positive",
+      "line_hint": 69,
+      "description": "Representative dynamic partition insert construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0052",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "sql/maintenance/maintenance.hql",
+      "expected": "positive",
+      "line_hint": 36,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0053",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "sql/marts/mart_monthly_impala.sql",
+      "expected": "positive",
+      "line_hint": 8,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0054",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 40,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0055",
+      "rule_category": "INSERT_OVERWRITE",
+      "file_path": "src/minimart/analytics/marts.py",
+      "expected": "positive",
+      "line_hint": 69,
+      "description": "Representative insert overwrite construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0056",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "sql/maintenance/maintenance.hql",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0057",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 33,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0058",
+      "rule_category": "MSCK_REPAIR",
+      "file_path": "src/minimart/ingestion/load_customers_accounts.py",
+      "expected": "positive",
+      "line_hint": 78,
+      "description": "Representative msck repair construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0059",
+      "rule_category": "CTAS",
+      "file_path": "sql/marts/mart_monthly_impala.sql",
+      "expected": "positive",
+      "line_hint": 39,
+      "description": "Representative ctas construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0060",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "sql/marts/mart_monthly_impala.sql",
+      "expected": "positive",
+      "line_hint": 54,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0061",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "sql/staging/stg_reference_load.hql",
+      "expected": "positive",
+      "line_hint": 33,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0062",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "src/minimart/analytics/marts.py",
+      "expected": "positive",
+      "line_hint": 44,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0063",
+      "rule_category": "WINDOW_FUNCTION",
+      "file_path": "src/minimart/common/spark_utils.py",
+      "expected": "positive",
+      "line_hint": 69,
+      "description": "Representative window function construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0064",
+      "rule_category": "RDD_API",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 31,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0065",
+      "rule_category": "RDD_API",
+      "file_path": "src/minimart/ingestion/load_transactions.py",
+      "expected": "positive",
+      "line_hint": 54,
+      "description": "Representative rdd api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0066",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 10,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0067",
+      "rule_category": "SQLCONTEXT_HIVECONTEXT",
+      "file_path": "src/minimart/common/spark_utils.py",
+      "expected": "positive",
+      "line_hint": 30,
+      "description": "Representative sqlcontext hivecontext construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0068",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 9,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0069",
+      "rule_category": "SPARKCONTEXT_DIRECT",
+      "file_path": "src/minimart/common/spark_utils.py",
+      "expected": "positive",
+      "line_hint": 29,
+      "description": "Representative sparkcontext direct construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0070",
+      "rule_category": "DRIVER_COLLECT",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 32,
+      "description": "Representative driver collect construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0071",
+      "rule_category": "SPARK_LEGACY_API",
+      "file_path": "src/legacy/old_txn_job.py",
+      "expected": "positive",
+      "line_hint": 37,
+      "description": "Representative spark legacy api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0072",
+      "rule_category": "SPARK_LEGACY_API",
+      "file_path": "src/minimart/ingestion/load_transactions.py",
+      "expected": "positive",
+      "line_hint": 73,
+      "description": "Representative spark legacy api construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0073",
+      "rule_category": "BROADCAST",
+      "file_path": "src/minimart/analytics/marts.py",
+      "expected": "positive",
+      "line_hint": 48,
+      "description": "Representative broadcast construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0074",
+      "rule_category": "BROADCAST",
+      "file_path": "src/minimart/data_engineering/build_core.py",
+      "expected": "positive",
+      "line_hint": 94,
+      "description": "Representative broadcast construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0075",
+      "rule_category": "PYTHON_UDF",
+      "file_path": "src/minimart/common/spark_utils.py",
+      "expected": "positive",
+      "line_hint": 56,
+      "description": "Representative python udf construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0076",
+      "rule_category": "PYTHON_UDF",
+      "file_path": "src/minimart/data_engineering/build_core.py",
+      "expected": "positive",
+      "line_hint": 121,
+      "description": "Representative python udf construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0077",
+      "rule_category": "JDBC_READ",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 72,
+      "description": "Representative jdbc read construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0078",
+      "rule_category": "JDBC_READ",
+      "file_path": "src/minimart/ingestion/jdbc_pull_reference.py",
+      "expected": "positive",
+      "line_hint": 40,
+      "description": "Representative jdbc read construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0079",
+      "rule_category": "JDBC_WRITE",
+      "file_path": "src/minimart/common/sql_io.py",
+      "expected": "positive",
+      "line_hint": 76,
+      "description": "Representative jdbc write construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0080",
+      "rule_category": "JDBC_WRITE",
+      "file_path": "src/minimart/reporting/exports.py",
+      "expected": "positive",
+      "line_hint": 53,
+      "description": "Representative jdbc write construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0081",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "src/minimart/data_engineering/build_core.py",
+      "expected": "positive",
+      "line_hint": 99,
+      "description": "Representative cache persist construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0082",
+      "rule_category": "CACHE_PERSIST",
+      "file_path": "src/minimart/features/risk_features.py",
+      "expected": "positive",
+      "line_hint": 107,
+      "description": "Representative cache persist construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0083",
+      "rule_category": "HADOOP_FS_JVM",
+      "file_path": "src/minimart/ingestion/load_transactions.py",
+      "expected": "positive",
+      "line_hint": 45,
+      "description": "Representative hadoop fs jvm construct",
+      "source": "construct"
+    },
+    {
+      "id": "F0084",
+      "rule_category": "PANDAS_UDF_LEGACY",
+      "file_path": "src/minimart/scoring/batch_score.py",
+      "expected": "positive",
+      "line_hint": 74,
+      "description": "Representative pandas udf legacy construct",
+      "source": "construct"
+    }
+  ]
+}

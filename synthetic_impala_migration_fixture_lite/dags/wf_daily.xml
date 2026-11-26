@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Daily minimart pipeline: reference pull, staging, core, features, scoring, marts, checks. -->
+<workflow-app name="minimart-daily-${runDt}" xmlns="uri:oozie:workflow:0.5">
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapred.job.queue.name</name><value>${queueName}</value></property>
+        </configuration>
+    </global>
+    <credentials>
+        <credential name="hcat" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hs2" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="check-landing"/>
+
+    <action name="check-landing">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>ops_checks.sh</exec>
+            <argument>landing-check</argument>
+            <argument>${runDt}</argument>
+            <file>${appPath}/scripts/ops_checks.sh#ops_checks.sh</file>
+            <capture-output/>
+        </shell>
+        <ok to="pull-reference"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="pull-reference" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>jdbc_pull_reference</name>
+            <jar>${appPath}/src/minimart/ingestion/jdbc_pull_reference.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip --jars ${jdbcJars} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="stage-fork"/>
+        <error to="fail"/>
+    </action>
+
+    <fork name="stage-fork">
+        <path start="load-transactions"/>
+        <path start="load-customers-accounts"/>
+        <path start="stage-reference"/>
+    </fork>
+
+    <action name="load-transactions" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>load_transactions</name>
+            <jar>${appPath}/src/minimart/ingestion/load_transactions.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip --num-executors 12 --executor-memory 6g</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="stage-join"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="load-customers-accounts" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>load_customers_accounts</name>
+            <jar>${appPath}/src/minimart/ingestion/load_customers_accounts.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip --packages com.databricks:spark-avro_2.11:4.0.0</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="stage-join"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="stage-reference" cred="hs2">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appPath}/sql/staging/stg_reference_load.hql</script>
+            <param>run_dt=${runDt}</param>
+        </hive2>
+        <ok to="stage-join"/>
+        <error to="fail"/>
+    </action>
+
+    <join name="stage-join" to="build-core"/>
+
+    <action name="build-core" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>build_core</name>
+            <jar>${appPath}/src/minimart/data_engineering/build_core.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip --conf spark.sql.autoBroadcastJoinThreshold=52428800</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="risk-features"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="risk-features" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>risk_features</name>
+            <jar>${appPath}/src/minimart/features/risk_features.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="batch-score"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="batch-score" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>batch_score</name>
+            <jar>${appPath}/src/minimart/scoring/batch_score.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip --driver-memory 8g</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="marts"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="marts" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>marts</name>
+            <jar>${appPath}/src/minimart/analytics/marts.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="dq-audit"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="dq-audit" cred="hcat">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>dq_audit</name>
+            <jar>${appPath}/src/minimart/monitoring/dq_audit.py</jar>
+            <spark-opts>--py-files ${appPath}/dist/minimart.zip</spark-opts>
+            <arg>--run-dt</arg><arg>${runDt}</arg>
+        </spark>
+        <ok to="impala-refresh"/>
+        <error to="fail"/>
+    </action>
+
+    <action name="impala-refresh">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>ops_checks.sh</exec>
+            <argument>refresh</argument>
+            <env-var>DRY_RUN=${dryRun}</env-var>
+            <file>${appPath}/scripts/ops_checks.sh#ops_checks.sh</file>
+            <file>${keytabPath}#svc.keytab</file>
+        </shell>
+        <ok to="end"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>minimart daily failed at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+    <end name="end"/>
+</workflow-app>

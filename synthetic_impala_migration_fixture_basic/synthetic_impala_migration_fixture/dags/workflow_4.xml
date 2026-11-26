@@ -1,0 +1,7 @@
+<workflow-app name="synthetic_pipeline_4" xmlns="uri:oozie:workflow:0.5">
+  <start to="stage"/>
+  <action name="stage"><shell xmlns="uri:oozie:shell-action:0.2"><exec>scripts/stage_transactions.sh</exec></shell><ok to="features"/><error to="fail"/></action>
+  <action name="features"><spark xmlns="uri:oozie:spark-action:0.2"><master>yarn</master><name>synthetic-features</name><class>fixture.FeatureJob</class><jar>lib/fixture.jar</jar></spark><ok to="publish"/><error to="fail"/></action>
+  <action name="publish"><hive xmlns="uri:oozie:hive-action:0.2"><script>sql/marts/portfolio_exposure_04.sql</script></hive><ok to="end"/><error to="fail"/></action>
+  <kill name="fail"><message>Pipeline failed: ${wf:errorMessage(wf:lastErrorNode())}</message></kill><end name="end"/>
+</workflow-app>

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS SYNTH_CORE.fact_balance (customer_id STRING, account_id STRING, amount DECIMAL(18,2), event_ts TIMESTAMP) STORED AS PARQUET;

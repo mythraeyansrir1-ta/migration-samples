@@ -1,0 +1,4 @@
+workflow,stage,dependency
+workflow_0,stage,transactions_sample.csv
+workflow_0,features,stage
+workflow_0,publish,features

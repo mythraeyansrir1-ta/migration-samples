@@ -1,0 +1,5 @@
+merchant_id	merchant_name	category_code	city	region	onboard_date
+M501	Sample Grocer 501	5411	Springvale	NORTH	2016-04-01
+M502	Sample Diner 502	5812	Lakeside	SOUTH	2018-07-19
+M503	Sample Electronics 503	5732	Hillcrest	EAST	2020-11-02
+M504	Sample Fuel 504	5541	Riverbend	WEST	2017-01-23
