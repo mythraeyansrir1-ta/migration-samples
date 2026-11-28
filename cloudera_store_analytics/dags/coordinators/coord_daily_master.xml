@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  coord_daily_master - nightly run of wf_daily_master, 02:00 UTC, for the previous business date
+
+  Materialises one action per day.  The action waits (up to inputTimeout minutes) for the control
+  _SUCCESS markers that the upstream push agents write after the last file of a feed landed:
+    /data/synthmart/control/<feed>/<yyyyMMdd>/_SUCCESS
+  Only the feeds the morning reports cannot do without are gating; the others are validated by
+  run_ingestion.sh and fail their own action.
+
+  Submit: scripts/deploy_oozie.sh env prod submit daily   (config/oozie/job-daily.properties)
+  Change history: RDE-1210 (datasets instead of a fixed start), RDE-1655 (timeout 360), RDE-2290.
+-->
+<coordinator-app name="coord_daily_master_${envName}"
+                 frequency="${coord:days(1)}"
+                 start="${start}" end="${end}" timezone="UTC"
+                 xmlns="uri:oozie:coordinator:0.4" xmlns:sla="uri:oozie:sla:0.2">
+
+    <controls>
+        <timeout>${inputTimeout}</timeout>
+        <concurrency>${concurrency}</concurrency>
+        <execution>${execution}</execution>
+        <throttle>${throttle}</throttle>
+    </controls>
+
+    <datasets>
+        <dataset name="pos_transactions_ctl" frequency="${coord:days(1)}" initial-instance="2019-03-01T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/pos_transactions/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="pos_line_items_ctl" frequency="${coord:days(1)}" initial-instance="2019-03-01T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/pos_line_items/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="ecom_orders_ctl" frequency="${coord:days(1)}" initial-instance="2019-03-01T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/ecom_orders/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="customer_master_ctl" frequency="${coord:days(1)}" initial-instance="2019-03-01T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/customer_master/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="inventory_snapshot_ctl" frequency="${coord:days(1)}" initial-instance="2020-06-01T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/inventory_snapshot/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+        <dataset name="returns_ctl" frequency="${coord:days(1)}" initial-instance="2019-04-15T02:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/returns/${YEAR}${MONTH}${DAY}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+    </datasets>
+
+    <input-events>
+        <!-- business date = nominal date - 1 -->
+        <data-in name="pos_transactions_in" dataset="pos_transactions_ctl"><instance>${coord:current(-1)}</instance></data-in>
+        <data-in name="pos_line_items_in" dataset="pos_line_items_ctl"><instance>${coord:current(-1)}</instance></data-in>
+        <data-in name="ecom_orders_in" dataset="ecom_orders_ctl"><instance>${coord:current(-1)}</instance></data-in>
+        <data-in name="customer_master_in" dataset="customer_master_ctl"><instance>${coord:current(-1)}</instance></data-in>
+        <data-in name="inventory_snapshot_in" dataset="inventory_snapshot_ctl"><instance>${coord:current(-1)}</instance></data-in>
+        <data-in name="returns_in" dataset="returns_ctl"><instance>${coord:current(-1)}</instance></data-in>
+    </input-events>
+
+    <action>
+        <workflow>
+            <app-path>${workflowPath}</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>runDateCompact</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyyMMdd')}</value></property>
+                <!-- FX carry-forward looks back a week (finance holidays, long weekends) -->
+                <property><name>fxBackfillStartDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -8, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>posControlDir</name><value>${coord:dataIn('pos_transactions_in')}</value></property>
+                <property><name>envName</name><value>${envName}</value></property>
+                <property><name>queueName</name><value>${queueName}</value></property>
+                <property><name>reportingQueueName</name><value>${reportingQueueName}</value></property>
+                <property><name>appBase</name><value>${appBase}</value></property>
+                <property><name>useLegacyHiveStaging</name><value>${useLegacyHiveStaging}</value></property>
+                <property><name>runScoring</name><value>${runScoring}</value></property>
+                <property><name>runReports</name><value>${runReports}</value></property>
+                <property><name>publishScores</name><value>${publishScores}</value></property>
+                <property><name>dqBlocking</name><value>${dqBlocking}</value></property>
+                <property><name>sparkActionRetries</name><value>${sparkActionRetries}</value></property>
+                <property><name>emailTo</name><value>${emailTo}</value></property>
+                <property><name>emailOncall</name><value>${emailOncall}</value></property>
+                <property><name>slaContact</name><value>${slaContact}</value></property>
+            </configuration>
+        </workflow>
+        <sla:info>
+            <sla:nominal-time>${coord:nominalTime()}</sla:nominal-time>
+            <sla:should-start>${2 * HOURS}</sla:should-start>
+            <sla:should-end>${11 * HOURS}</sla:should-end>
+            <sla:max-duration>${10 * HOURS}</sla:max-duration>
+            <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+</coordinator-app>

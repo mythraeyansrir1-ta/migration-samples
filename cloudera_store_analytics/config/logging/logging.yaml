@@ -1,0 +1,71 @@
+# -----------------------------------------------------------------------------------------
+# Python logging (logging.config.dictConfig) for store_analytics drivers and runners.
+#
+# Loaded by store_analytics.common.logging_utils.configure_logging(); if this file cannot
+# be applied the jobs fall back to an equivalent stderr handler, so a mistake here never
+# stops a load.  Only a stream handler on purpose: Oozie captures the launcher's stderr
+# and YARN aggregates it, and the gateway hosts have no writable shared log directory.
+#
+# All records propagate to the single root handler; package loggers only set levels.
+# (RDE-1350: a separate non-propagating handler on store_analytics swallowed records that
+# the notebook kernels and the test harness attach to the root logger.)
+#
+# job_name / run_id are injected by the job_context filter (JobLogContext in job_base).
+# -----------------------------------------------------------------------------------------
+version: 1
+disable_existing_loggers: false
+
+filters:
+  job_context:
+    (): store_analytics.common.logging_utils.JobContextFilter
+
+formatters:
+  standard:
+    format: "%(asctime)s %(levelname)-7s [%(name)s] [job=%(job_name)s run_id=%(run_id)s] %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: standard
+    filters: [job_context]
+    stream: ext://sys.stderr
+
+loggers:
+  # --- our code ---------------------------------------------------------------------------
+  store_analytics:
+    level: INFO
+  store_analytics.common.sql_runner:
+    level: INFO
+  store_analytics.common.config_loader:
+    level: INFO
+  store_analytics.common.spark_session:
+    level: INFO
+  store_analytics.jobs:
+    level: INFO
+  # --- third-party libraries --------------------------------------------------------------
+  py4j:
+    level: WARNING
+  py4j.java_gateway:
+    level: ERROR
+  py4j.clientserver:
+    level: ERROR
+  pyspark:
+    level: WARNING
+  urllib3:
+    level: WARNING
+  urllib3.connectionpool:
+    level: WARNING
+  requests:
+    level: WARNING
+  matplotlib:
+    level: WARNING
+  openpyxl:
+    level: WARNING
+  paramiko:
+    level: WARNING
+
+root:
+  level: WARNING
+  handlers: [console]

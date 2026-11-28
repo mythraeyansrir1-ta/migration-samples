@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  coord_maintenance_monthly - monthly warehouse maintenance (wf_maintenance_monthly)
+
+  start must be a first Sunday of a month at 08:00 UTC; coord:months(1) then keeps the day of
+  month, so the start date is moved forward once a year by the release checklist (RDE-1015).
+  The run waits for the last daily master of the month to have written its audit records
+  (job_run_log partition of the nominal date - 1) so purges never race the nightly load.
+
+  Submit: scripts/deploy_oozie.sh env prod submit maintenance
+          (config/oozie/job-maintenance-monthly.properties)
+-->
+<coordinator-app name="coord_maintenance_monthly_${envName}"
+                 frequency="${coord:months(1)}"
+                 start="${start}" end="${end}" timezone="UTC"
+                 xmlns="uri:oozie:coordinator:0.4" xmlns:sla="uri:oozie:sla:0.2">
+
+    <controls>
+        <timeout>720</timeout>
+        <concurrency>${concurrency}</concurrency>
+        <execution>${execution}</execution>
+    </controls>
+
+    <datasets>
+        <dataset name="audit_job_run_log" frequency="${coord:days(1)}" initial-instance="2021-04-04T08:00Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/audit/job_run_log/run_dt=${YEAR}-${MONTH}-${DAY}</uri-template>
+            <done-flag></done-flag>
+        </dataset>
+    </datasets>
+
+    <input-events>
+        <data-in name="audit_previous_day" dataset="audit_job_run_log">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+
+    <action>
+        <workflow>
+            <app-path>${workflowPath}</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:nominalTime(), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>envName</name><value>${envName}</value></property>
+                <property><name>queueName</name><value>${queueName}</value></property>
+                <property><name>appBase</name><value>${appBase}</value></property>
+                <property><name>compactionTables</name><value>${compactionTables}</value></property>
+                <property><name>compactionEngine</name><value>${compactionEngine}</value></property>
+                <property><name>snapshotKeepCount</name><value>${snapshotKeepCount}</value></property>
+                <property><name>emailTo</name><value>${emailTo}</value></property>
+                <property><name>slaContact</name><value>${slaContact}</value></property>
+            </configuration>
+        </workflow>
+        <sla:info>
+            <sla:nominal-time>${coord:nominalTime()}</sla:nominal-time>
+            <sla:should-start>${60 * MINUTES}</sla:should-start>
+            <sla:should-end>${9 * HOURS}</sla:should-end>
+            <sla:alert-events>start_miss,end_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+</coordinator-app>

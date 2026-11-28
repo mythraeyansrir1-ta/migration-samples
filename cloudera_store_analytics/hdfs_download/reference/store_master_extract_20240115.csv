@@ -1,0 +1,14 @@
+store_id,store_name,store_format,region_cd,district_cd,address_line1,city,state_cd,postal_cd,country_cd,latitude,longitude,open_date,close_date,sq_footage,manager_emp_id,timezone,currency_cd,last_modified_ts
+S0101,SynthMart Port Alder Hyper,HYPER,R01,DS101,100 Example Way,Port Alder,WA,10010,US,47.21,-122.41,2009-03-01,,180000,E900100,America/Los_Angeles,USD,2024-01-14 23:40:11
+S0102,SynthMart Bayview Heights Super,SUPER,R01,DS102,117 Example Way,Bayview Heights,WA,10047,US,47.62,-122.18,2009-09-28,,93000,E900101,America/Los_Angeles,USD,2024-01-14 23:40:11
+S0103,SynthMart Cedar Hollow Super,SUPER,R01,DS103,134 Example Way,Cedar Hollow,OR,10084,US,45.48,-122.77,2010-04-27,,94000,E900102,America/Los_Angeles,USD,2024-01-14 23:40:11
+S0104,SynthMart North Prairie Express,EXPRESS,R02,DS201,151 Example Way,North Prairie,MN,10121,US,44.98,-93.41,2010-11-24,,27000,E900103,America/Chicago,USD,2024-01-14 23:40:11
+S0105,SynthMart Willow Bend Hyper,HYPER,R02,DS202,168 Example Way,Willow Bend,IA,10158,US,41.66,-91.53,2011-06-23,,184000,E900104,America/Chicago,USD,2024-01-14 23:40:11
+S0106,SynthMart Mill Creek Falls Super,SUPER,R02,DS203,185 Example Way,Mill Creek Falls,WI,10195,US,43.07,-89.52,2012-01-20,,97000,E900105,America/Chicago,USD,2024-01-14 23:40:11
+S0107,SynthMart Granite Ridge Super,SUPER,R03,DS301,202 Example Way,Granite Ridge,CO,10232,US,39.74,-105.21,2012-08-18,,98000,E900106,America/Denver,USD,2024-01-14 23:40:11
+S0108,SynthMart Summit Pass Express,EXPRESS,R03,DS302,219 Example Way,Summit Pass,UT,10269,US,40.66,-111.89,2013-03-17,,31000,E900107,America/Denver,USD,2024-01-14 23:40:11
+S0109,SynthMart Seabright Hyper,HYPER,R04,DS403,236 Example Way,Seabright,BC,V8A 1B3,CA,49.25,-123.1,2013-10-14,,188000,E900108,America/Vancouver,CAD,2024-01-14 23:40:11
+S0110,SynthMart Driftwood Bay Super,SUPER,R04,DS401,253 Example Way,Driftwood Bay,BC,V0A 2B4,CA,48.43,-123.37,2014-05-13,,101000,E900109,America/Vancouver,CAD,2024-01-14 23:40:11
+S0111,SynthMart Lantern Cove Super,SUPER,R04,DS402,270 Example Way,Lantern Cove,CA,10380,US,37.8,-122.27,2014-12-10,,102000,E900110,America/Los_Angeles,USD,2024-01-14 23:40:11
+S0112,SynthMart Ironwood Express,EXPRESS,R03,DS303,287 Example Way,Ironwood,NM,10417,US,35.08,-106.65,2023-09-10,,35000,E900111,America/Denver,USD,2024-01-14 23:40:11
+S0900,SynthMart Online Fulfilment DC,ONLINE_DC,ONL,DS900,900 Fulfilment Parkway,Willow Bend,IA,52240,US,41.63,-91.5,2016-05-02,,640000,E900900,America/Chicago,USD,2024-01-14 23:40:11

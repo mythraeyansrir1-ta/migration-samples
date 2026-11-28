@@ -1,0 +1,97 @@
+# =======================================================================================
+# dev -- cluster cdh-dev (6 workers, shared with the data science sandbox)
+#
+# Only overrides live here; everything else comes from base.yaml.  The dev metastore is
+# refreshed from prod DDL every quarter (RDE-1544); data is a 2% customer sample.
+# =======================================================================================
+
+hive:
+  jdbc_url: "jdbc:hive2://hs2-dev.cdh.synthmart.example:10000/default;principal=hive/_HOST@SYNTHMART.EXAMPLE;ssl=true"
+  metastore_uris:
+    - "thrift://hms01-dev.cdh.synthmart.example:9083"
+  max_dynamic_partitions: 2000
+
+impala:
+  host: impalad-dev.cdh.synthmart.example
+  request_pool: root.synthmart.dev
+
+spark:
+  yarn_queue: root.synthmart.dev
+  shuffle_partitions: 50
+  broadcast_threshold_mb: 32
+
+# the dev cluster cannot host the prod-sized profiles; shrink them and keep every job in
+# the single dev queue (there is no heavy/reporting queue on cdh-dev)
+spark_profiles:
+  profiles:
+    small:
+      spark.executor.instances: 2
+      spark.sql.shuffle.partitions: 20
+    medium:
+      spark.executor.instances: 3
+      spark.dynamicAllocation.maxExecutors: 6
+      spark.sql.shuffle.partitions: 50
+    large:
+      spark.executor.instances: 4
+      spark.dynamicAllocation.maxExecutors: 8
+      spark.executor.memory: 8g
+      spark.sql.shuffle.partitions: 50
+    heavy:
+      spark.executor.instances: 6
+      spark.dynamicAllocation.maxExecutors: 10
+      spark.executor.memory: 8g
+      spark.executor.memoryOverhead: 2g
+      spark.sql.shuffle.partitions: 100
+      spark.yarn.queue: root.synthmart.dev
+    reporting:
+      spark.yarn.queue: root.synthmart.dev
+
+kerberos:
+  principal: svc_synthmart_dev@SYNTHMART.EXAMPLE
+  keytab: /etc/security/keytabs/svc_synthmart_dev.keytab
+
+jdbc:
+  sources:
+    crm:
+      url: "jdbc:oracle:thin:@//crm-db-dev.synthmart.example:1521/CRMDEV"
+    erp:
+      url: "jdbc:sqlserver://erp-db-dev.synthmart.example:1433;databaseName=ERP_DEV"
+    finance:
+      url: "jdbc:postgresql://finance-db-dev.synthmart.example:5432/finance"
+    reporting:
+      url: "jdbc:postgresql://reporting-db-dev.synthmart.example:5432/reporting"
+
+alerting:
+  enabled: false
+  default_recipients:
+    - retail-data-eng-dev@synthmart.example
+  critical_recipients:
+    - retail-data-eng-dev@synthmart.example
+  webhook_url: "https://chat-hooks.synthmart.example/hooks/retail-data-dev"
+
+metrics:
+  enabled: false
+  prefix: synthmart_dev.store_analytics
+
+yarn:
+  rm_url: "https://yarn-rm-dev.cdh.synthmart.example:8090"
+  allow_insecure_fallback: true        # dev RM still serves the self-signed cert (INFRA-2291)
+
+dashboard:
+  api_url: "https://dash-api-dev.synthmart.example/v1"
+
+tableau:
+  server_url: "https://tableau-dev.synthmart.example"
+  site: retail-dev
+
+retention:
+  landing_days: 7
+  archive_days: 30
+  raw_days: 60
+  stage_days: 30
+  core_days: 400
+  audit_days: 90
+  tmp_days: 1
+
+dq:
+  fail_on_critical: false

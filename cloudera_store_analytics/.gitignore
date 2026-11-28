@@ -1,0 +1,43 @@
+# --- Python --------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+
+# --- tests / coverage ------------------------------------------------------------------------
+.pytest_cache/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+junit-*.xml
+
+# --- local Spark / Hive artefacts --------------------------------------------------------------
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+*.crc
+
+# --- notebooks -----------------------------------------------------------------------------------
+.ipynb_checkpoints/
+Jupyter_Notebooks/**/scratch/
+
+# --- editors / OS --------------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# --- never commit credentials or local overrides ---------------------------------------------------
+*.keytab
+*.jceks
+.env
+config/environments/local*.yaml
+*.log

@@ -1,0 +1,258 @@
+# ---------------------------------------------------------------------------------------------
+# Model registry for the scoring jobs (store_analytics.scoring.model_registry.ModelRegistry)
+#
+# Merged by config_loader under the top-level key ``models``.  One block per model name; the
+# artifacts live in HDFS under ${hdfs.model_root}/<model_name>/<version>/ next to a
+# manifest.json written by the training notebook (Jupyter_Notebooks/modeling/*).
+#
+#   champion_version     scored daily, rows written with is_champion = true
+#   challenger_version   optional shadow model (is_champion = false); null disables shadow scoring
+#   artifact_path        {version} is substituted by ModelRegistry.artifact_path()
+#   score_bands          lower bound of each band (business_rules.churn_risk_band semantics)
+#
+# Changing a champion version is a config change + release (see docs/operations_runbook.md,
+# "Model promotion"); ChampionChallengerJob only *recommends* a promotion unless the
+# auto_promote flag below is switched on for that model.
+#
+# History (newest first)
+#   2024-02-06 GD  store_clustering_kmeans -> 2024.02 from FY2024 P1 (RDE-2412)
+#   2023-11-27 AT  churn_gbt challenger 5.0.0-rc1 shadow scoring (RDE-2310)
+#   2023-10-09 AT  churn_gbt 4.2.0 champion, Platt refresh (RDE-2291)
+#   2023-09-18 OS  demand_gbt 3.1.0 coefficients (RDE-2196)
+#   2023-07-24 KP  propensity_category 2.3.1 (RDE-2150)
+#   2022-08-15 KP  propensity_category 2.0.0 replaces propensity_legacy_lr for new journeys (RDE-1610)
+# ---------------------------------------------------------------------------------------------
+models:
+
+  defaults:
+    manifest_name: manifest.json
+    # artifacts are copied to paths.local_model_cache on the driver before loading
+    verify_checksum: true
+    # refuse to score when the feature snapshot is older than this (days before run date)
+    max_feature_lag_days: 2
+    # share of customers allowed to have a null score before the job fails
+    max_null_score_pct: 0.5
+    top_drivers: 5
+    auto_promote: false
+    min_auc_gain_for_promotion: 0.01
+    evaluation:
+      label_window_days: 90
+      lookback_score_dates: 6
+      sample_modulus: 64
+      max_eval_rows: 2000000
+      max_band_shift_pct: 5.0
+
+  # -------------------------------------------------------------------------------------------
+  churn_gbt:
+    family: churn
+    description: >-
+      90-day churn probability for active SynthRewards members (>= 1 purchase in the last
+      business.churn_inactivity_days). Histogram GBT trained in numpy; the pickle holds plain
+      dict trees that ChurnScoringJob walks in pure Python on the executors.
+    owner: customer-data-science
+    champion_version: "4.2.0"
+    challenger_version: "5.0.0-rc1"
+    artifact_type: pickle
+    artifact_path: "${hdfs.model_root}/churn_gbt/{version}/model.pkl"
+    manifest_path: "${hdfs.model_root}/churn_gbt/{version}/manifest.json"
+    output_table: synth_mart.customer_model_scores
+    label: churn_flag_next_90d
+    label_source: ltv_history
+    population:
+      max_recency_days: 120
+      exclude_deleted: true
+    features:
+      - recency_days
+      - frequency_90d
+      - frequency_365d
+      - monetary_90d
+      - monetary_365d
+      - avg_basket_value_365d
+      - tenure_days
+      - distinct_categories_365d
+      - distinct_stores_365d
+      - promo_purchase_ratio
+      - return_rate_365d
+      - avg_days_between_purchases
+      - web_sessions_30d
+      - web_product_views_30d
+      - web_add_to_cart_30d
+      - web_purchases_30d
+      - cart_abandon_rate_30d
+      - web_conversion_rate_90d
+      - days_since_last_web_visit
+      - points_balance
+      - points_redeemed_365d
+      - tier_changes_365d
+      - trailing_12m_txn_cnt
+      - months_active
+      - pref_channel_WEB
+      - pref_channel_APP
+    calibration:
+      method: platt
+      a: -1.37
+      b: 0.42
+    # challenger constants are provisional until its own Platt fit (RDE-2310); used only when the
+    # pickle carries no calibration block
+    challenger_calibration:
+      method: platt
+      a: -1.41
+      b: 0.47
+    score_bands:
+      LOW: 0.0
+      MEDIUM: 0.35
+      HIGH: 0.6
+      CRITICAL: 0.8
+    min_auc_gain_for_promotion: 0.01
+    shadow_challenger: true
+    top_drivers: 5
+    max_high_risk_pct: 12.0
+
+  # -------------------------------------------------------------------------------------------
+  propensity_category:
+    family: propensity
+    description: >-
+      30-day purchase propensity per department, one-vs-rest logistic regression shipped as
+      coefficients.json (dot product scoring, no model objects on executors). Ranking uses
+      p / base_rate so grocery does not win for everybody.
+    owner: customer-data-science
+    champion_version: "2.3.1"
+    challenger_version: null
+    artifact_type: coefficients_json
+    artifact_path: "${hdfs.model_root}/propensity_category/{version}/coefficients.json"
+    manifest_path: "${hdfs.model_root}/propensity_category/{version}/manifest.json"
+    output_table: synth_mart.customer_model_scores
+    classes: [GROCERY, HOME, APPAREL, ELECTRONICS, BEAUTY, TOYS, OUTDOOR, PHARMACY]
+    population:
+      max_recency_days: 365
+      exclude_deleted: true
+    features:
+      - recency_days
+      - frequency_90d
+      - frequency_365d
+      - monetary_365d
+      - avg_basket_value_365d
+      - tenure_days
+      - distinct_categories_365d
+      - distinct_stores_365d
+      - promo_purchase_ratio
+      - return_rate_365d
+      - web_product_views_30d
+      - web_conversion_rate_90d
+      - points_balance
+      - share_GROCERY
+      - share_HOME
+      - share_APPAREL
+      - share_ELECTRONICS
+      - share_BEAUTY
+      - share_TOYS
+      - share_OUTDOOR
+      - share_PHARMACY
+    ranking: p_over_base_rate
+    # bands on lift = p / base_rate of the top department
+    score_bands:
+      LOW: 0.0
+      MEDIUM: 1.2
+      HIGH: 2.0
+    min_auc_gain_for_promotion: 0.01
+
+  # -------------------------------------------------------------------------------------------
+  propensity_legacy_lr:
+    family: propensity_legacy
+    description: >-
+      MLlib LogisticRegressionWithLBFGS, one binary model per department (mllib_model/<DEPT>/).
+      Still scored nightly for the two CRM journeys that were never migrated (RDE-2155).
+    owner: crm-analytics
+    champion_version: "1.0.7"
+    challenger_version: null
+    artifact_type: mllib
+    artifact_path: "${hdfs.model_root}/propensity_legacy_lr/{version}/mllib_model"
+    manifest_path: "${hdfs.model_root}/propensity_legacy_lr/{version}/manifest.json"
+    output_table: synth_mart.customer_model_scores
+    classes: [GROCERY, HOME, APPAREL, ELECTRONICS, BEAUTY, TOYS, OUTDOOR, PHARMACY]
+    # the 2018 model only ever saw RFM inputs (feature_definitions.PROPENSITY_LEGACY_FEATURES)
+    features:
+      - recency_days
+      - frequency_365d
+      - monetary_365d
+      - avg_basket_value_365d
+      - tenure_days
+    # trained on min-max scaled inputs; the scaler was never saved with the model, so the
+    # ranges below were reverse engineered from the 2018 training extract (RDE-1188)
+    feature_scaling:
+      recency_days: [0, 365]
+      frequency_365d: [0, 150]
+      monetary_365d: [0, 25000]
+      avg_basket_value_365d: [0, 600]
+      tenure_days: [0, 7300]
+    score_bands:
+      LOW: 0.0
+      MEDIUM: 0.3
+      HIGH: 0.6
+
+  # -------------------------------------------------------------------------------------------
+  demand_gbt:
+    family: demand
+    description: >-
+      Weekly SKU x store unit forecast, 8-week direct strategy. Since 3.0 the model is a set of
+      per-category ridge coefficients on log1p(units) evaluated in the GROUPED_MAP pandas UDF of
+      DemandForecastScoringJob; the name is kept for continuity of demand_forecast.model_name.
+    owner: supply-chain-analytics
+    champion_version: "3.1.0"
+    challenger_version: null
+    artifact_type: coefficients_json
+    artifact_path: "${hdfs.model_root}/demand_gbt/{version}/coefficients.json"
+    manifest_path: "${hdfs.model_root}/demand_gbt/{version}/manifest.json"
+    output_table: synth_mart.demand_forecast
+    horizon_weeks: 8
+    history_weeks: 60
+    min_history_weeks: 6
+    features:
+      - units_sold_wk
+      - units_ma_4w
+      - units_ma_13w
+      - units_std_13w
+      - units_lag_52w
+      - trend_slope_13w
+      - seasonality_index
+      - promo_days_in_week
+      - holiday_flag
+      - price_ratio
+      - h
+      - f0
+      - f1
+      - f2
+      - f3
+      - f4
+      - f5
+    fourier_k: 3
+    price_ratio_clip: [0.3, 2.0]
+    price_adjustment_clip: [0.5, 2.0]
+    min_elasticity_r_squared: 0.2
+    # groups of the GROUPED_MAP UDF: one store x category at a time
+    group_by: [store_id, category_cd]
+    min_auc_gain_for_promotion: null
+
+  # -------------------------------------------------------------------------------------------
+  store_clustering_kmeans:
+    family: clustering
+    description: >-
+      Six store clusters for space and assortment planning; centroids stored in standardized
+      space with their transform, assigned in pure Python by analytics.store_clustering.
+    owner: space-planning-analytics
+    champion_version: "2024.02"
+    challenger_version: null
+    artifact_type: centroids_json
+    artifact_path: "${hdfs.model_root}/store_clustering_kmeans/{version}/centroids.json"
+    manifest_path: "${hdfs.model_root}/store_clustering_kmeans/{version}/manifest.json"
+    output_table: synth_features.store_performance_features
+    k: 6
+    # feature list and transform travel inside centroids.json (analytics.store_clustering)
+    cluster_labels:
+      0: HYPER_DESTINATION
+      1: SUBURBAN_FAMILY
+      2: URBAN_CONVENIENCE
+      3: VALUE_RURAL
+      4: PREMIUM_METRO
+      5: LOW_VOLUME_EXPRESS
+    min_auc_gain_for_promotion: null

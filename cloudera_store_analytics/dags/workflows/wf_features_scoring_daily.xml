@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_features_scoring_daily - feature tables and batch scoring for one business date
+
+  Sub-workflow of wf_daily_master.  Flow:
+    shell  calendar_flags (scripts/env_setup.sh calendar-flags, capture-output)
+    spark  run_features.py customer_rfm,customer_behavior                         daily
+    decision is_week_end   -> spark run_features.py product_demand                  Saturdays
+    decision is_period_end -> spark run_features.py store_performance               fiscal period end
+    decision is_month_end  -> spark run_features.py customer_ltv_history            calendar month end
+    spark  run_scoring.py churn,propensity,propensity_legacy                        daily
+    decision is_week_end   -> spark run_scoring.py demand_forecast,champion_challenger
+    decision publishScores -> spark run_scoring.py publish_scores                   CRM extract (JDBC)
+
+  The rolling basket affinity and price elasticity refreshes run in wf_heavy_backfill_weekly.
+  Change history: RDE-302, RDE-1290, RDE-1734 (freshness checks in run_scoring), RDE-2290.
+-->
+<workflow-app name="wf_features_scoring_daily_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>pysparkPython</name><value>/opt/cloudera/parcels/Anaconda/bin/python</value></property>
+        <property><name>runScoring</name><value>true</value></property>
+        <property><name>publishScores</name><value>true</value></property>
+        <property><name>freshnessWaitMinutes</name><value>30</value></property>
+        <property><name>sparkActionRetries</name><value>2</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-oncall@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.action.sharelib.for.spark</name><value>spark2</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="calendar_flags"/>
+
+    <action name="calendar_flags">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>env_setup.sh</exec>
+            <argument>calendar-flags</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+            <capture-output/>
+        </shell>
+        <ok to="features_daily"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="features_daily" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_features-daily</name>
+            <jar>${appBase}/python/jobs/run_features.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.dynamicAllocation.maxExecutors=80 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>customer_rfm,customer_behavior</arg>
+        </spark>
+        <ok to="is_week_end"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${400 * MINUTES}</sla:should-end>
+            <sla:max-duration>${100 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <decision name="is_week_end">
+        <switch>
+            <case to="features_weekly">${wf:actionData('calendar_flags')['is_week_end'] eq 'true'}</case>
+            <default to="is_period_end"/>
+        </switch>
+    </decision>
+
+    <action name="features_weekly" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_features-weekly</name>
+            <jar>${appBase}/python/jobs/run_features.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>product_demand</arg>
+        </spark>
+        <ok to="is_period_end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="is_period_end">
+        <switch>
+            <case to="features_period_end">${wf:actionData('calendar_flags')['is_period_end'] eq 'true'}</case>
+            <default to="is_month_end"/>
+        </switch>
+    </decision>
+
+    <action name="features_period_end" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_features-period_end</name>
+            <jar>${appBase}/python/jobs/run_features.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 4g --executor-memory 8g --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName}</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>store_performance</arg>
+            <arg>--param</arg>
+            <arg>fiscal_period_id=${wf:actionData('calendar_flags')['fiscal_period_id']}</arg>
+        </spark>
+        <ok to="is_month_end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="is_month_end">
+        <switch>
+            <case to="features_month_end">${wf:actionData('calendar_flags')['is_month_end'] eq 'true'}</case>
+            <default to="run_scoring_switch"/>
+        </switch>
+    </decision>
+
+    <action name="features_month_end" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_features-month_end</name>
+            <jar>${appBase}/python/jobs/run_features.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName}</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>customer_ltv_history</arg>
+        </spark>
+        <ok to="run_scoring_switch"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="run_scoring_switch">
+        <switch>
+            <case to="scoring_daily">${runScoring eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="scoring_daily" cred="hcat_creds" retry-max="1" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_scoring-daily</name>
+            <jar>${appBase}/python/jobs/run_scoring.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.appMasterEnv.ARROW_PRE_0_15_IPC_FORMAT=1 --conf spark.executorEnv.ARROW_PRE_0_15_IPC_FORMAT=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>churn,propensity,propensity_legacy</arg>
+            <arg>--param</arg>
+            <arg>freshness_wait_minutes=${freshnessWaitMinutes}</arg>
+        </spark>
+        <ok to="is_week_end_scoring"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${480 * MINUTES}</sla:should-end>
+            <sla:max-duration>${90 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <decision name="is_week_end_scoring">
+        <switch>
+            <case to="scoring_weekly">${wf:actionData('calendar_flags')['is_week_end'] eq 'true'}</case>
+            <default to="publish_switch"/>
+        </switch>
+    </decision>
+
+    <action name="scoring_weekly" cred="hcat_creds" retry-max="1" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_scoring-weekly</name>
+            <jar>${appBase}/python/jobs/run_scoring.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.appMasterEnv.ARROW_PRE_0_15_IPC_FORMAT=1 --conf spark.executorEnv.ARROW_PRE_0_15_IPC_FORMAT=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>demand_forecast,champion_challenger</arg>
+        </spark>
+        <ok to="publish_switch"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="publish_switch">
+        <switch>
+            <case to="publish_scores">${publishScores eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="publish_scores" cred="hcat_creds" retry-max="2" retry-interval="15">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_scoring-publish</name>
+            <jar>${appBase}/python/jobs/run_scoring.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 4g --executor-memory 8g --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName}</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>publish_scores</arg>
+        </spark>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] wf_features_scoring_daily FAILED for ${runDate}: ${wf:lastErrorNode()}</subject>
+            <body>Features / scoring of ${runDate} failed in ${wf:lastErrorNode()}.
+
+Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}
+Stale feature inputs make run_scoring.py fail on purpose; check the feature actions first.</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_features_scoring_daily failed for ${runDate} at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${345 * MINUTES}</sla:should-start>
+        <sla:should-end>${510 * MINUTES}</sla:should-end>
+        <sla:max-duration>${180 * MINUTES}</sla:max-duration>
+        <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

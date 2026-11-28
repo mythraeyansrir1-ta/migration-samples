@@ -1,0 +1,1162 @@
+{
+ "repository": "cloudera_store_analytics",
+ "generated": "2026-11-28",
+ "description": "Expected scanner outcomes. 'positives' must be reported; 'negatives' are look-alike constructs that must NOT be reported; 'migration_blockers' are Cloudera/Hive/Spark-2-specific constructs a migration assessment should surface; 'intentional_defects' are known broken references kept on purpose (see docs/known_defects_and_legacy.md).",
+ "summary": {
+  "positives": 15,
+  "negatives": 18,
+  "intentional_defects": 8,
+  "migration_blockers": 84,
+  "python2_only_files": 3
+ },
+ "positives": [
+  {
+   "id": "R1",
+   "rule_category": "hardcoded-credential",
+   "severity": "high",
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "line": 30,
+   "match": "SMTP_PASSWORD = \"CHANGE_ME_smtp_relay_pw\"",
+   "explanation": "SMTP relay password is a string literal in source and is passed to smtplib login(); should come from the credential provider."
+  },
+  {
+   "id": "R2",
+   "rule_category": "hardcoded-credential",
+   "severity": "high",
+   "file": "src/store_analytics/legacy/v1_fact_sales_builder.py",
+   "line": 75,
+   "match": ".option(\"password\", \"CHANGE_ME\")",
+   "explanation": "JDBC read sets the password option from a literal instead of jdbc_utils/secrets aliases."
+  },
+  {
+   "id": "R3",
+   "rule_category": "insecure-deserialization",
+   "severity": "high",
+   "file": "src/store_analytics/scoring/model_loader.py",
+   "line": 489,
+   "match": "return pickle.load(fh)",
+   "explanation": "Model artifacts copied from HDFS are unpickled; anyone able to write the model directory can execute code on the driver."
+  },
+  {
+   "id": "R4",
+   "rule_category": "sql-injection",
+   "severity": "high",
+   "file": "src/store_analytics/reporting/finance_margin_report.py",
+   "line": 184,
+   "match": "where = [\"fiscal_period_id = '%s'\" % period]",
+   "explanation": "Report filter values from --param region/category are interpolated into a Spark SQL string without validation or binding."
+  },
+  {
+   "id": "R5a",
+   "rule_category": "command-injection",
+   "severity": "high",
+   "file": "scripts/replay_failed_partitions.py",
+   "line": 131,
+   "match": "status = os.system(command)",
+   "explanation": "Step and run date values parsed from audit output are formatted into a shell command executed with os.system."
+  },
+  {
+   "id": "R5b",
+   "rule_category": "command-injection",
+   "severity": "medium",
+   "file": "src/store_analytics/monitoring/partition_health_checker.py",
+   "line": 105,
+   "match": "output = subprocess.check_output(\"hdfs dfs -count \" + path, shell=True, stderr=subprocess.STDOUT)",
+   "explanation": "HDFS paths built from table metadata are concatenated into a shell string and executed with shell=True."
+  },
+  {
+   "id": "R6",
+   "rule_category": "code-injection",
+   "severity": "high",
+   "file": "src/store_analytics/monitoring/dq_rules_catalog.py",
+   "line": 281,
+   "match": "outcome = eval(expression, scope, dict(context))",
+   "explanation": "LEGACY_EXPRESSION data-quality rules from YAML are executed with eval()."
+  },
+  {
+   "id": "R7",
+   "rule_category": "unsafe-yaml-load",
+   "severity": "medium",
+   "file": "src/store_analytics/legacy/deprecated_udfs.py",
+   "line": 85,
+   "match": "mappings = yaml.load(open(path)) or {}",
+   "explanation": "yaml.load without SafeLoader can construct arbitrary Python objects."
+  },
+  {
+   "id": "R8",
+   "rule_category": "tls-verification-disabled",
+   "severity": "medium",
+   "file": "src/store_analytics/monitoring/yarn_app_monitor.py",
+   "line": 110,
+   "match": "response = requests.get(url, params=params, verify=False, timeout=self.timeout,",
+   "explanation": "Fallback path retries the YARN REST call with certificate verification disabled after an SSL error."
+  },
+  {
+   "id": "R9",
+   "rule_category": "world-writable-permissions",
+   "severity": "medium",
+   "file": "scripts/hdfs_landing_housekeeping.sh",
+   "line": 143,
+   "match": "\"${HDFS_BIN}\" dfs -chmod -R 777 /data/synthmart/landing/_tmp",
+   "explanation": "Landing temp area is made world-writable on HDFS."
+  },
+  {
+   "id": "R10",
+   "rule_category": "hardcoded-credential",
+   "severity": "high",
+   "file": "scripts/export_reports_sftp.sh",
+   "line": 100,
+   "match": "until sshpass -p \"CHANGE_ME\" sftp -oBatchMode=no -oStrictHostKeyChecking=yes -oConnectTimeout=30 \\",
+   "explanation": "SFTP password passed on the sshpass command line (visible in process list, stored in source)."
+  },
+  {
+   "id": "R11",
+   "rule_category": "driver-memory-risk",
+   "severity": "medium",
+   "file": "src/store_analytics/features/rdd_legacy_features.py",
+   "line": 278,
+   "match": "rows = freq_rdd.collect()",
+   "explanation": "Per-customer RDD (~40M keys in production) is collected to the driver."
+  },
+  {
+   "id": "R12",
+   "rule_category": "driver-memory-risk",
+   "severity": "medium",
+   "file": "src/store_analytics/reporting/customer_insights_report.py",
+   "line": 64,
+   "match": "pdf = customers.toPandas()",
+   "explanation": "An unfiltered customer_360 snapshot partition is converted to pandas on the driver."
+  },
+  {
+   "id": "R13",
+   "rule_category": "cartesian-join",
+   "severity": "medium",
+   "file": "src/store_analytics/legacy/v1_fact_sales_builder.py",
+   "line": 113,
+   "match": "self.spark.conf.set(\"spark.sql.crossJoin.enabled\", \"true\")",
+   "explanation": "Cross joins are globally enabled and the legacy builder relies on an unconstrained join."
+  },
+  {
+   "id": "R14",
+   "rule_category": "hardcoded-credential",
+   "severity": "high",
+   "file": "src/store_analytics/ingestion/legacy_ftp_pull.py",
+   "line": 40,
+   "match": "FTP_PASSWORD = 'CHANGE_ME'",
+   "explanation": "Plain-text FTP credentials in a Python 2 legacy puller."
+  }
+ ],
+ "negatives": [
+  {
+   "id": "B1",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "src/store_analytics/common/secrets.py",
+   "line": 35,
+   "match": "password_policy_min_length = 12",
+   "explanation": "Configuration constant for password policy length, not a secret."
+  },
+  {
+   "id": "B2",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "src/store_analytics/common/jdbc_utils.py",
+   "line": 100,
+   "match": "\"password\": get_password(src[\"password_alias\"], config=config, spark=spark),",
+   "explanation": "Password resolved at runtime from the Hadoop credential provider / environment via an alias."
+  },
+  {
+   "id": "B3",
+   "rule_category": "insecure-deserialization",
+   "severity": "",
+   "file": "src/store_analytics/scoring/model_registry.py",
+   "line": 334,
+   "match": "manifest = json.load(handle)",
+   "explanation": "Model manifests are JSON; no pickle deserialisation happens in the registry."
+  },
+  {
+   "id": "B4",
+   "rule_category": "code-injection",
+   "severity": "",
+   "file": "src/store_analytics/analytics/statistical_utils.py",
+   "line": 311,
+   "match": "def evaluate_forecast_accuracy(actuals, forecasts, min_actual=0.0, extended=False, digits=2):",
+   "explanation": "Identifier contains 'eval' but no eval() call."
+  },
+  {
+   "id": "B5",
+   "rule_category": "command-injection",
+   "severity": "",
+   "file": "src/store_analytics/common/hdfs_utils.py",
+   "line": 100,
+   "match": "proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, env=env)",
+   "explanation": "subprocess called with an argument list and shell=False."
+  },
+  {
+   "id": "B6",
+   "rule_category": "sql-injection",
+   "severity": "",
+   "file": "src/store_analytics/reporting/report_base.py",
+   "line": 116,
+   "match": "def _validate_identifier(name, what=\"column\"):",
+   "explanation": "Identifiers are validated against a strict regex whitelist before being formatted into SQL."
+  },
+  {
+   "id": "B7",
+   "rule_category": "driver-memory-risk",
+   "severity": "",
+   "file": "src/store_analytics/analytics/exec_kpi_builder.py",
+   "line": 441,
+   "match": ").collect()[0]",
+   "explanation": "collect() on a single-row aggregate."
+  },
+  {
+   "id": "B8",
+   "rule_category": "unsafe-yaml-load",
+   "severity": "",
+   "file": "src/store_analytics/common/config_loader.py",
+   "line": 302,
+   "match": "return yaml.safe_load(text)",
+   "explanation": "safe_load is the safe YAML API."
+  },
+  {
+   "id": "B9",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "tests/unit/common/test_secrets.py",
+   "line": 21,
+   "match": "FAKE_PASSWORD = \"not-a-real-password\"",
+   "explanation": "Obvious fake values inside unit-test fixtures."
+  },
+  {
+   "id": "B10",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "src/store_analytics/reporting/exec_dashboard_export.py",
+   "line": 40,
+   "match": "API_KEY_HEADER_NAME = \"X-Tableau-Auth\"",
+   "explanation": "HTTP header name constant, not a key."
+  },
+  {
+   "id": "B11",
+   "rule_category": "world-writable-permissions",
+   "severity": "",
+   "file": "scripts/deploy_artifacts.sh",
+   "line": 125,
+   "match": "hdfs_cmd -chmod -R 750 /apps/synthmart",
+   "explanation": "Restrictive permissions (owner rwx, group rx)."
+  },
+  {
+   "id": "B12",
+   "rule_category": "cartesian-join",
+   "severity": "",
+   "file": "src/store_analytics/features/customer_behavior.py",
+   "line": 94,
+   "match": "dense = (members.crossJoin(F.broadcast(channels_df))",
+   "explanation": "Intentional cross join against a broadcast three-row channel dimension to densify channel mix."
+  },
+  {
+   "id": "B13",
+   "rule_category": "tls-verification-disabled",
+   "severity": "",
+   "file": "src/store_analytics/monitoring/yarn_app_monitor.py",
+   "line": 92,
+   "match": "return self.session.get(url, params=params, verify=self.ca_bundle, timeout=self.timeout,",
+   "explanation": "Primary REST path verifies TLS against the corporate CA bundle."
+  },
+  {
+   "id": "B14",
+   "rule_category": "weak-cryptography",
+   "severity": "",
+   "file": "src/store_analytics/common/udfs.py",
+   "line": 257,
+   "match": "digest = hashlib.md5(str(key).encode(\"utf-8\")).hexdigest()",
+   "explanation": "MD5 used only for deterministic bucketing, not for security; PII hashing uses SHA-256."
+  },
+  {
+   "id": "B15",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "sql/marts/mart_daily_store_sales.hql",
+   "line": 85,
+   "match": "-- Only commercial transactions reach fact_sales_txn: register sign-on/sign-off, cashier password reset",
+   "explanation": "Comment text mentioning password-reset events."
+  },
+  {
+   "id": "B16",
+   "rule_category": "sql-injection",
+   "severity": "",
+   "file": "src/store_analytics/ingestion/jdbc_extracts.py",
+   "line": 15,
+   "match": "Pushdown queries are built only for the source tables listed in :data:`SOURCE_QUERIES`;",
+   "explanation": "Push-down queries are formatted only from a whitelist of configuration-defined table names."
+  },
+  {
+   "id": "B17",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "config/environments/prod.yaml",
+   "line": 30,
+   "match": "password_alias: crm.db.password",
+   "explanation": "Credential alias name, resolved through the credential provider."
+  },
+  {
+   "id": "B18",
+   "rule_category": "hardcoded-credential",
+   "severity": "",
+   "file": "scripts/kinit_service_account.sh",
+   "line": 94,
+   "match": "if ! sa_retry 3 5 kinit -kt \"${KEYTAB}\" \"${PRINCIPAL}\"; then",
+   "explanation": "Keytab-based Kerberos login; no password involved."
+  }
+ ],
+ "intentional_defects": [
+  {
+   "id": "D1",
+   "rule_category": "syntax-error",
+   "severity": "",
+   "file": "src/store_analytics/legacy/broken_inventory_job.py",
+   "line": 74,
+   "match": "F.round(F.col(\"on_hand_qty\") * F.coalesce(F.col(\"unit_cost\"), F.lit(0)), 2)",
+   "explanation": "Half-finished refactor left an unbalanced parenthesis; module is never imported."
+  },
+  {
+   "id": "D2",
+   "rule_category": "decommissioned-table-reference",
+   "severity": "",
+   "file": "src/store_analytics/legacy/old_sales_aggregator.py",
+   "line": 5,
+   "match": "Builds synth_mart.daily_store_sales_v1 from the transaction fact with plain RDD",
+   "explanation": "Python-2 aggregator still writes the decommissioned synth_mart.daily_store_sales_v1 table (not in DDL)."
+  },
+  {
+   "id": "D3",
+   "rule_category": "python2-only",
+   "severity": "",
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "line": 112,
+   "match": "s = stores.setdefault(key, {\"net\": 0.0, \"margin\": 0.0, \"txn\": 0L, \"returns\": 0.0})",
+   "explanation": "Python 2 print statements / except syntax; does not compile under Python 3."
+  },
+  {
+   "id": "D4",
+   "rule_category": "python2-only",
+   "severity": "",
+   "file": "src/store_analytics/ingestion/legacy_ftp_pull.py",
+   "line": 63,
+   "match": "print line",
+   "explanation": "Python 2 only (urllib2, print statements, old except syntax)."
+  },
+  {
+   "id": "D5",
+   "rule_category": "broken-import",
+   "severity": "",
+   "file": "src/store_analytics/legacy/hive_context_etl.py",
+   "line": 29,
+   "match": "from store_analytics.common.legacy_helpers import (",
+   "explanation": "Imports store_analytics.common.legacy_helpers which no longer exists."
+  },
+  {
+   "id": "D6",
+   "rule_category": "missing-file-reference",
+   "severity": "",
+   "file": "dags/workflows/wf_maintenance_monthly.xml",
+   "line": 13,
+   "match": "shell  purge_old_snapshots.sh                         (HDFS snapshots of /data/synthmart/warehouse)",
+   "explanation": "Shell action points at scripts/purge_old_snapshots.sh which is not in the repository."
+  },
+  {
+   "id": "D7",
+   "rule_category": "decommissioned-table-reference",
+   "severity": "",
+   "file": "sql/maintenance/drop_expired_partitions.hql",
+   "line": 64,
+   "match": "ALTER TABLE synth_stage.stg_clickstream_events_old DROP IF EXISTS PARTITION (event_dt < '${hivevar:stage_cutoff_dt}') PURGE;",
+   "explanation": "Maintenance script still drops partitions of the decommissioned synth_stage.stg_clickstream_events_old."
+  },
+  {
+   "id": "D8",
+   "rule_category": "broken-import",
+   "severity": "",
+   "file": "Jupyter_Notebooks/backups/rfm_segmentation_analysis-Copy1.ipynb",
+   "line": 47,
+   "match": "\"from store_analytics.features.old_rfm import build_rfm_table\\n\",",
+   "explanation": "Backup notebook imports store_analytics.features.old_rfm, removed in 2021."
+  }
+ ],
+ "migration_blockers": [
+  {
+   "id": "M001",
+   "rule_category": "hive-context",
+   "severity": "migration",
+   "file": "src/store_analytics/common/spark_session.py",
+   "line": 59,
+   "occurrences": 6,
+   "explanation": "HiveContext was removed in Spark 3.0; use SparkSession with Hive support or target-native session APIs."
+  },
+  {
+   "id": "M002",
+   "rule_category": "hive-context",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/deprecated_udfs.py",
+   "line": 5,
+   "occurrences": 2,
+   "explanation": "HiveContext was removed in Spark 3.0; use SparkSession with Hive support or target-native session APIs."
+  },
+  {
+   "id": "M003",
+   "rule_category": "hive-context",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/hive_context_etl.py",
+   "line": 2,
+   "occurrences": 6,
+   "explanation": "HiveContext was removed in Spark 3.0; use SparkSession with Hive support or target-native session APIs."
+  },
+  {
+   "id": "M004",
+   "rule_category": "hive-context",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "line": 25,
+   "occurrences": 2,
+   "explanation": "HiveContext was removed in Spark 3.0; use SparkSession with Hive support or target-native session APIs."
+  },
+  {
+   "id": "M005",
+   "rule_category": "hive-context",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/old_sales_aggregator.py",
+   "line": 26,
+   "occurrences": 2,
+   "explanation": "HiveContext was removed in Spark 3.0; use SparkSession with Hive support or target-native session APIs."
+  },
+  {
+   "id": "M006",
+   "rule_category": "sql-context",
+   "severity": "migration",
+   "file": "src/store_analytics/common/spark_session.py",
+   "line": 66,
+   "occurrences": 3,
+   "explanation": "SQLContext is a Spark 1.x entry point (deprecated since 2.0)."
+  },
+  {
+   "id": "M007",
+   "rule_category": "sql-context",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/deprecated_udfs.py",
+   "line": 238,
+   "occurrences": 1,
+   "explanation": "SQLContext is a Spark 1.x entry point (deprecated since 2.0)."
+  },
+  {
+   "id": "M008",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/common/dataframe_utils.py",
+   "line": 240,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M009",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/common/logging_utils.py",
+   "line": 268,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M010",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/engineering/dedup_engine.py",
+   "line": 282,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M011",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/engineering/core/surrogate_keys.py",
+   "line": 113,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M012",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/features/customer_ltv_history.py",
+   "line": 773,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M013",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/features/rdd_legacy_features.py",
+   "line": 130,
+   "occurrences": 10,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M014",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/jobs/run_heavy_backfill.py",
+   "line": 516,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M015",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "line": 204,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M016",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/old_sales_aggregator.py",
+   "line": 171,
+   "occurrences": 8,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M017",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/legacy_mllib_scoring.py",
+   "line": 116,
+   "occurrences": 2,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M018",
+   "rule_category": "rdd-api",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/pandas_udf_scoring.py",
+   "line": 168,
+   "occurrences": 1,
+   "explanation": "RDD API usage does not translate to DataFrame-only / Snowpark targets."
+  },
+  {
+   "id": "M019",
+   "rule_category": "mllib-rdd",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/legacy_mllib_scoring.py",
+   "line": 4,
+   "occurrences": 2,
+   "explanation": "RDD-based MLlib (pyspark.mllib) is in maintenance mode and unavailable on most targets."
+  },
+  {
+   "id": "M020",
+   "rule_category": "mllib-rdd",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/model_loader.py",
+   "line": 389,
+   "occurrences": 2,
+   "explanation": "RDD-based MLlib (pyspark.mllib) is in maintenance mode and unavailable on most targets."
+  },
+  {
+   "id": "M021",
+   "rule_category": "pandas-udf-type",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/demand_forecast_scoring.py",
+   "line": 4,
+   "occurrences": 3,
+   "explanation": "PandasUDFType / GROUPED_MAP is deprecated in Spark 3 (applyInPandas) and needs redesign elsewhere."
+  },
+  {
+   "id": "M022",
+   "rule_category": "pandas-udf-type",
+   "severity": "migration",
+   "file": "src/store_analytics/scoring/pandas_udf_scoring.py",
+   "line": 94,
+   "occurrences": 2,
+   "explanation": "PandasUDFType / GROUPED_MAP is deprecated in Spark 3 (applyInPandas) and needs redesign elsewhere."
+  },
+  {
+   "id": "M023",
+   "rule_category": "databricks-avro",
+   "severity": "migration",
+   "file": "src/store_analytics/ingestion/base_ingest.py",
+   "line": 452,
+   "occurrences": 1,
+   "explanation": "Legacy spark-avro package name; built-in 'avro' source differs."
+  },
+  {
+   "id": "M024",
+   "rule_category": "databricks-avro",
+   "severity": "migration",
+   "file": "src/store_analytics/ingestion/loyalty_events_ingest.py",
+   "line": 9,
+   "occurrences": 4,
+   "explanation": "Legacy spark-avro package name; built-in 'avro' source differs."
+  },
+  {
+   "id": "M025",
+   "rule_category": "hive-serde",
+   "severity": "migration",
+   "file": "sql/ddl/raw/010_raw_pos_ecom.hql",
+   "line": 148,
+   "occurrences": 1,
+   "explanation": "Hive SerDe tables (JSON/OpenCSV/Regex) need format conversion."
+  },
+  {
+   "id": "M026",
+   "rule_category": "hive-serde",
+   "severity": "migration",
+   "file": "sql/ddl/raw/020_raw_customer_digital.hql",
+   "line": 142,
+   "occurrences": 1,
+   "explanation": "Hive SerDe tables (JSON/OpenCSV/Regex) need format conversion."
+  },
+  {
+   "id": "M027",
+   "rule_category": "hive-serde",
+   "severity": "migration",
+   "file": "sql/ddl/raw/030_raw_merchandising.hql",
+   "line": 62,
+   "occurrences": 2,
+   "explanation": "Hive SerDe tables (JSON/OpenCSV/Regex) need format conversion."
+  },
+  {
+   "id": "M028",
+   "rule_category": "hive-serde",
+   "severity": "migration",
+   "file": "sql/ddl/raw/040_raw_supply_chain.hql",
+   "line": 55,
+   "occurrences": 1,
+   "explanation": "Hive SerDe tables (JSON/OpenCSV/Regex) need format conversion."
+  },
+  {
+   "id": "M029",
+   "rule_category": "hive-avro-table",
+   "severity": "migration",
+   "file": "sql/ddl/raw/020_raw_customer_digital.hql",
+   "line": 81,
+   "occurrences": 3,
+   "explanation": "Avro tables bound to an HDFS schema URL."
+  },
+  {
+   "id": "M030",
+   "rule_category": "hive-transform-streaming",
+   "severity": "migration",
+   "file": "sql/marts/heavy_price_elasticity_backfill.hql",
+   "line": 53,
+   "occurrences": 1,
+   "explanation": "Hive TRANSFORM ... USING script streaming has no direct equivalent."
+  },
+  {
+   "id": "M031",
+   "rule_category": "hive-transform-streaming",
+   "severity": "migration",
+   "file": "sql/staging/stg_returns_load.hql",
+   "line": 112,
+   "occurrences": 1,
+   "explanation": "Hive TRANSFORM ... USING script streaming has no direct equivalent."
+  },
+  {
+   "id": "M032",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "sql/marts/heavy_basket_affinity_history.hql",
+   "line": 70,
+   "occurrences": 4,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M033",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "sql/marts/mart_promo_effectiveness.hql",
+   "line": 76,
+   "occurrences": 3,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M034",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "src/store_analytics/common/hive_utils.py",
+   "line": 10,
+   "occurrences": 2,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M035",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "src/store_analytics/common/sql_runner.py",
+   "line": 15,
+   "occurrences": 1,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M036",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "src/store_analytics/jobs/run_marts.py",
+   "line": 44,
+   "occurrences": 1,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M037",
+   "rule_category": "hive-java-udf",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/hive_context_etl.py",
+   "line": 155,
+   "occurrences": 1,
+   "explanation": "Java Hive UDFs from synth-hive-udfs jar are not in the repository."
+  },
+  {
+   "id": "M038",
+   "rule_category": "hive-acid",
+   "severity": "migration",
+   "file": "sql/ddl/audit/500_audit_tables.hql",
+   "line": 158,
+   "occurrences": 1,
+   "explanation": "Hive ACID table and DML (Spark 2.4 cannot write it)."
+  },
+  {
+   "id": "M039",
+   "rule_category": "hive-acid",
+   "severity": "migration",
+   "file": "sql/maintenance/audit_retention_purge.hql",
+   "line": 43,
+   "occurrences": 3,
+   "explanation": "Hive ACID table and DML (Spark 2.4 cannot write it)."
+  },
+  {
+   "id": "M040",
+   "rule_category": "hive-bucketing",
+   "severity": "migration",
+   "file": "sql/ddl/audit/500_audit_tables.hql",
+   "line": 155,
+   "occurrences": 1,
+   "explanation": "Hive bucketing semantics differ from Spark/other engines."
+  },
+  {
+   "id": "M041",
+   "rule_category": "hive-bucketing",
+   "severity": "migration",
+   "file": "sql/ddl/core/200_core_dimensions.hql",
+   "line": 198,
+   "occurrences": 1,
+   "explanation": "Hive bucketing semantics differ from Spark/other engines."
+  },
+  {
+   "id": "M042",
+   "rule_category": "hive-bucketing",
+   "severity": "migration",
+   "file": "sql/ddl/features/300_feature_tables.hql",
+   "line": 68,
+   "occurrences": 3,
+   "explanation": "Hive bucketing semantics differ from Spark/other engines."
+  },
+  {
+   "id": "M043",
+   "rule_category": "hive-bucketing",
+   "severity": "migration",
+   "file": "sql/marts/heavy_basket_affinity_history.hql",
+   "line": 435,
+   "occurrences": 1,
+   "explanation": "Hive bucketing semantics differ from Spark/other engines."
+  },
+  {
+   "id": "M044",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "sql/maintenance/compute_stats_impala.sql",
+   "line": 38,
+   "occurrences": 24,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M045",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "sql/maintenance/invalidate_refresh_impala.sql",
+   "line": 36,
+   "occurrences": 2,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M046",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "scripts/impala_refresh.sh",
+   "line": 8,
+   "occurrences": 3,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M047",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "src/store_analytics/common/impala_utils.py",
+   "line": 6,
+   "occurrences": 9,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M048",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "src/store_analytics/common/sql_runner.py",
+   "line": 13,
+   "occurrences": 2,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M049",
+   "rule_category": "impala-specific",
+   "severity": "migration",
+   "file": "src/store_analytics/jobs/run_maintenance.py",
+   "line": 23,
+   "occurrences": 1,
+   "explanation": "Impala-only statements (stats, metadata refresh, HDFS caching)."
+  },
+  {
+   "id": "M050",
+   "rule_category": "msck-repair",
+   "severity": "migration",
+   "file": "sql/maintenance/msck_repair_raw.hql",
+   "line": 36,
+   "occurrences": 11,
+   "explanation": "Partition discovery through MSCK REPAIR TABLE."
+  },
+  {
+   "id": "M051",
+   "rule_category": "msck-repair",
+   "severity": "migration",
+   "file": "src/store_analytics/common/hive_utils.py",
+   "line": 6,
+   "occurrences": 2,
+   "explanation": "Partition discovery through MSCK REPAIR TABLE."
+  },
+  {
+   "id": "M052",
+   "rule_category": "msck-repair",
+   "severity": "migration",
+   "file": "src/store_analytics/common/sql_runner.py",
+   "line": 56,
+   "occurrences": 1,
+   "explanation": "Partition discovery through MSCK REPAIR TABLE."
+  },
+  {
+   "id": "M053",
+   "rule_category": "msck-repair",
+   "severity": "migration",
+   "file": "src/store_analytics/ingestion/raw_partition_register.py",
+   "line": 7,
+   "occurrences": 3,
+   "explanation": "Partition discovery through MSCK REPAIR TABLE."
+  },
+  {
+   "id": "M054",
+   "rule_category": "msck-repair",
+   "severity": "migration",
+   "file": "src/store_analytics/jobs/run_maintenance.py",
+   "line": 219,
+   "occurrences": 1,
+   "explanation": "Partition discovery through MSCK REPAIR TABLE."
+  },
+  {
+   "id": "M055",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/coordinators/coord_clickstream_hourly.xml",
+   "line": 13,
+   "occurrences": 8,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M056",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/coordinators/coord_daily_master.xml",
+   "line": 15,
+   "occurrences": 19,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M057",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/coordinators/coord_heavy_backfill_weekly.xml",
+   "line": 17,
+   "occurrences": 6,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M058",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/coordinators/coord_maintenance_monthly.xml",
+   "line": 14,
+   "occurrences": 6,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M059",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_clickstream_hourly.xml",
+   "line": 111,
+   "occurrences": 4,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M060",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_daily_master.xml",
+   "line": 119,
+   "occurrences": 8,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M061",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_features_scoring_daily.xml",
+   "line": 100,
+   "occurrences": 10,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M062",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_heavy_backfill_weekly.xml",
+   "line": 286,
+   "occurrences": 4,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M063",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_ingest_daily.xml",
+   "line": 80,
+   "occurrences": 6,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M064",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_maintenance_monthly.xml",
+   "line": 100,
+   "occurrences": 15,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M065",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_marts_reporting_daily.xml",
+   "line": 93,
+   "occurrences": 12,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M066",
+   "rule_category": "oozie-el",
+   "severity": "migration",
+   "file": "dags/workflows/wf_stage_core_daily.xml",
+   "line": 241,
+   "occurrences": 6,
+   "explanation": "Oozie EL functions in workflow/coordinator definitions."
+  },
+  {
+   "id": "M067",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/common/hdfs_utils.py",
+   "line": 448,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M068",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/common/path_registry.py",
+   "line": 59,
+   "occurrences": 4,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M069",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/common/table_registry.py",
+   "line": 67,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M070",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/hive_context_etl.py",
+   "line": 38,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M071",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "line": 36,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M072",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/old_sales_aggregator.py",
+   "line": 32,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M073",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "src/store_analytics/legacy/v1_fact_sales_builder.py",
+   "line": 30,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M074",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "scripts/env_setup.sh",
+   "line": 62,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M075",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "scripts/spark_submit_wrapper.sh",
+   "line": 18,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M076",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "sql/ddl/raw/020_raw_customer_digital.hql",
+   "line": 108,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M077",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "sql/marts/heavy_basket_affinity_history.hql",
+   "line": 50,
+   "occurrences": 2,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M078",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "sql/marts/mart_promo_effectiveness.hql",
+   "line": 63,
+   "occurrences": 1,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M079",
+   "rule_category": "hardcoded-namenode",
+   "severity": "migration",
+   "file": "sql/staging/stg_returns_load.hql",
+   "line": 32,
+   "occurrences": 2,
+   "explanation": "Hard-coded HDFS HA nameservice URI."
+  },
+  {
+   "id": "M080",
+   "rule_category": "positional-insertinto",
+   "severity": "migration",
+   "file": "src/store_analytics/common/audit.py",
+   "line": 297,
+   "occurrences": 1,
+   "explanation": "DataFrameWriter.insertInto resolves columns by position."
+  },
+  {
+   "id": "M081",
+   "rule_category": "positional-insertinto",
+   "severity": "migration",
+   "file": "src/store_analytics/common/job_base.py",
+   "line": 580,
+   "occurrences": 1,
+   "explanation": "DataFrameWriter.insertInto resolves columns by position."
+  },
+  {
+   "id": "M082",
+   "rule_category": "positional-insertinto",
+   "severity": "migration",
+   "file": "src/store_analytics/engineering/core/scd2_utils.py",
+   "line": 484,
+   "occurrences": 1,
+   "explanation": "DataFrameWriter.insertInto resolves columns by position."
+  },
+  {
+   "id": "M083",
+   "rule_category": "py4j-jvm-access",
+   "severity": "migration",
+   "file": "src/store_analytics/common/hdfs_utils.py",
+   "line": 439,
+   "occurrences": 4,
+   "explanation": "Direct Py4J access to Hadoop/JVM classes."
+  },
+  {
+   "id": "M084",
+   "rule_category": "py4j-jvm-access",
+   "severity": "migration",
+   "file": "src/store_analytics/common/secrets.py",
+   "line": 91,
+   "occurrences": 1,
+   "explanation": "Direct Py4J access to Hadoop/JVM classes."
+  }
+ ],
+ "python2_only_files": [
+  {
+   "file": "src/store_analytics/legacy/old_sales_aggregator.py",
+   "compiles_under_python3": false,
+   "parse_error": "54:5 Missing parentheses in call to 'print'. Did you mean print(...)?"
+  },
+  {
+   "file": "src/store_analytics/legacy/legacy_report_mailer.py",
+   "compiles_under_python3": false,
+   "parse_error": "112:71 invalid decimal literal"
+  },
+  {
+   "file": "src/store_analytics/ingestion/legacy_ftp_pull.py",
+   "compiles_under_python3": false,
+   "parse_error": "63:5 Missing parentheses in call to 'print'. Did you mean print(...)?"
+  }
+ ]
+}

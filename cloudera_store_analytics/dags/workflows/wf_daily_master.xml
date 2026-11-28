@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_daily_master - the nightly chain of the Retail Analytics Data Mart for one business date
+
+  Started by coord_daily_master at 02:00 UTC once the landing _SUCCESS markers of the core feeds
+  exist.  Each stage is a sub-workflow with propagate-configuration, so runDate / envName /
+  switches flow down unchanged:
+
+    wf_ingest_daily -> wf_stage_core_daily -> wf_features_scoring_daily -> wf_marts_reporting_daily
+      -> shell scripts/run_dq_checks.sh (DQ rules, reconciliation, SLA, freshness, audit report)
+      -> decision on dq_status: FAIL + dqBlocking=true kills the run (on-call is paged by the DQ job)
+
+  Re-running a failed day: oozie job -rerun <wf id> -Doozie.wf.rerun.failnodes=true
+  Change history: RDE-120 (2019), RDE-1015 (sub-workflows, CDH 6.3), RDE-1655 (DQ gate), RDE-2290.
+-->
+<workflow-app name="wf_daily_master_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>runDateCompact</name></property>
+        <property><name>fxBackfillStartDate</name></property>
+        <property><name>nominalTime</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>oozieBase</name><value>${appBase}/oozie</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>dqBlocking</name><value>true</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>emailOncall</name><value>retail-data-oncall@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-oncall@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="ingest"/>
+
+    <action name="ingest">
+        <sub-workflow>
+            <app-path>${oozieBase}/wf_ingest_daily</app-path>
+            <propagate-configuration/>
+        </sub-workflow>
+        <ok to="stage_core"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="stage_core">
+        <sub-workflow>
+            <app-path>${oozieBase}/wf_stage_core_daily</app-path>
+            <propagate-configuration/>
+        </sub-workflow>
+        <ok to="features_scoring"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="features_scoring">
+        <sub-workflow>
+            <app-path>${oozieBase}/wf_features_scoring_daily</app-path>
+            <propagate-configuration/>
+        </sub-workflow>
+        <ok to="marts_reporting"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="marts_reporting">
+        <sub-workflow>
+            <app-path>${oozieBase}/wf_marts_reporting_daily</app-path>
+            <propagate-configuration/>
+        </sub-workflow>
+        <ok to="dq_checks"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <!-- report-only here: the decision below owns the blocking behaviour -->
+    <action name="dq_checks" cred="hcat_creds" retry-max="1" retry-interval="10">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_dq_checks.sh</exec>
+            <argument>${runDate}</argument>
+            <argument>--steps</argument>
+            <argument>all</argument>
+            <argument>--report-only</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_dq_checks.sh#run_dq_checks.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+            <capture-output/>
+        </shell>
+        <ok to="dq_gate"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${660 * MINUTES}</sla:should-end>
+            <sla:max-duration>${45 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <decision name="dq_gate">
+        <switch>
+            <case to="notify_dq_failure">${wf:actionData('dq_checks')['dq_status'] eq 'FAIL' and dqBlocking eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="notify_dq_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailOncall}</to>
+            <cc>${emailTo}</cc>
+            <subject>[${envName}] BLOCKING data quality failure for ${runDate}</subject>
+            <body>The nightly run of ${runDate} loaded all layers but blocking DQ checks failed.
+Details: synth_audit.v_dq_failures_recent and the audit report e-mail.
+Workflow: ${wf:id()}
+Downstream consumers must be told before 07:00 Eastern if the flash report is affected.</body>
+        </email>
+        <ok to="fail_dq"/>
+        <error to="fail_dq"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailOncall}</to>
+            <cc>${emailTo}</cc>
+            <subject>[${envName}] wf_daily_master FAILED for ${runDate} in ${wf:lastErrorNode()}</subject>
+            <body>The nightly chain for ${runDate} stopped in stage ${wf:lastErrorNode()}.
+
+Error: ${wf:errorMessage(wf:lastErrorNode())}
+Master workflow: ${wf:id()}
+Fix, then: oozie job -rerun ${wf:id()} -Doozie.wf.rerun.failnodes=true</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail_dq">
+        <message>Blocking DQ failure for ${runDate}</message>
+    </kill>
+
+    <kill name="fail">
+        <message>wf_daily_master failed for ${runDate} at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${10 * MINUTES}</sla:should-start>
+        <sla:should-end>${660 * MINUTES}</sla:should-end>
+        <sla:max-duration>${600 * MINUTES}</sla:max-duration>
+        <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+        <sla:notification-msg>wf_daily_master ${runDate} missed its SLA</sla:notification-msg>
+        <sla:upstream-apps>coord_daily_master</sla:upstream-apps>
+    </sla:info>
+</workflow-app>

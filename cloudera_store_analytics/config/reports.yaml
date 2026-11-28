@@ -1,0 +1,185 @@
+# =======================================================================================
+# reports.yaml -- report definitions (merge key: reports)
+#
+# One entry per report job in store_analytics/reporting.  Keys read by
+# reporting/report_base.load_report_spec():
+#   title        e-mail subject / document title
+#   source       main mart or view (documentation; the job declares its input_tables)
+#   formats      any of html, csv, xlsx, json (html is also the e-mail body)
+#   recipients   e-mail addresses (prod only; other envs use distribution.non_prod_recipients)
+#   cc           optional additional addresses
+#   sftp_target  key of sftp_targets below, or null
+#   schedule     daily | weekly (fiscal week end, Saturday) | period_end | monthly | on_demand
+#   owner        business owner of the report content
+#   max_rows     rows per section collected to the driver
+#   engine       spark | impala (flash reports and the KPI view)
+# Every other key is a report option (ReportJob.option(), overridable with --param).
+#
+# Reserved keys: defaults, distribution, sftp_targets.
+# Changes to recipient lists need the owner's approval in the ticket (RDE-1517).
+# =======================================================================================
+
+reports:
+  defaults:
+    formats: [html, csv]
+    schedule: daily
+    max_rows: 5000
+    engine: spark
+    owner: retail-data-engineering
+
+  distribution:
+    allowed_domains: [synthmart.example, example.com]
+    attachment_formats: [xlsx, csv]
+    max_total_attachment_mb: 18
+    export_to_hdfs: true
+    non_prod_recipients:
+      - retail-data-eng-dev@synthmart.example
+    sftp_bin: /usr/bin/sftp
+    sftp_attempts: 3
+
+  sftp_targets:
+    fin-share:
+      host: sftp-fin.synthmart.example
+      port: 22
+      user: svc_synthmart_fin
+      identity_file: /etc/security/keys/svc_synthmart_sftp_ed25519
+      known_hosts_file: /etc/ssh/ssh_known_hosts
+      remote_dir: /inbound/retail_analytics/{report}/{yyyymmdd}
+      timeout_seconds: 600
+    merch-share:
+      host: sftp-merch.synthmart.example
+      port: 22
+      user: svc_synthmart_merch
+      identity_file: /etc/security/keys/svc_synthmart_sftp_ed25519
+      known_hosts_file: /etc/ssh/ssh_known_hosts
+      remote_dir: /drop/store_analytics/{report}
+      timeout_seconds: 600
+    storeops-share:
+      host: sftp-storeops.synthmart.example
+      port: 2222
+      user: svc_synthmart_ops
+      identity_file: /etc/security/keys/svc_synthmart_sftp_ed25519
+      remote_dir: /reports/{report}/{yyyymmdd}
+      timeout_seconds: 300
+
+  # ------------------------------------------------------------------------------------
+  daily_sales:
+    title: SynthMart daily flash sales
+    source: synth_mart.daily_store_sales
+    formats: [html, csv, xlsx]
+    recipients:
+      - store-ops-leadership@synthmart.example
+      - regional-directors@synthmart.example
+      - retail-data-eng@synthmart.example
+    sftp_target: storeops-share
+    schedule: daily
+    owner: store-operations
+    max_rows: 2500
+    engine: impala
+    fallback_to_spark: true
+    weekly_from_view: true
+    anomaly_method: zscore
+    anomaly_threshold: 3.0
+    anomaly_window: 28
+
+  weekly_category:
+    title: Weekly category performance
+    source: synth_mart.weekly_category_performance
+    formats: [html, csv, xlsx]
+    recipients:
+      - category-management@synthmart.example
+      - merch-planning@synthmart.example
+    sftp_target: merch-share
+    schedule: weekly
+    owner: merchandising
+    max_rows: 2000
+    top_movers: 10
+
+  exec_dashboard:
+    title: Executive KPI scorecard
+    source: synth_mart.v_exec_kpi_latest
+    formats: [html, json]
+    recipients:
+      - exec-kpi-distribution@synthmart.example
+    cc:
+      - fpa-team@synthmart.example
+    sftp_target: null
+    schedule: daily
+    owner: finance-planning
+    max_rows: 1000
+    engine: impala
+    max_lag_days: 1
+    fail_on_stale: true
+    publish_api: true
+    tableau_datasources:
+      - SynthMart Executive KPIs
+      - SynthMart KPI Regional Detail
+
+  finance_margin:
+    title: Fiscal period margin report
+    source: synth_mart.margin_summary
+    formats: [html, csv, xlsx]
+    recipients:
+      - fpa-team@synthmart.example
+      - finance-controllers@synthmart.example
+    sftp_target: fin-share
+    schedule: period_end
+    owner: finance-planning
+    max_rows: 10000
+    erosion_bps: 50
+
+  inventory_exceptions:
+    title: Inventory exceptions - replenishment desk
+    source: synth_mart.inventory_health
+    formats: [html, csv]
+    recipients:
+      - replenishment-desk@synthmart.example
+      - supply-chain-analytics@synthmart.example
+    sftp_target: storeops-share
+    schedule: daily
+    owner: supply-chain
+    max_rows: 20000
+    engine: impala
+    fallback_to_spark: true
+    p1_alert_threshold: 250
+    full_list_max_rows: 200000
+
+  promo:
+    title: Promotion effectiveness
+    source: synth_mart.promo_effectiveness
+    formats: [html, csv, xlsx]
+    recipients:
+      - promo-planning@synthmart.example
+      - category-management@synthmart.example
+    sftp_target: merch-share
+    schedule: weekly
+    owner: merchandising
+    max_rows: 3000
+    lookback_months: 1
+    top_n: 10
+
+  customer_insights:
+    title: Customer insights
+    source: synth_mart.customer_360
+    formats: [html, xlsx]
+    recipients:
+      - crm-marketing@synthmart.example
+      - loyalty-programme@synthmart.example
+    sftp_target: null
+    schedule: weekly
+    owner: crm-marketing
+    max_rows: 1000
+    max_snapshot_age_days: 8
+
+  jdbc_publish:
+    title: Reporting database publication
+    source: synth_mart.customer_360, synth_mart.market_basket_recommendations
+    formats: [json]
+    recipients: []
+    sftp_target: null
+    schedule: daily
+    owner: retail-data-engineering
+    publications: [customer_360_extract, product_recommendations]
+    recommendations_top_n: 10
+    min_lift: 1.2
+    max_shrink_pct: 20.0

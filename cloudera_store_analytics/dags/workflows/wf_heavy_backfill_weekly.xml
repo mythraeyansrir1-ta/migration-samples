@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_heavy_backfill_weekly - the weekend window of the heavy queue (root.synthmart.heavy)
+
+  Started by coord_heavy_backfill_weekly on Saturday 18:00 UTC (timeout 2880 minutes).  Every spark
+  action runs jobs/run_heavy_backfill.py with resume, so a window that was cut short continues at
+  the first unfinished chunk the next weekend (state in <checkpoint_dir>/_backfill_state/).
+
+    shell    calendar_flags (nominal date)
+    spark    run_heavy_backfill.py job price_promo_bridge_backfill  rolling bridgeWindowDays
+    spark    run_heavy_backfill.py job price_elasticity_backfill    rolling elasticityWindowDays
+    spark    run_features.py step price_elasticity,basket_affinity   rolling weekly / 13-period refresh
+    decision basketHistoryEnabled -> hive2 sql/marts/heavy_basket_affinity_history.hql   (~26 h)
+    decision promoHistoryEnabled  -> hive2 sql/marts/mart_promo_effectiveness.hql (history_mode)
+    decision sessionBackfillEnabled -> spark run_heavy_backfill.py job web_sessionization_backfill
+    decision first week of the month -> spark run_heavy_backfill.py job customer_ltv_rebuild (20-26 h)
+
+  Runtime estimates and chunking: config/heavy_jobs.yaml.  Cluster assumption: 60 workers x 16 vcores /
+  128 GB, heavy queue capped at 70 %.  Change history: RDE-1302, RDE-1560 (weekend window), RDE-2471.
+-->
+<workflow-app name="wf_heavy_backfill_weekly_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>nominalTime</name></property>
+        <property><name>bridgeStartDate</name></property>
+        <property><name>elasticityStartDate</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.heavy</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>pysparkPython</name><value>/opt/cloudera/parcels/Anaconda/bin/python</value></property>
+        <property><name>udfJar</name><value>${appBase}/lib/synth-hive-udfs-1.8.2.jar</value></property>
+        <property><name>basketHistoryEnabled</name><value>false</value></property>
+        <property><name>basketHistoryStart</name><value>2021-01-31</value></property>
+        <property><name>basketHistoryEnd</name><value>2024-02-03</value></property>
+        <property><name>promoHistoryEnabled</name><value>false</value></property>
+        <property><name>promoHistoryStart</name><value>2019-02-03</value></property>
+        <property><name>ltvRebuildEnabled</name><value>true</value></property>
+        <property><name>sessionBackfillEnabled</name><value>false</value></property>
+        <property><name>sessionBackfillStart</name><value>2024-01-01</value></property>
+        <property><name>sessionBackfillEnd</name><value>2024-01-31</value></property>
+        <property><name>heavyMaxHours</name><value>46</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-eng@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>root.synthmart.etl</value></property>
+            <property><name>oozie.action.sharelib.for.spark</name><value>spark2</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="calendar_flags"/>
+
+    <action name="calendar_flags">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>env_setup.sh</exec>
+            <argument>calendar-flags</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+            <capture-output/>
+        </shell>
+        <ok to="price_promo_bridge_backfill"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="price_promo_bridge_backfill" cred="hcat_creds" retry-max="1" retry-interval="30">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-heavy-price_promo_bridge_backfill</name>
+            <jar>${appBase}/python/jobs/run_heavy_backfill.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 12g --executor-memory 24g --executor-cores 5 --num-executors 120 --conf spark.yarn.executor.memoryOverhead=6144 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--job</arg>
+            <arg>price_promo_bridge_backfill</arg>
+            <arg>--start-date</arg>
+            <arg>${bridgeStartDate}</arg>
+            <arg>--end-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--resume</arg>
+            <arg>--param</arg>
+            <arg>max_hours=${heavyMaxHours}</arg>
+        </spark>
+        <ok to="price_elasticity_backfill"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${12 * HOURS}</sla:should-end>
+            <sla:max-duration>${10 * HOURS}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="price_elasticity_backfill" cred="hcat_creds" retry-max="1" retry-interval="30">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-heavy-price_elasticity_backfill</name>
+            <jar>${appBase}/python/jobs/run_heavy_backfill.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 12g --executor-memory 24g --executor-cores 5 --num-executors 120 --conf spark.yarn.executor.memoryOverhead=6144 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--job</arg>
+            <arg>price_elasticity_backfill</arg>
+            <arg>--start-date</arg>
+            <arg>${elasticityStartDate}</arg>
+            <arg>--end-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--resume</arg>
+        </spark>
+        <ok to="rolling_features"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <!-- rolling refresh of the heavy features (52 weeks of elasticity, last 13 periods of basket pairs) -->
+    <action name="rolling_features" cred="hcat_creds" retry-max="1" retry-interval="30">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_features-rolling_heavy</name>
+            <jar>${appBase}/python/jobs/run_features.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 12g --executor-memory 24g --executor-cores 5 --num-executors 120 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName}</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>price_elasticity,basket_affinity</arg>
+            <arg>--spark-profile</arg>
+            <arg>heavy</arg>
+        </spark>
+        <ok to="basket_history_switch"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="basket_history_switch">
+        <switch>
+            <case to="basket_affinity_history">${basketHistoryEnabled eq 'true'}</case>
+            <default to="promo_history_switch"/>
+        </switch>
+    </decision>
+
+    <action name="basket_affinity_history" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/marts/heavy_basket_affinity_history.hql</script>
+            <param>start_dt=${basketHistoryStart}</param>
+            <param>end_dt=${basketHistoryEnd}</param>
+            <param>udf_jar=${udfJar}</param>
+            <argument>--hiveconf</argument>
+            <argument>mapreduce.job.queuename=${queueName}</argument>
+        </hive2>
+        <ok to="promo_history_switch"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:max-duration>${31 * HOURS}</sla:max-duration>
+            <sla:alert-events>duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <decision name="promo_history_switch">
+        <switch>
+            <case to="promo_effectiveness_history">${promoHistoryEnabled eq 'true'}</case>
+            <default to="session_backfill_switch"/>
+        </switch>
+    </decision>
+
+    <action name="promo_effectiveness_history" cred="hive2_creds">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/marts/mart_promo_effectiveness.hql</script>
+            <param>run_dt=${runDate}</param>
+            <param>history_mode=true</param>
+            <param>start_dt=${promoHistoryStart}</param>
+            <param>end_dt=${runDate}</param>
+            <param>udf_jar=${udfJar}</param>
+            <argument>--hiveconf</argument>
+            <argument>mapreduce.job.queuename=${queueName}</argument>
+        </hive2>
+        <ok to="session_backfill_switch"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="session_backfill_switch">
+        <switch>
+            <case to="web_sessionization_backfill">${sessionBackfillEnabled eq 'true'}</case>
+            <default to="ltv_rebuild_switch"/>
+        </switch>
+    </decision>
+
+    <action name="web_sessionization_backfill" cred="hcat_creds" retry-max="1" retry-interval="30">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-heavy-web_sessionization_backfill</name>
+            <jar>${appBase}/python/jobs/run_heavy_backfill.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 12g --executor-memory 24g --executor-cores 5 --num-executors 120 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--job</arg>
+            <arg>web_sessionization_backfill</arg>
+            <arg>--start-date</arg>
+            <arg>${sessionBackfillStart}</arg>
+            <arg>--end-date</arg>
+            <arg>${sessionBackfillEnd}</arg>
+            <arg>--resume</arg>
+        </spark>
+        <ok to="ltv_rebuild_switch"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <decision name="ltv_rebuild_switch">
+        <switch>
+            <case to="customer_ltv_rebuild">${ltvRebuildEnabled eq 'true' and wf:actionData('calendar_flags')['is_first_week_of_month'] eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="customer_ltv_rebuild" cred="hcat_creds" retry-max="1" retry-interval="30">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-heavy-customer_ltv_rebuild</name>
+            <jar>${appBase}/python/jobs/run_heavy_backfill.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 12g --executor-memory 24g --executor-cores 5 --num-executors 120 --conf spark.yarn.executor.memoryOverhead=6144 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--job</arg>
+            <arg>customer_ltv_rebuild</arg>
+            <arg>--start-date</arg>
+            <arg>2019-02-01</arg>
+            <arg>--end-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--resume</arg>
+            <arg>--param</arg>
+            <arg>max_hours=${heavyMaxHours}</arg>
+        </spark>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:max-duration>${26 * HOURS}</sla:max-duration>
+            <sla:alert-events>duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] heavy backfill window ${runDate}: ${wf:lastErrorNode()} failed</subject>
+            <body>Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}
+Finished chunks are kept; the next window resumes automatically (--resume).  To continue now from the
+edge node: scripts/run_heavy_backfill.sh --job &lt;job&gt; --start &lt;start&gt; --end ${runDate} --resume --background</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_heavy_backfill_weekly failed at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${30 * MINUTES}</sla:should-start>
+        <sla:should-end>${36 * HOURS}</sla:should-end>
+        <sla:alert-events>start_miss,end_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_maintenance_monthly - partition retention, audit purge, compaction, statistics, snapshots
+
+  Started by coord_maintenance_monthly on the first Sunday of the month, 08:00 UTC.
+    shell  run_maintenance.sh action compaction (small files of the hot tables)
+    shell  retention_cutoffs (env_setup.sh retention-cutoffs, capture-output)
+    hive2  sql/maintenance/drop_expired_partitions.hql   (metastore drops, PURGE on managed tables)
+    hive2  sql/maintenance/audit_retention_purge.hql     (Hive ACID UPDATE/DELETE on sla_breach_log)
+    shell  run_maintenance.sh action purge_partitions  (HDFS directories of external partitions)
+    shell  run_maintenance.sh action msck_repair       (raw tables, after the purge)
+    shell  impala_refresh.sh compute-stats              (invalidate/refresh + COMPUTE INCREMENTAL STATS)
+    shell  purge_old_snapshots.sh                         (HDFS snapshots of /data/synthmart/warehouse)
+
+  Retention values: config/base.yaml retention.* (mirrored in job-maintenance-monthly.properties).
+  Change history: RDE-221, RDE-1015, RDE-1125 (audit purge), RDE-1760 (compaction),
+  RDE-2140 (snapshot purge moved here from the edge-node cron), RDE-2290.
+-->
+<workflow-app name="wf_maintenance_monthly_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>nominalTime</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>compactionTables</name><value>synth_stage.stg_clickstream_events,synth_core.fact_sales_line</value></property>
+        <property><name>compactionEngine</name><value>spark</value></property>
+        <property><name>snapshotKeepCount</name><value>8</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-eng@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="compaction"/>
+
+    <action name="compaction" cred="hcat_creds" retry-max="1" retry-interval="15">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_maintenance.sh</exec>
+            <argument>--action</argument>
+            <argument>compaction</argument>
+            <argument>--run-date</argument>
+            <argument>${runDate}</argument>
+            <argument>--tables</argument>
+            <argument>${compactionTables}</argument>
+            <argument>--param</argument>
+            <argument>engine=${compactionEngine}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_maintenance.sh#run_maintenance.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="retention_cutoffs"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="retention_cutoffs">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>env_setup.sh</exec>
+            <argument>retention-cutoffs</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+            <capture-output/>
+        </shell>
+        <ok to="drop_expired_partitions"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="drop_expired_partitions" cred="hive2_creds" retry-max="1" retry-interval="10">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/maintenance/drop_expired_partitions.hql</script>
+            <param>raw_cutoff_dt=${wf:actionData('retention_cutoffs')['raw_cutoff_dt']}</param>
+            <param>stage_cutoff_dt=${wf:actionData('retention_cutoffs')['stage_cutoff_dt']}</param>
+            <param>core_cutoff_dt=${wf:actionData('retention_cutoffs')['core_cutoff_dt']}</param>
+            <param>snapshot_cutoff_dt=${wf:actionData('retention_cutoffs')['snapshot_cutoff_dt']}</param>
+            <param>period_cutoff_id=${wf:actionData('retention_cutoffs')['period_cutoff_id']}</param>
+            <param>month_cutoff=${wf:actionData('retention_cutoffs')['month_cutoff']}</param>
+        </hive2>
+        <ok to="audit_retention_purge"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="audit_retention_purge" cred="hive2_creds" retry-max="1" retry-interval="10">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/maintenance/audit_retention_purge.hql</script>
+            <param>run_dt=${wf:actionData('retention_cutoffs')['run_dt']}</param>
+            <param>audit_cutoff_dt=${wf:actionData('retention_cutoffs')['audit_cutoff_dt']}</param>
+            <param>info_cutoff_dt=${wf:actionData('retention_cutoffs')['info_cutoff_dt']}</param>
+            <param>auto_close_before_dt=${wf:actionData('retention_cutoffs')['auto_close_before_dt']}</param>
+        </hive2>
+        <ok to="purge_partitions"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="purge_partitions" cred="hcat_creds" retry-max="1" retry-interval="15">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_maintenance.sh</exec>
+            <argument>--action</argument>
+            <argument>purge_partitions</argument>
+            <argument>--run-date</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_maintenance.sh#run_maintenance.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="msck_repair"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="msck_repair" cred="hcat_creds" retry-max="1" retry-interval="15">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_maintenance.sh</exec>
+            <argument>--action</argument>
+            <argument>msck_repair</argument>
+            <argument>--run-date</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_maintenance.sh#run_maintenance.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="impala_compute_stats"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="impala_compute_stats" retry-max="2" retry-interval="10">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>impala_refresh.sh</exec>
+            <argument>--run-date</argument>
+            <argument>${runDate}</argument>
+            <argument>--compute-stats</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/impala_refresh.sh#impala_refresh.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/sql/maintenance/compute_stats_impala.sql#compute_stats_impala.sql</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="purge_old_snapshots"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:max-duration>${180 * MINUTES}</sla:max-duration>
+            <sla:alert-events>duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <!-- RDE-2140: keeps the newest ${snapshotKeepCount} HDFS snapshots of the warehouse directories -->
+    <action name="purge_old_snapshots" retry-max="1" retry-interval="10">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>purge_old_snapshots.sh</exec>
+            <argument>--keep</argument>
+            <argument>${snapshotKeepCount}</argument>
+            <argument>--path</argument>
+            <argument>/data/synthmart/warehouse</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/purge_old_snapshots.sh#purge_old_snapshots.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+        </shell>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] wf_maintenance_monthly ${runDate}: ${wf:lastErrorNode()} failed</subject>
+            <body>Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}
+Maintenance actions are idempotent; re-run the failed node with
+oozie job -rerun ${wf:id()} -Doozie.wf.rerun.failnodes=true</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_maintenance_monthly failed at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${30 * MINUTES}</sla:should-start>
+        <sla:should-end>${8 * HOURS}</sla:should-end>
+        <sla:alert-events>start_miss,end_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

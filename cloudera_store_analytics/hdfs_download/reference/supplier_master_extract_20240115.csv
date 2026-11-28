@@ -1,0 +1,11 @@
+supplier_id,supplier_name,country_cd,lead_time_days,min_order_qty,payment_terms,rating,active_flag,last_modified_ts
+SUP10010,Harborline Provisions Co,US,3,24,NET30,3.10,Y,2024-01-12 08:00:00
+SUP10011,Prairie Dairy Cooperative,US,5,48,NET45,3.27,Y,2024-01-12 08:00:00
+SUP10012,Summit Housewares Ltd,CA,7,96,NET60,3.44,Y,2024-01-12 08:00:00
+SUP10013,Tidewater Apparel Group,US,9,144,2/10NET30,3.61,Y,2024-01-12 08:00:00
+SUP10014,Clearview Electronics Supply,US,11,24,NET30,3.78,Y,2024-01-12 08:00:00
+SUP10015,Fernleaf Wellness Inc,US,13,48,NET45,3.95,Y,2024-01-12 08:00:00
+SUP10016,Moonbeam Playthings,CA,3,96,NET60,4.12,Y,2024-01-12 08:00:00
+SUP10017,Granite Outdoor Goods,US,5,144,2/10NET30,4.29,Y,2024-01-12 08:00:00
+SUP10018,Cedar Hollow Bakeries,US,7,24,NET30,4.46,N,2024-01-12 08:00:00
+SUP10019,Lantern Health Partners,US,9,48,NET45,4.63,Y,2024-01-12 08:00:00

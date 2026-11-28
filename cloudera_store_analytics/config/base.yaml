@@ -1,0 +1,247 @@
+# =======================================================================================
+# store_analytics -- base configuration shared by every environment
+#
+# Merge order (later wins): base.yaml -> domain files (feeds, dq_rules, models, reports,
+# heavy_jobs, sla, spark/job_profiles) -> environments/<env>.yaml -> job overrides ->
+# SA_CONF__<section>__<key> environment variables.  See common/config_loader.py.
+#
+# Values here are the PRODUCTION defaults; dev/qa override hosts, queues and sizes.
+# Never put secrets in this file: only credential aliases that common.secrets resolves
+# from the Hadoop credential store (jceks) at runtime.
+#
+# Owner: retail-data-engineering.  Changes need a PR reviewed by a second engineer (RDE-310).
+# =======================================================================================
+
+project:
+  name: synthmart-store-analytics
+  code: sa
+  owner_team: retail-data-engineering
+  support_email: retail-data-eng@synthmart.example
+  wiki_url: "https://wiki.synthmart.example/display/RDE/Store+Analytics"
+  issue_tracker: "https://jira.synthmart.example/projects/RDE"
+
+paths:
+  sql_root: null                       # null -> SA_SQL_ROOT / repo sql/ / /opt/synthmart/store_analytics/sql
+  local_staging_dir: /var/tmp/synthmart
+  local_model_cache: /var/tmp/synthmart/models
+  local_report_dir: /var/tmp/synthmart/reports
+
+logging:
+  config_file: logging/logging.yaml    # relative to the config directory
+  level: INFO
+
+hdfs:
+  nameservice: "hdfs://nameservice1"
+  landing_root: /data/synthmart/landing
+  raw_root: /data/synthmart/raw
+  archive_root: /data/synthmart/archive
+  reject_root: /data/synthmart/reject
+  control_root: /data/synthmart/control
+  warehouse_root: /data/synthmart/warehouse
+  audit_root: /data/synthmart/audit
+  model_root: /data/synthmart/models
+  export_root: /data/synthmart/exports
+  checkpoint_root: /data/synthmart/checkpoints
+  tmp_root: /data/synthmart/tmp
+  app_root: /apps/synthmart
+  hive_warehouse_root: /user/hive/warehouse
+  hdfs_bin: /usr/bin/hdfs
+  command_timeout_seconds: 900
+
+hive:
+  jdbc_url: "jdbc:hive2://hs2-lb.cdh.synthmart.example:10000/default;principal=hive/_HOST@SYNTHMART.EXAMPLE;ssl=true"
+  beeline_bin: /usr/bin/beeline
+  hive_bin: /usr/bin/hive
+  metastore_uris:
+    - "thrift://hms01.cdh.synthmart.example:9083"
+    - "thrift://hms02.cdh.synthmart.example:9083"
+  databases:
+    raw: synth_raw
+    stage: synth_stage
+    core: synth_core
+    features: synth_features
+    mart: synth_mart
+    audit: synth_audit
+  dynamic_partition_mode: nonstrict
+  max_dynamic_partitions: 5000
+  max_dynamic_partitions_pernode: 2000
+  execution_engine: mr                 # CDH 6.3 Hive; beeline/legacy paths only
+  udf_jar: "hdfs://nameservice1/apps/synthmart/lib/synth-hive-udfs-1.8.2.jar"
+
+impala:
+  host: impalad-lb.cdh.synthmart.example
+  port: 21000
+  impala_shell_bin: /usr/bin/impala-shell
+  use_kerberos: true
+  use_ssl: true
+  refresh_after_write: true
+  fail_on_refresh_error: false
+  request_pool: root.synthmart.reporting
+  query_timeout_seconds: 600
+
+spark:
+  app_name_prefix: synthmart
+  master: yarn
+  deploy_mode: client
+  default_profile: medium
+  yarn_queue: root.synthmart.etl
+  enable_hive_support: true
+  shuffle_partitions: 400
+  broadcast_threshold_mb: 64
+  partition_overwrite_mode: dynamic
+  log_level: WARN
+  pyspark_python: /opt/cloudera/parcels/Anaconda/bin/python
+  py_files: null                       # null -> spark2-submit --py-files hdfs://.../store_analytics.zip
+  skip_add_jar: false                  # true skips ADD JAR / CREATE TEMPORARY FUNCTION in SqlRunner
+  repartition_by_partition_cols: false
+  stop_session_on_exit: true
+  extra_conf:
+    spark.sql.parquet.compression.codec: snappy
+    spark.serializer: org.apache.spark.serializer.KryoSerializer
+    spark.kryoserializer.buffer.max: 512m
+    spark.sql.parquet.writeLegacyFormat: "true"            # decimals readable by Hive 2.1 and Impala 3.2
+    spark.sql.hive.convertMetastoreParquet: "true"
+    spark.sql.hive.caseSensitiveInferenceMode: NEVER_INFER # RDE-977: inference over 5k partitions took 20 min
+    spark.sql.broadcastTimeout: "1200"
+    spark.network.timeout: 600s
+    spark.executor.heartbeatInterval: 60s
+    spark.yarn.maxAppAttempts: "1"                         # Oozie retries the action, not YARN
+    spark.speculation: "false"
+    spark.sql.adaptive.enabled: "false"
+    spark.sql.execution.arrow.enabled: "false"             # RDE-1290: timestamp shifts in toPandas
+    spark.executorEnv.ARROW_PRE_0_15_IPC_FORMAT: "1"       # pyarrow 0.15 with Spark 2.4 pandas_udf
+    spark.yarn.appMasterEnv.ARROW_PRE_0_15_IPC_FORMAT: "1"
+    spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version: "2"
+    spark.sql.files.maxPartitionBytes: "268435456"
+    spark.ui.killEnabled: "false"
+
+kerberos:
+  enabled: true
+  principal: svc_synthmart@SYNTHMART.EXAMPLE
+  keytab: /etc/security/keytabs/svc_synthmart.keytab
+  realm: SYNTHMART.EXAMPLE
+  kinit_bin: /usr/bin/kinit
+  use_keytab_in_spark: false           # client mode uses the ticket cache from kinit_service_account.sh
+
+jdbc:
+  credential_provider_path: "jceks://hdfs/apps/synthmart/secrets/synthmart.jceks"
+  login_timeout_seconds: 60
+  sources:
+    crm:
+      url: "jdbc:oracle:thin:@//crm-db.synthmart.example:1521/CRMPRD"
+      driver: oracle.jdbc.OracleDriver
+      user: svc_crm_reader
+      password_alias: crm.db.password
+      fetchsize: 10000
+    erp:
+      url: "jdbc:sqlserver://erp-db.synthmart.example:1433;databaseName=ERP_PROD"
+      driver: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      user: svc_erp_reader
+      password_alias: erp.db.password
+      fetchsize: 5000
+    finance:
+      url: "jdbc:postgresql://finance-db.synthmart.example:5432/finance"
+      driver: org.postgresql.Driver
+      user: svc_fin_reader
+      password_alias: finance.db.password
+      fetchsize: 5000
+    reporting:
+      url: "jdbc:postgresql://reporting-db.synthmart.example:5432/reporting"
+      driver: org.postgresql.Driver
+      user: svc_report_writer
+      password_alias: reporting.db.password
+      batchsize: 5000
+
+audit:
+  enabled: true
+  table: synth_audit.job_run_log
+  fail_job_on_audit_error: false
+  count_rows_on_write: true            # one extra pass per write; disable per env for very large loads
+  spool_dir: "${paths.local_staging_dir}/audit_spool"
+
+alerting:
+  enabled: true
+  smtp_host: smtp-relay.synthmart.example
+  smtp_port: 25
+  from_addr: dataplatform-alerts@synthmart.example
+  default_recipients:
+    - retail-data-eng@synthmart.example
+  critical_recipients:
+    - retail-data-oncall@synthmart.example
+  pagerduty_url: "https://events.pagerduty.example/v2/enqueue"
+  pagerduty_routing_key_alias: pagerduty.routing.key
+  webhook_url: "https://chat-hooks.synthmart.example/hooks/retail-data-alerts"
+  throttle_minutes: 30
+  subject_prefix: "[store-analytics ${env}]"
+
+metrics:
+  enabled: true
+  graphite_host: graphite.synthmart.example
+  graphite_port: 2003
+  prefix: synthmart.store_analytics
+  timeout_seconds: 5
+
+yarn:
+  rm_url: "https://yarn-rm.cdh.synthmart.example:8090"
+  verify_ssl: true
+  ca_bundle: /etc/pki/tls/certs/synthmart-ca-bundle.pem
+  allow_insecure_fallback: false
+  request_timeout_seconds: 30
+
+dashboard:
+  api_url: "https://dash-api.synthmart.example/v1"
+  token_alias: dashboard.api.token
+
+tableau:
+  server_url: "https://tableau.synthmart.example"
+  api_version: "3.4"
+  site: retail
+  token_name: svc-synthmart
+  token_alias: tableau.pat.secret
+
+business:
+  base_currency: USD
+  fiscal_year_start_month: 2
+  fiscal_calendar_pattern: "4-5-4"
+  week_start_day: SUNDAY
+  comparable_store_min_periods: 13
+  churn_inactivity_days: 120
+  rfm_lookback_days: 365
+  late_arrival_window_days: 7
+  session_timeout_minutes: 30
+  basket_min_size: 2
+  basket_max_size: 40
+  return_match_lookback_days: 90
+  tax_rates:
+    default: 0.0725
+    R01: 0.0650
+    R02: 0.0700
+    R03: 0.0825
+    R04: 0.0600
+    CA: 0.1300
+    FOOD: 0.0
+    EXEMPT: 0.0
+    RX: 0.0
+  kpi_targets:
+    net_sales_growth_pct: 3.5
+    gross_margin_pct: 31.0
+    stockout_rate_pct: 4.0
+    loyalty_penetration_pct: 62.0
+    churn_high_risk_pct: 12.0
+    forecast_mape_pct: 28.0
+    promo_roi: 1.25
+    return_rate_pct: 6.5
+
+retention:
+  landing_days: 14
+  archive_days: 90
+  raw_days: 400
+  stage_days: 120
+  core_days: 2555
+  audit_days: 730
+  tmp_days: 3
+
+dq:
+  enabled: true
+  fail_on_critical: true
+  sample_failures: 20

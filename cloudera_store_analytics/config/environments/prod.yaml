@@ -1,0 +1,87 @@
+# =======================================================================================
+# prod -- cluster cdh-prod (60 workers x 16 vcores / 128 GB, HDFS HA nameservice1)
+#
+# base.yaml already carries production hosts; this file pins the settings that must not
+# drift when base.yaml changes, plus prod-only tuning.  Changes require a CAB ticket.
+# =======================================================================================
+
+spark:
+  yarn_queue: root.synthmart.etl
+  shuffle_partitions: 2000
+  broadcast_threshold_mb: 64
+  extra_conf:
+    spark.blacklist.enabled: "true"                        # RDE-1407: flaky disks on wrk-41/wrk-44
+    spark.blacklist.task.maxTaskAttemptsPerExecutor: "2"
+    spark.eventLog.compress: "true"
+
+kerberos:
+  enabled: true
+  principal: svc_synthmart@SYNTHMART.EXAMPLE
+  keytab: /etc/security/keytabs/svc_synthmart.keytab
+
+# connection strings restated so a base.yaml edit can never point prod at another database
+jdbc:
+  credential_provider_path: "jceks://hdfs/apps/synthmart/secrets/synthmart.jceks"
+  sources:
+    crm:
+      url: "jdbc:oracle:thin:@//crm-db.synthmart.example:1521/CRMPRD"
+      driver: oracle.jdbc.OracleDriver
+      user: svc_crm_reader
+      password_alias: crm.db.password
+      fetchsize: 10000
+    erp:
+      url: "jdbc:sqlserver://erp-db.synthmart.example:1433;databaseName=ERP_PROD"
+      driver: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      user: svc_erp_reader
+      password_alias: erp.db.password
+      fetchsize: 5000
+    finance:
+      url: "jdbc:postgresql://finance-db.synthmart.example:5432/finance"
+      driver: org.postgresql.Driver
+      user: svc_fin_reader
+      password_alias: finance.db.password
+      fetchsize: 5000
+    reporting:
+      url: "jdbc:postgresql://reporting-db.synthmart.example:5432/reporting"
+      driver: org.postgresql.Driver
+      user: svc_report_writer
+      password_alias: reporting.db.password
+      batchsize: 5000
+
+audit:
+  enabled: true
+  fail_job_on_audit_error: false
+
+alerting:
+  enabled: true
+  critical_recipients:
+    - retail-data-oncall@synthmart.example
+    - dataplatform-oncall@synthmart.example
+  throttle_minutes: 30
+
+metrics:
+  enabled: true
+  prefix: synthmart.store_analytics
+
+yarn:
+  rm_url: "https://yarn-rm.cdh.synthmart.example:8090"
+  verify_ssl: true
+  allow_insecure_fallback: false
+
+impala:
+  refresh_after_write: true
+  request_pool: root.synthmart.reporting
+
+retention:
+  landing_days: 14
+  archive_days: 90
+  raw_days: 400
+  stage_days: 120
+  core_days: 2555
+  audit_days: 730
+  tmp_days: 3
+
+dq:
+  enabled: true
+  fail_on_critical: true
+  sample_failures: 20

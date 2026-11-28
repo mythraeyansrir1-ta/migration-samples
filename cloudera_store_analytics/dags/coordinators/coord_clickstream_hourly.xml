@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  coord_clickstream_hourly - one wf_clickstream_hourly run per landing hour
+
+  Nominal times are hh:25 UTC; the run processes the previous full hour, as soon as the vendor's
+  hourly marker /data/synthmart/control/clickstream/<yyyyMMdd>/<HH>/_SUCCESS exists.  Hours that
+  never arrive time out after inputTimeout minutes (the next night's staging re-reads them).
+
+  Submit: scripts/deploy_oozie.sh env prod submit hourly   (config/oozie/job-hourly.properties)
+  Change history: RDE-377 (hourly ingestion), RDE-1490 (control markers per hour).
+-->
+<coordinator-app name="coord_clickstream_hourly_${envName}"
+                 frequency="${coord:hours(1)}"
+                 start="${start}" end="${end}" timezone="UTC"
+                 xmlns="uri:oozie:coordinator:0.4" xmlns:sla="uri:oozie:sla:0.2">
+
+    <controls>
+        <timeout>${inputTimeout}</timeout>
+        <concurrency>${concurrency}</concurrency>
+        <execution>${execution}</execution>
+        <throttle>${throttle}</throttle>
+    </controls>
+
+    <datasets>
+        <dataset name="clickstream_hour_ctl" frequency="${coord:hours(1)}" initial-instance="2019-11-04T00:25Z" timezone="UTC">
+            <uri-template>${nameNode}/data/synthmart/control/clickstream/${YEAR}${MONTH}${DAY}/${HOUR}</uri-template>
+            <done-flag>_SUCCESS</done-flag>
+        </dataset>
+    </datasets>
+
+    <input-events>
+        <data-in name="clickstream_hour_in" dataset="clickstream_hour_ctl">
+            <instance>${coord:current(-1)}</instance>
+        </data-in>
+    </input-events>
+
+    <action>
+        <workflow>
+            <app-path>${workflowPath}</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'HOUR'), 'yyyy-MM-dd')}</value></property>
+                <property><name>runHour</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'HOUR'), 'HH')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>controlDir</name><value>${coord:dataIn('clickstream_hour_in')}</value></property>
+                <property><name>envName</name><value>${envName}</value></property>
+                <property><name>queueName</name><value>${queueName}</value></property>
+                <property><name>appBase</name><value>${appBase}</value></property>
+                <property><name>stageAfterIngest</name><value>${stageAfterIngest}</value></property>
+                <property><name>sparkActionRetries</name><value>${sparkActionRetries}</value></property>
+                <property><name>emailTo</name><value>${emailTo}</value></property>
+                <property><name>slaContact</name><value>${slaContact}</value></property>
+            </configuration>
+        </workflow>
+        <sla:info>
+            <sla:nominal-time>${coord:nominalTime()}</sla:nominal-time>
+            <sla:should-end>${60 * MINUTES}</sla:should-end>
+            <sla:alert-events>end_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+</coordinator-app>

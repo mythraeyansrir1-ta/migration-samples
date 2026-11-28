@@ -1,0 +1,381 @@
+# ----------------------------------------------------------------------------------------------
+# feeds.yaml - landing feeds and JDBC extracts of the Retail Analytics Data Mart
+#
+# Owner: Retail Data Engineering (ingestion).  Read by store_analytics.ingestion.feed_registry,
+# monitoring/row_count_reconciler.py, monitoring/partition_health_checker.py and
+# scripts/validate_landing_files.py.  Merged under the keys `feeds`, `jdbc_extracts` and
+# `ingestion` (see common/config_loader.py for the merge order).
+#
+# File patterns and FEED_CODEs are part of the interface agreements with the source teams
+# (StoreLine POS, WebStore, CRM, SynthRewards, Merchandising, WMS).  Change them only together
+# with the upstream team - the SFTP push jobs on their side use the same names.
+#
+#   landing   /data/synthmart/landing/<landing_subdir>/<yyyymmdd>/
+#   control   /data/synthmart/control/<feed>/<yyyymmdd>/<FEED_CODE>_<yyyymmdd>.ctl
+#   raw       /data/synthmart/raw/<feed>/<partition_column>=YYYY-MM-DD/[ingest_hour=HH/]
+#
+# max_reject_pct is a percentage of the records read.  publish_mode: move = raw partition keeps
+# the landed files byte for byte (invalid records are copied to the reject area and counted);
+# rewrite = only valid records are written to raw; auto = rewrite JSON feeds with rejects
+# (a broken line breaks the Hive JsonSerDe for the whole partition), move everything else.
+#
+# History
+#   2019-06  initial POS / CRM / catalog feeds (RDE-112)
+#   2020-03  clickstream moved to hourly delivery (RDE-561)
+#   2021-02  loyalty events switched to Avro (RDE-1188), JSON kept for dev samples
+#   2022-09  control files for customer CDC (RDE-1303)
+#   2023-05  WMS snapshot store completeness check (RDE-1466)
+# ----------------------------------------------------------------------------------------------
+
+feeds:
+
+  pos_transactions:
+    feed_code: POS_TXN
+    source_system: POS_STORELINE
+    landing_subdir: pos_transactions
+    file_pattern: 'POS_TXN_S\d{4}_\d{8}\.csv(\.gz)?'
+    file_format: delimited
+    delimiter: '|'
+    has_header: true
+    compression: auto
+    control_file: true
+    raw_table: synth_raw.pos_transactions_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: pos_transactions
+    min_expected_records: 10
+    max_reject_pct: 0.5
+    archive_after_load: true
+    owner: storeline-pos-team
+    sla_hour_utc: 3
+    publish_mode: move
+    required_columns: [txn_id, store_id, txn_ts, business_date, txn_type]
+    late_window_days: 7
+    amount_tolerance: 0.02
+
+  pos_line_items:
+    feed_code: POS_LINE
+    source_system: POS_STORELINE
+    landing_subdir: pos_line_items
+    file_pattern: 'POS_LINE_S\d{4}_\d{8}\.csv(\.gz)?'
+    file_format: delimited
+    delimiter: '|'
+    has_header: true
+    compression: auto
+    control_file: true
+    raw_table: synth_raw.pos_line_items_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: pos_line_items
+    min_expected_records: 10
+    max_reject_pct: 0.5
+    archive_after_load: true
+    owner: storeline-pos-team
+    sla_hour_utc: 3
+    publish_mode: move
+    required_columns: [txn_id, line_nbr, store_id, sku_id, qty]
+    max_orphan_pct: 2.0
+    amount_tolerance: 0.02
+    depends_on: [pos_transactions]
+
+  ecom_orders:
+    feed_code: ECOM_ORDERS
+    source_system: ECOM_WEBSTORE
+    landing_subdir: ecom_orders
+    file_pattern: 'ECOM_ORDERS_\d{8}(_\d{2})?\.json(\.gz)?'
+    file_format: json
+    has_header: false
+    compression: auto
+    control_file: false
+    raw_table: synth_raw.ecom_orders_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: ecom_orders
+    min_expected_records: 1
+    max_reject_pct: 5.0
+    archive_after_load: true
+    owner: webstore-platform-team
+    sla_hour_utc: 3
+    publish_mode: auto
+    required_columns: [order_id, order_ts, channel]
+
+  clickstream:
+    feed_code: CLICKSTREAM
+    source_system: ECOM_WEBSTORE
+    landing_subdir: clickstream
+    file_pattern: 'CLICKSTREAM_\d{8}_\d{2}\.json(\.gz)?'
+    file_format: json
+    has_header: false
+    compression: gzip
+    control_file: false
+    raw_table: synth_raw.clickstream_events_raw
+    partition_scheme: hourly
+    partition_column: ingest_dt
+    schema: clickstream
+    min_expected_records: 1
+    max_reject_pct: 2.0
+    archive_after_load: false          # 2 TB/day; archive copy dropped in 2021 (RDE-902)
+    owner: webstore-platform-team
+    sla_hour_utc: 1
+    publish_mode: auto
+    required_columns: [event_id, event_ts, anonymous_id, event_type]
+    verify_md5: false
+    max_event_skew_hours: 6
+
+  customer_master:
+    feed_code: CUST_CDC
+    source_system: CRM
+    landing_subdir: customer_master
+    file_pattern: 'CUST_CDC_\d{8}\.dat(\.gz)?'
+    file_format: delimited
+    delimiter: '|'
+    has_header: true
+    compression: auto
+    control_file: true
+    raw_table: synth_raw.customer_master_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: customer_master
+    min_expected_records: 1
+    max_reject_pct: 1.0
+    archive_after_load: true
+    owner: crm-integration-team
+    sla_hour_utc: 2
+    publish_mode: move
+    required_columns: [customer_ref, cdc_op, cdc_ts]
+    reject_drop_columns: [first_name, last_name, email, phone, birth_date, address_line1]
+    full_refresh_after_missing_days: 3
+
+  loyalty_events:
+    feed_code: LOYALTY_EVENTS
+    source_system: SYNTHREWARDS
+    landing_subdir: loyalty_events
+    file_pattern: 'LOYALTY_EVENTS_\d{8}\.(avro|json)'
+    file_format: avro
+    has_header: false
+    compression: none
+    control_file: false
+    raw_table: synth_raw.loyalty_events_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: loyalty_events
+    min_expected_records: 1
+    max_reject_pct: 1.0
+    archive_after_load: true
+    owner: synthrewards-team
+    sla_hour_utc: 3
+    publish_mode: move
+    required_columns: [event_id, loyalty_id, event_type, points, event_ts]
+    avro_schema_name: loyalty_event
+    avro_formats: [com.databricks.spark.avro, avro]
+
+  product_catalog:
+    feed_code: PRODUCT_CATALOG
+    source_system: MERCH_PIM
+    landing_subdir: product_catalog
+    file_pattern: 'PRODUCT_CATALOG_\d{8}\.csv'
+    file_format: csv_quoted
+    delimiter: ','
+    has_header: true
+    compression: none
+    control_file: false
+    raw_table: synth_raw.product_catalog_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: product_catalog
+    min_expected_records: 10
+    max_reject_pct: 1.0
+    archive_after_load: true
+    owner: merchandising-systems
+    sla_hour_utc: 4
+    publish_mode: move
+    required_columns: [sku_id, product_name, dept_cd, category_cd, unit_cost, list_price]
+    max_shrink_pct: 10.0
+
+  price_history:
+    feed_code: PRICE_CHANGES
+    source_system: MERCH_PRICING
+    landing_subdir: price_history
+    file_pattern: 'PRICE_CHANGES_\d{8}\.csv'
+    file_format: delimited
+    delimiter: ','
+    has_header: true
+    compression: none
+    control_file: false
+    raw_table: synth_raw.price_history_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: price_history
+    min_expected_records: 1
+    max_reject_pct: 5.0
+    archive_after_load: true
+    owner: merchandising-systems
+    sla_hour_utc: 4
+    publish_mode: move
+    required_columns: [sku_id, store_id, price_type, price, effective_start_date]
+
+  inventory_snapshot:
+    feed_code: WMS_INV_SNAP
+    source_system: WMS
+    landing_subdir: inventory_snapshot
+    file_pattern: 'WMS_INV_SNAP_\d{8}\.txt'
+    file_format: fixed_width
+    has_header: false
+    compression: none
+    control_file: false
+    raw_table: synth_raw.inventory_snapshot_raw
+    partition_scheme: snapshot
+    partition_column: snapshot_dt
+    schema: inventory_snapshot
+    min_expected_records: 50
+    max_reject_pct: 1.0
+    archive_after_load: true
+    owner: supply-chain-systems
+    sla_hour_utc: 5
+    publish_mode: move
+    required_columns: [store_id, sku_id, on_hand_qty, snapshot_ts]
+    record_length: 74
+    max_missing_store_pct: 5.0
+
+  shipments:
+    feed_code: SHIPMENTS
+    source_system: WMS
+    landing_subdir: shipments
+    file_pattern: 'SHIPMENTS_\d{8}\.csv'
+    file_format: delimited
+    delimiter: ','
+    has_header: true
+    compression: none
+    control_file: false
+    raw_table: synth_raw.shipments_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: shipments
+    min_expected_records: 1
+    max_reject_pct: 2.0
+    archive_after_load: true
+    owner: supply-chain-systems
+    sla_hour_utc: 5
+    publish_mode: move
+    required_columns: [shipment_id, po_number, sku_id, ship_ts, shipment_status]
+
+  promotions:
+    feed_code: PROMOTIONS
+    source_system: MERCH_PROMO
+    landing_subdir: promotions
+    file_pattern: 'PROMOTIONS_\d{8}\.json'
+    file_format: json
+    has_header: false
+    compression: none
+    control_file: false
+    raw_table: synth_raw.promotions_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: promotions
+    min_expected_records: 1
+    max_reject_pct: 0.0
+    archive_after_load: true
+    owner: merchandising-systems
+    sla_hour_utc: 4
+    publish_mode: auto
+    required_columns: [promo_id, promo_type, start_date, end_date]
+    optional: true                     # no file on days without promotion changes
+
+  returns:
+    feed_code: RETURNS
+    source_system: POS_STORELINE
+    landing_subdir: returns
+    file_pattern: 'RETURNS_\d{8}\.dat'
+    file_format: delimited
+    delimiter: '|'
+    has_header: true
+    compression: none
+    control_file: false
+    raw_table: synth_raw.returns_raw
+    partition_scheme: daily
+    partition_column: ingest_dt
+    schema: returns
+    min_expected_records: 1
+    max_reject_pct: 2.0
+    archive_after_load: true
+    owner: storeline-pos-team
+    sla_hour_utc: 3
+    publish_mode: move
+    required_columns: [return_id, store_id, sku_id, return_qty, return_ts]
+    high_value_refund_amt: 250.0
+
+# ----------------------------------------------------------------------------------------------
+# JDBC extracts (no landing files).  Source tables must also be listed in
+# ingestion/jdbc_extracts.py SOURCE_QUERIES - the pushdown queries are only built for
+# whitelisted tables.  Bounds of partitioned reads are refreshed by hand once a year.
+# ----------------------------------------------------------------------------------------------
+jdbc_extracts:
+
+  store_master:
+    source: erp
+    source_table: dbo.store_master
+    target_table: synth_stage.stg_store
+    partition_column: null
+    num_partitions: 1
+    fetchsize: 5000
+    incremental_column: last_modified_ts
+    min_expected_rows: 5
+    max_drop_pct: 5.0
+
+  supplier_master:
+    source: erp
+    source_table: dbo.supplier_master
+    target_table: synth_core.dim_supplier
+    partition_column: null
+    num_partitions: 1
+    fetchsize: 5000
+    incremental_column: last_modified_ts
+    min_expected_rows: 5
+
+  fx_rates:
+    source: finance
+    source_table: fin.daily_fx_rates
+    target_table: synth_stage.stg_fx_rates
+    partition_column: null
+    num_partitions: 1
+    fetchsize: 5000
+    incremental_column: rate_date
+    lookback_days: 7
+    min_expected_rows: 1
+    max_daily_move_pct: 10.0
+
+  crm_customer_full:
+    source: crm
+    source_table: CRM.CUSTOMER_MASTER_V
+    target_path: /data/synthmart/raw/customer_master
+    partition_column: CUSTOMER_ID_NUM
+    num_partitions: 24
+    lower_bound: 40000000
+    upper_bound: 41000000
+    fetchsize: 10000
+    incremental_column: LAST_UPDATE_TS
+    min_expected_rows: 5
+
+# ----------------------------------------------------------------------------------------------
+# ingestion runtime settings
+# ----------------------------------------------------------------------------------------------
+ingestion:
+  # local smoke runs read Spark inputs from a local mirror of HDFS (e.g. hdfs_download/),
+  # unset on the cluster
+  local_fs_root: null
+  verify_landing_content: true
+  max_verify_bytes: 536870912          # skip MD5/record count above 512 MB per feed-day
+  reject_sample_size: 20
+  write_raw_success_marker: true
+  fail_on_unexpected_files: false
+  parallelism: 4                       # jobs/run_ingestion.py --parallelism default
+  fx_backfill_gaps: true               # run stg_fx_rates_backfill.hql after the FX extract
+  orchestrator:
+    parallelism: 4
+    scheduler_pool: ingest
+    daily_feeds: [pos_transactions, pos_line_items, ecom_orders, customer_master, loyalty_events,
+                  product_catalog, price_history, inventory_snapshot, shipments, promotions, returns]
+    daily_extracts: [store_master, fx_rates]
+    fail_fast: false
+  raw_partition_register:
+    lookback_days: 3

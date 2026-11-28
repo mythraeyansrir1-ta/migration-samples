@@ -1,0 +1,113 @@
+# CODEOWNERS - SynthMart Retail Analytics Data Mart (store_analytics)
+#
+# Every PR needs one approval from an owner of each touched path (RDE-310). Later rules win, so the
+# catch-all comes first. Teams are groups on git.synthmart.example; keep this file in step with the
+# owner fields in config/feeds.yaml and config/reports.yaml.
+#
+#   @synthmart/retail-data-eng          Retail Data Engineering (platform owner, default reviewers)
+#   @synthmart/rde-ops                  RDE operations / on-call rota (Oozie, scripts, runbooks)
+#   @synthmart/rde-heavy-workloads      heavy workloads rota (backfills, capacity)
+#   @synthmart/customer-data-science    churn / propensity / LTV models and customer features
+#   @synthmart/pricing-promo-analytics  price elasticity, promotion effectiveness, market basket
+#   @synthmart/supply-chain-analytics   inventory, demand forecast, replenishment
+#   @synthmart/finance-data             margin mart and finance reports
+#   @synthmart/retail-bi                reporting marts, exec KPI, Impala serving, report jobs
+#   @synthmart/data-quality             DQ rules, SLAs, monitoring
+#   @synthmart/data-platform            cluster-facing config (Spark profiles, Kerberos, deployment)
+
+# --- default ---------------------------------------------------------------------------------------
+*                                                   @synthmart/retail-data-eng
+
+# --- build, packaging, CI --------------------------------------------------------------------------
+/Makefile                                           @synthmart/retail-data-eng @synthmart/data-platform
+/setup.py                                           @synthmart/retail-data-eng
+/setup.cfg                                          @synthmart/retail-data-eng
+/tox.ini                                            @synthmart/retail-data-eng
+/requirements.txt                                   @synthmart/retail-data-eng @synthmart/data-platform
+/requirements-dev.txt                               @synthmart/retail-data-eng
+/src/store_analytics/version.py                     @synthmart/retail-data-eng
+
+# --- shared framework ------------------------------------------------------------------------------
+/src/store_analytics/common/                        @synthmart/retail-data-eng
+/src/store_analytics/common/business_rules.py       @synthmart/retail-data-eng @synthmart/finance-data
+/src/store_analytics/common/dq_framework.py         @synthmart/retail-data-eng @synthmart/data-quality
+/src/store_analytics/common/secrets.py              @synthmart/retail-data-eng @synthmart/data-platform
+/src/store_analytics/common/spark_session.py        @synthmart/retail-data-eng @synthmart/data-platform
+/src/store_analytics/jobs/                          @synthmart/retail-data-eng @synthmart/rde-ops
+/src/store_analytics/jobs/run_heavy_backfill.py     @synthmart/rde-heavy-workloads
+
+# --- ingestion, staging, core ----------------------------------------------------------------------
+/src/store_analytics/ingestion/                     @synthmart/retail-data-eng
+/src/store_analytics/engineering/                   @synthmart/retail-data-eng
+/src/store_analytics/engineering/core/web_sessionization.py   @synthmart/retail-data-eng @synthmart/rde-heavy-workloads
+/src/store_analytics/engineering/core/price_promo_bridge.py   @synthmart/retail-data-eng @synthmart/pricing-promo-analytics
+
+# --- features and scoring --------------------------------------------------------------------------
+/src/store_analytics/features/                      @synthmart/retail-data-eng
+/src/store_analytics/features/customer_*.py         @synthmart/customer-data-science
+/src/store_analytics/features/basket_affinity.py    @synthmart/pricing-promo-analytics @synthmart/rde-heavy-workloads
+/src/store_analytics/features/price_elasticity.py   @synthmart/pricing-promo-analytics @synthmart/rde-heavy-workloads
+/src/store_analytics/features/product_demand_features.py      @synthmart/supply-chain-analytics
+/src/store_analytics/scoring/                       @synthmart/customer-data-science @synthmart/retail-data-eng
+/src/store_analytics/scoring/demand_forecast_scoring.py       @synthmart/supply-chain-analytics
+/config/models.yaml                                 @synthmart/customer-data-science @synthmart/retail-data-eng
+
+# --- marts, analytics, reporting -------------------------------------------------------------------
+/src/store_analytics/analytics/                     @synthmart/retail-data-eng
+/src/store_analytics/analytics/customer_360_builder.py        @synthmart/customer-data-science
+/src/store_analytics/analytics/cohort_analysis.py             @synthmart/customer-data-science
+/src/store_analytics/analytics/promo_effectiveness.py         @synthmart/pricing-promo-analytics
+/src/store_analytics/analytics/market_basket_mart.py          @synthmart/pricing-promo-analytics
+/src/store_analytics/analytics/inventory_health.py            @synthmart/supply-chain-analytics
+/src/store_analytics/analytics/replenishment_analysis.py      @synthmart/supply-chain-analytics
+/src/store_analytics/analytics/margin_analysis.py             @synthmart/finance-data
+/src/store_analytics/analytics/return_rate_analysis.py        @synthmart/finance-data
+/src/store_analytics/analytics/exec_kpi_builder.py            @synthmart/retail-bi
+/src/store_analytics/reporting/                     @synthmart/retail-bi @synthmart/retail-data-eng
+/src/store_analytics/reporting/finance_margin_report.py       @synthmart/finance-data
+/config/reports.yaml                                @synthmart/retail-bi
+
+# --- monitoring ------------------------------------------------------------------------------------
+/src/store_analytics/monitoring/                    @synthmart/data-quality @synthmart/retail-data-eng
+/config/dq_rules.yaml                               @synthmart/data-quality
+/config/sla.yaml                                    @synthmart/data-quality @synthmart/rde-ops
+
+# --- legacy (frozen; changes need the data owner, see docs/known_defects_and_legacy.md) ------------
+/src/store_analytics/legacy/                        @synthmart/retail-data-eng @synthmart/finance-data
+/src/store_analytics/ingestion/legacy_ftp_pull.py   @synthmart/retail-data-eng @synthmart/rde-ops
+/src/store_analytics/features/rdd_legacy_features.py          @synthmart/customer-data-science @synthmart/finance-data
+
+# --- SQL -------------------------------------------------------------------------------------------
+/sql/ddl/                                           @synthmart/retail-data-eng
+/sql/staging/                                       @synthmart/retail-data-eng
+/sql/marts/                                         @synthmart/retail-data-eng @synthmart/retail-bi
+/sql/marts/mart_margin_summary.hql                  @synthmart/finance-data
+/sql/marts/mart_promo_effectiveness.hql             @synthmart/pricing-promo-analytics
+/sql/marts/heavy_*.hql                              @synthmart/rde-heavy-workloads
+/sql/marts/impala_*.sql                             @synthmart/retail-bi
+/sql/views/                                         @synthmart/retail-data-eng @synthmart/retail-bi
+/sql/maintenance/                                   @synthmart/rde-ops
+
+# --- scheduling, operations, cluster config --------------------------------------------------------
+/dags/                                              @synthmart/rde-ops @synthmart/retail-data-eng
+/scripts/                                           @synthmart/rde-ops
+/scripts/deploy_*.sh                                @synthmart/rde-ops @synthmart/data-platform
+/scripts/kinit_service_account.sh                   @synthmart/data-platform
+/config/oozie/                                      @synthmart/rde-ops
+/config/heavy_jobs.yaml                             @synthmart/rde-heavy-workloads
+/config/spark/                                      @synthmart/data-platform @synthmart/retail-data-eng
+/config/environments/prod.yaml                      @synthmart/data-platform @synthmart/rde-ops
+/config/impala/                                     @synthmart/retail-bi @synthmart/rde-ops
+/config/feeds.yaml                                  @synthmart/retail-data-eng
+
+# --- tests, notebooks, docs ------------------------------------------------------------------------
+/tests/                                             @synthmart/retail-data-eng
+/tests/ops/                                         @synthmart/rde-ops
+/Jupyter_Notebooks/modeling/                        @synthmart/customer-data-science
+/Jupyter_Notebooks/analytics/                       @synthmart/retail-bi @synthmart/pricing-promo-analytics
+/Jupyter_Notebooks/ops/                             @synthmart/rde-ops
+/hdfs_download/                                     @synthmart/retail-data-eng
+/docs/                                              @synthmart/retail-data-eng
+/docs/operations_runbook.md                         @synthmart/rde-ops
+/docs/heavy_workloads.md                            @synthmart/rde-heavy-workloads
+/data_dictionary/                                   @synthmart/retail-data-eng @synthmart/retail-bi

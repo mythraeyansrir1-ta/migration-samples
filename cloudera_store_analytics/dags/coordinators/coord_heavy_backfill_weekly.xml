@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  coord_heavy_backfill_weekly - weekend window of the heavy queue, Saturday 18:00 UTC
+
+  The heavy queue (root.synthmart.heavy, 70 % of the cluster) belongs to this window from Saturday
+  evening to Monday 06:00 UTC (capacity agreement RDE-1560); the 2880 minute timeout ends a stuck
+  materialisation before the Monday business load.  LAST_ONLY: a missed weekend is not replayed,
+  the next window resumes the unfinished chunks.
+
+  Rolling windows (keep in step with job-heavy-weekly.properties):
+    bridgeStartDate      nominal date - 56 days   (bridgeWindowDays)
+    elasticityStartDate  nominal date - 91 days   (elasticityWindowDays)
+
+  Submit: scripts/deploy_oozie.sh env prod submit heavy   (config/oozie/job-heavy-weekly.properties)
+-->
+<coordinator-app name="coord_heavy_backfill_weekly_${envName}"
+                 frequency="${coord:days(7)}"
+                 start="${start}" end="${end}" timezone="UTC"
+                 xmlns="uri:oozie:coordinator:0.4" xmlns:sla="uri:oozie:sla:0.2">
+
+    <controls>
+        <timeout>${coordTimeoutMinutes}</timeout>
+        <concurrency>${concurrency}</concurrency>
+        <execution>${execution}</execution>
+    </controls>
+
+    <action>
+        <workflow>
+            <app-path>${workflowPath}</app-path>
+            <configuration>
+                <property><name>runDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -1, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>bridgeStartDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -56, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>elasticityStartDate</name><value>${coord:formatTime(coord:dateOffset(coord:nominalTime(), -91, 'DAY'), 'yyyy-MM-dd')}</value></property>
+                <property><name>nominalTime</name><value>${coord:nominalTime()}</value></property>
+                <property><name>envName</name><value>${envName}</value></property>
+                <property><name>queueName</name><value>${queueName}</value></property>
+                <property><name>appBase</name><value>${appBase}</value></property>
+                <property><name>udfJar</name><value>${udfJar}</value></property>
+                <property><name>basketHistoryEnabled</name><value>${basketHistoryEnabled}</value></property>
+                <property><name>basketHistoryStart</name><value>${basketHistoryStart}</value></property>
+                <property><name>basketHistoryEnd</name><value>${basketHistoryEnd}</value></property>
+                <property><name>promoHistoryEnabled</name><value>${promoHistoryEnabled}</value></property>
+                <property><name>ltvRebuildEnabled</name><value>${ltvRebuildEnabled}</value></property>
+                <property><name>sessionBackfillEnabled</name><value>${sessionBackfillEnabled}</value></property>
+                <property><name>sessionBackfillStart</name><value>${sessionBackfillStart}</value></property>
+                <property><name>sessionBackfillEnd</name><value>${sessionBackfillEnd}</value></property>
+                <property><name>heavyMaxHours</name><value>${heavyMaxHours}</value></property>
+                <property><name>emailTo</name><value>${emailTo}</value></property>
+                <property><name>slaContact</name><value>${slaContact}</value></property>
+            </configuration>
+        </workflow>
+        <sla:info>
+            <sla:nominal-time>${coord:nominalTime()}</sla:nominal-time>
+            <sla:should-start>${60 * MINUTES}</sla:should-start>
+            <sla:should-end>${36 * HOURS}</sla:should-end>
+            <sla:alert-events>start_miss,end_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+</coordinator-app>

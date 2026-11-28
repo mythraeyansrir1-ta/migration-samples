@@ -1,0 +1,182 @@
+# =======================================================================================
+# Spark resource profiles (merge key: spark_profiles)
+#
+# Sizes are for cdh-prod: 60 workers x 16 vcores / 128 GB.  YARN queues: etl (default),
+# heavy (capped at 70% of the cluster, weekend backfills), reporting (BI extracts).
+# dev/qa shrink these in environments/<env>.yaml.
+#
+# A job gets: --spark-profile flag > job_overrides[job_name] > class default > spark.default_profile.
+# Keys that do not start with "spark." (description) are documentation only.
+# =======================================================================================
+
+spark_profiles:
+  profiles:
+    small:
+      description: lookups, dimensions, small feeds, DQ checks
+      spark.executor.instances: 4
+      spark.executor.cores: 2
+      spark.executor.memory: 4g
+      spark.executor.memoryOverhead: 1g
+      spark.driver.memory: 2g
+      spark.sql.shuffle.partitions: 64
+      spark.dynamicAllocation.enabled: false
+
+    medium:
+      description: default for staging and mid-size builds
+      spark.executor.instances: 10
+      spark.executor.cores: 4
+      spark.executor.memory: 8g
+      spark.executor.memoryOverhead: 2g
+      spark.driver.memory: 4g
+      spark.driver.maxResultSize: 2g
+      spark.sql.shuffle.partitions: 800
+      spark.dynamicAllocation.enabled: true
+      spark.dynamicAllocation.minExecutors: 2
+      spark.dynamicAllocation.maxExecutors: 30
+      spark.dynamicAllocation.executorIdleTimeout: 120s
+      spark.shuffle.service.enabled: true
+
+    large:
+      description: daily facts, customer features, scoring
+      spark.executor.instances: 30
+      spark.executor.cores: 4
+      spark.executor.memory: 16g
+      spark.executor.memoryOverhead: 4g
+      spark.driver.memory: 8g
+      spark.driver.maxResultSize: 4g
+      spark.sql.shuffle.partitions: 2000
+      spark.sql.autoBroadcastJoinThreshold: 134217728
+      spark.memory.fraction: 0.7
+      spark.dynamicAllocation.enabled: true
+      spark.dynamicAllocation.minExecutors: 10
+      spark.dynamicAllocation.maxExecutors: 80
+      spark.shuffle.service.enabled: true
+
+    heavy:
+      description: >-
+        multi-hour backfills (basket affinity history, price/promo bridge, elasticity,
+        LTV rebuild, sessionization backfill); 600 vcores of the 672 the heavy queue allows
+      spark.yarn.queue: root.synthmart.heavy
+      spark.executor.instances: 120
+      spark.executor.cores: 5
+      spark.executor.memory: 24g
+      spark.executor.memoryOverhead: 6g
+      spark.driver.memory: 12g
+      spark.driver.maxResultSize: 4g
+      spark.sql.shuffle.partitions: 4000
+      spark.sql.files.maxPartitionBytes: 536870912
+      spark.sql.broadcastTimeout: 3600
+      spark.memory.fraction: 0.7
+      spark.locality.wait: 0s
+      spark.shuffle.io.maxRetries: 10
+      spark.shuffle.io.retryWait: 30s
+      spark.task.maxFailures: 8
+      spark.network.timeout: 1200s
+      spark.cleaner.periodicGC.interval: 15min
+      spark.dynamicAllocation.enabled: false
+
+    reporting:
+      description: report extracts; workbooks are assembled on the driver
+      spark.yarn.queue: root.synthmart.reporting
+      spark.executor.instances: 4
+      spark.executor.cores: 2
+      spark.executor.memory: 6g
+      spark.executor.memoryOverhead: 1g
+      spark.driver.memory: 6g
+      spark.driver.maxResultSize: 3g
+      spark.sql.shuffle.partitions: 100
+      spark.dynamicAllocation.enabled: false
+
+  job_overrides:
+    # ---- ingestion -------------------------------------------------------------------
+    ingest_pos_transactions: medium
+    ingest_pos_line_items: medium
+    ingest_ecom_orders: small
+    ingest_clickstream: medium
+    ingest_customer_master: small
+    ingest_loyalty_events: small
+    ingest_product_catalog: small
+    ingest_price_history: small
+    ingest_shipments: small
+    ingest_returns: small
+    ingest_inventory_snapshot: medium
+    ingest_promotions: small
+    extract_store_master: small
+    extract_fx_rates: small
+    extract_crm_customer_full: large
+    register_raw_partitions: small
+    # ---- staging ---------------------------------------------------------------------
+    stage_pos_transactions: medium
+    stage_pos_line_items: large
+    stage_ecom_orders: medium
+    stage_clickstream: large
+    stage_customer_cdc: medium
+    stage_loyalty_events: medium
+    stage_product: small
+    stage_price_history: small
+    stage_inventory_snapshot: medium
+    stage_shipments: small
+    stage_promotions: small
+    stage_returns: small
+    # ---- core ------------------------------------------------------------------------
+    build_dim_date: small
+    build_dim_store: small
+    build_dim_product: medium
+    build_dim_customer: large
+    build_dim_supplier: small
+    build_dim_promotion: small
+    build_fact_sales: large
+    build_fact_returns: medium
+    build_fact_inventory: large
+    build_fact_loyalty_ledger: medium
+    build_web_sessions: large
+    build_price_promo_bridge: heavy
+    # ---- features --------------------------------------------------------------------
+    feat_customer_rfm: large
+    feat_customer_behavior: large
+    feat_customer_ltv_history: large      # monthly incremental; the rebuild runs via heavy_jobs.yaml
+    feat_product_demand: large
+    feat_store_performance: medium
+    feat_basket_affinity: heavy
+    feat_price_elasticity: heavy
+    # ---- scoring ---------------------------------------------------------------------
+    score_churn: large
+    score_propensity: large
+    score_propensity_legacy: medium
+    score_demand_forecast: large
+    eval_champion_challenger: medium
+    publish_scores: medium
+    # ---- marts / analysis ------------------------------------------------------------
+    mart_customer_360: large
+    mart_inventory_health: large
+    mart_promo_effectiveness: large
+    mart_market_basket: medium
+    mart_exec_kpi: medium
+    analysis_margin_analysis: medium
+    analysis_cohort_analysis: medium
+    analysis_return_rate_analysis: medium
+    analysis_attribution: medium
+    analysis_replenishment: medium
+    train_store_clustering: small
+    # ---- data quality ----------------------------------------------------------------
+    dq_checks: medium
+    dq_reconciliation: small
+    dq_sla: small
+    dq_schema_drift: small
+    dq_partition_health: small
+    dq_freshness: small
+    dq_model_drift: medium
+    dq_job_metrics: small
+    dq_audit_report: small
+    # ---- reports ---------------------------------------------------------------------
+    report_daily_sales: reporting
+    report_weekly_category: reporting
+    report_exec_dashboard: reporting
+    report_tableau_refresh: small
+    report_finance_margin: reporting
+    report_inventory_exceptions: reporting
+    report_promo: reporting
+    report_customer_insights: large        # RDE-1622: needs the large driver for the workbook
+    report_jdbc_publish: medium
+    # ---- maintenance -----------------------------------------------------------------
+    maint_compaction: medium

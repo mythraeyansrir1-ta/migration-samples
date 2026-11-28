@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_ingest_daily - landing files and JDBC extracts of one business date into synth_raw / synth_stage
+
+  Sub-workflow of wf_daily_master (propagate-configuration).  Deployed to
+  ${appBase}/oozie/wf_ingest_daily/workflow.xml by scripts/deploy_oozie.sh.
+
+  Flow:
+    fork: one shell action per daily file feed (scripts/run_ingestion.sh <feed> <runDate>),
+          pos_line_items chained after pos_transactions (header/line checks need the headers)
+    join -> hive2 sql/maintenance/msck_repair_raw.hql (partition safety net)
+         -> spark run_ingestion.py JDBC extracts (store master, FX rates)
+         -> hive2 sql/staging/stg_fx_rates_backfill.hql (carry-forward of missing FX days)
+
+  The hourly clickstream feed has its own workflow (wf_clickstream_hourly).
+  Change history: RDE-118 (2019, first version), RDE-640 (fork), RDE-1015 (CDH 6.3 hive2 actions),
+  RDE-1702 (FX backfill), RDE-2290 (SLA alignment).
+-->
+<workflow-app name="wf_ingest_daily_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>runDateCompact</name></property>
+        <property><name>fxBackfillStartDate</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>pysparkPython</name><value>/opt/cloudera/parcels/Anaconda/bin/python</value></property>
+        <property><name>sparkActionRetries</name><value>2</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-oncall@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.map.memory.mb</name><value>2048</value></property>
+            <property><name>oozie.action.sharelib.for.spark</name><value>spark2</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="fork_file_feeds"/>
+
+    <fork name="fork_file_feeds">
+        <path start="ingest_pos_transactions"/>
+        <path start="ingest_ecom_orders"/>
+        <path start="ingest_customer_master"/>
+        <path start="ingest_loyalty_events"/>
+        <path start="ingest_product_catalog"/>
+        <path start="ingest_price_history"/>
+        <path start="ingest_inventory_snapshot"/>
+        <path start="ingest_shipments"/>
+        <path start="ingest_promotions"/>
+        <path start="ingest_returns"/>
+    </fork>
+
+    <action name="ingest_pos_transactions" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>pos_transactions</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <env-var>HADOOP_USER_NAME=${wf:user()}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="ingest_pos_line_items"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-start>${15 * MINUTES}</sla:should-start>
+            <sla:should-end>${75 * MINUTES}</sla:should-end>
+            <sla:max-duration>${45 * MINUTES}</sla:max-duration>
+            <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="ingest_pos_line_items" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>pos_line_items</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_ecom_orders" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>ecom_orders</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_customer_master" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>customer_master</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_loyalty_events" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>loyalty_events</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_product_catalog" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>product_catalog</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_price_history" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>price_history</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_inventory_snapshot" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>inventory_snapshot</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_shipments" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>shipments</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_promotions" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>promotions</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="ingest_returns" cred="hcat_creds" retry-max="3" retry-interval="20">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>returns</argument>
+            <argument>${runDate}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="join_file_feeds"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <join name="join_file_feeds" to="msck_repair_raw"/>
+
+    <!-- partitions the ingestion jobs could not register themselves (metastore timeouts, manual copies) -->
+    <action name="msck_repair_raw" cred="hive2_creds" retry-max="2" retry-interval="10">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/maintenance/msck_repair_raw.hql</script>
+            <param>ingest_dt=${runDate}</param>
+        </hive2>
+        <ok to="jdbc_extracts"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="jdbc_extracts" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="15">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_ingestion-jdbc</name>
+            <jar>${appBase}/python/jobs/run_ingestion.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 2g --executor-memory 4g --num-executors 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--feed</arg>
+            <arg>store_master,fx_rates</arg>
+            <arg>--param</arg>
+            <arg>backfill_gaps=false</arg>
+        </spark>
+        <ok to="fx_rates_backfill"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${120 * MINUTES}</sla:should-end>
+            <sla:max-duration>${30 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <!-- weekend / holiday days without a finance FX file are carried forward from the last rate -->
+    <action name="fx_rates_backfill" cred="hive2_creds" retry-max="2" retry-interval="10">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/staging/stg_fx_rates_backfill.hql</script>
+            <param>start_dt=${fxBackfillStartDate}</param>
+            <param>end_dt=${runDate}</param>
+        </hive2>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] wf_ingest_daily FAILED for ${runDate}: ${wf:lastErrorNode()}</subject>
+            <body>Ingestion of business date ${runDate} failed in action ${wf:lastErrorNode()}.
+
+Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}  (oozie job -info ${wf:id()})
+Runbook: wiki RDE / Store Analytics / Ingestion failures. Landing pre-check failures exit 10.</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_ingest_daily failed for ${runDate} at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${10 * MINUTES}</sla:should-start>
+        <sla:should-end>${150 * MINUTES}</sla:should-end>
+        <sla:max-duration>${120 * MINUTES}</sla:max-duration>
+        <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

@@ -1,0 +1,32 @@
+customer_ref|loyalty_id|first_name|last_name|email|phone|birth_date|gender_cd|address_line1|city|region_cd|postal_cd|country_cd|enrollment_date|loyalty_tier|marketing_opt_in|preferred_store_id|cdc_op|cdc_ts
+CRM40021000|L000100200|Ava|Testerson|ava.testerson0@example.com|555.0100.2000|1950-01-14|F|200 Sample Street Apt 1|Port Alder|R01|10010|US|2016-06-01|BASIC|N|S0101|U|2024-01-15 01:00:00
+CRM40021001|L000100217|Noah|Mockwell|noah.mockwell1@example.com|(555) 0101-1001|1951-10-16|M|203 Sample Street Apt 2|Bayview Heights|R01|10047|US|2016-07-24|BASIC|Y|S0102|U|2024-01-15 01:01:37
+CRM40021002|L000100234|Mia|Exampleton|mia.exampleton2@example.com|(555) 0102-1002|1953-07-17|X|206 Sample Street Apt 3|Cedar Hollow|R01|10084|US|2016-09-15|BASIC|Y|S0103|U|2024-01-15 01:03:14
+CRM40021003|L000100251|Liam|Seedling|liam.seedling3@example.com|(555) 0103-1003|1955-04-18|U|209 Sample Street Apt 4|North Prairie|R02|10121|US|2016-11-07|BASIC|N|S0104|U|2024-01-15 01:04:51
+CRM40021004|L000100268|Zoe|Fixtureman|zoe.fixtureman4@example.com|(555) 0104-1004|1957-01-17|F|212 Sample Street Apt 5|Willow Bend|R02|10158|US|2016-12-30|BASIC|Y|S0105|U|2024-01-15 01:06:28
+CRM40021005|L000100285|Ethan|Stubbins|ethan.stubbins5@example.com|(555) 0105-1005|1958-10-19|M|215 Sample Street Apt 6|Mill Creek Falls|R02|10195|US|2017-02-21|GOLD|Y|S0106|U|2024-01-15 01:08:05
+CRM40021006|L000100302|Ivy|Demoski|ivy.demoski6@example.com|(555) 0106-1006|1960-07-20|F|218 Sample Street Apt 7|Granite Ridge|R03|10232|US|2017-04-15|BASIC|N|S0107|U|2024-01-15 01:09:42
+CRM40021007|L000100319|Owen|Sampleton|noah.sampleton7@@example|(555) 0107-1007|1962-04-21|U|221 Sample Street Apt 8|Summit Pass|R03|10269|US|2017-06-07|BASIC|Y|S0108|U|2024-01-15 01:11:19
+CRM40021008|L000100336|Nora|Dataford|nora.dataford8@example.com|(555) 0108-1008|1964-01-21|F|224 Sample Street Apt 9|Seabright|R04|V8A 1B3|CA|2017-07-30|BASIC|Y|S0109|U|2024-01-15 01:12:56
+CRM40021009|L000100353|Lucas|Placeworth|lucas.placeworth9@example.com|555.0109.2009|1965-10-22|M|227 Sample Street Apt 10|Driftwood Bay|R04|V0A 2B4|CA|2017-09-21|BASIC|N|S0110|U|2024-01-15 01:14:33
+CRM40021010|L000100370|Ella|Testerson|ella.testerson10@example.com|(555) 0110-1010|1967-07-24|X|230 Sample Street Apt 11|Lantern Cove|R04|10380|US|2017-11-13|BASIC|Y|S0111|U|2024-01-15 01:16:10
+CRM40021011|L000100387|Mason|Mockwell|mason.mockwell11@example.com|(555) 0111-1011|1969-04-24|U|233 Sample Street Apt 12|Ironwood|R03|10417|US|2018-01-05|SILVER|Y|S0112|U|2024-01-15 01:17:47
+CRM40021012|L000100404|Ruby|Exampleton|ruby.exampleton12@example.com|(555) 0112-1012|1971-01-24|F|236 Sample Street Apt 13|Port Alder|R01|10010|US|2018-02-27|SILVER|N|S0101|D|2024-01-15 01:19:24
+CRM40021013|L000100421|Leo|Seedling|leo.seedling13@example.com|(555) 0113-1013|1972-10-25|M|239 Sample Street Apt 14|Bayview Heights|R01|10047|US|2018-04-21|SILVER|Y|S0102|U|2024-01-15 01:21:01
+CRM40021014|L000100438|Isla|Fixtureman|isla.fixtureman14@example.com|(555) 0114-1014|1974-07-27|X|242 Sample Street Apt 15|Cedar Hollow|R01|10084|US|2018-06-13|SILVER|Y|S0103|U|2024-01-15 01:22:38
+CRM40021015|L000100455|Caleb|Stubbins|caleb.stubbins15@example.com|(555) 0115-1015|1976-04-27|U|245 Sample Street Apt 16|North Prairie|R02|10121|US|2018-08-05|SILVER|N|S0104|U|2024-01-15 01:24:15
+CRM40021016|L000100472|Hazel|Demoski|hazel.demoski16@example.com|(555) 0116-1016|1978-01-27|F|248 Sample Street Apt 17|Willow Bend|R02|10158|US|2018-09-27|SILVER|Y|S0105|U|2024-01-15 01:25:52
+CRM40021017|L000100489|Miles|Sampleton|miles.sampleton17@example.com|(555) 0117-1017|1979-10-29|M|251 Sample Street Apt 18|Mill Creek Falls|R02|10195|US|2018-11-19|SILVER|Y|S0106|U|2024-01-15 01:27:29
+CRM40021018|L000100506|Stella|Dataford|stella.dataford18@example.com|555.0118.2018|1981-07-30|F|254 Sample Street Apt 19|Granite Ridge|R03|10232|US|2019-01-11|SILVER|N|S0107|U|2024-01-15 01:29:06
+CRM40021019|L000100523|Felix|Placeworth|felix.placeworth19@example.com|(555) 0119-1019|1983-05-01|U|257 Sample Street Apt 20|Summit Pass|R03|10269|US|2019-03-05|SILVER|Y|S0108|U|2024-01-15 01:30:43
+CRM40021020|L000100540|Ava|Testerson|ava.testerson20@example.com|(555) 0120-1020|1985-01-30|F|260 Sample Street Apt 1|Seabright|R04|V8A 1B3|CA|2019-04-27|SILVER|Y|S0109|U|2024-01-15 01:32:20
+CRM40021021|L000100557|Noah|Mockwell|noah.mockwell21@example.com|(555) 0121-1021|1986-11-01|M|263 Sample Street Apt 2|Driftwood Bay|R04|V0A 2B4|CA|2019-06-19|SILVER|N|S0110|U|2024-01-15 01:33:57
+CRM40021022|L000100574|Mia|Exampleton|mia.exampleton22@example.com|(555) 0122-1022|1988-08-02|X|266 Sample Street Apt 3|Lantern Cove|R04|10380|US|2019-08-11|GOLD|Y|S0111|U|2024-01-15 01:35:34
+CRM40021023|L000100591|Liam|Seedling|liam.seedling23@example.com|(555) 0123-1023|1990-05-04|U|269 Sample Street Apt 4|Ironwood|R03|10417|US|2019-10-03|GOLD|Y|S0112|U|2024-01-15 01:37:11
+CRM40021024|L000100608|Zoe|Fixtureman|zoe.fixtureman24@example.com|(555) 0124-1024|1992-02-03|F|272 Sample Street Apt 5|Port Alder|R01|10010|US|2019-11-25|GOLD|N|S0101|U|2024-01-15 01:38:48
+CRM40021025|L000100625|Ethan|Stubbins|ethan.stubbins25@example.com|(555) 0125-1025|1993-11-04|M|275 Sample Street Apt 6|Bayview Heights|R01|10047|US|2020-01-17|GOLD|Y|S0102|U|2024-01-15 01:40:25
+CRM40021026|L000100642|Ivy|Demoski|ivy.demoski26@example.com|(555) 0126-1026|1995-08-06|X|278 Sample Street Apt 7|Cedar Hollow|R01|10084|US|2024-01-15|GOLD|Y|S0103|I|2024-01-15 01:42:02
+CRM40021027|L000100659|Owen|Sampleton|owen.sampleton27@example.com|555.0127.2027|1997-05-07|U|281 Sample Street Apt 8|North Prairie|R02|10121|US|2024-01-15|GOLD|N|S0104|I|2024-01-15 01:43:39
+CRM40021028|L000100676|Nora|Dataford|nora.dataford28@example.com|(555) 0128-1028|1999-02-06|F|284 Sample Street Apt 9|Willow Bend|R02|10158|US|2024-01-15|GOLD|Y|S0105|I|2024-01-15 01:45:16
+CRM40021029|L000100693|Lucas|Placeworth|lucas.placeworth29@example.com|(555) 0129-1029|2000-11-07|M|287 Sample Street Apt 10|Mill Creek Falls|R02|10195|US|2024-01-15|GOLD|Y|S0106|I|2024-01-15 01:46:53
+CRM40021003|L000100251|Liam|Seedling|liam.seedling3@example.com|(555) 0103-1003|1955-04-18|U|209 Sample Street Apt 4|North Prairie|R02|10121|US|2016-11-07|BASIC|N|S0104|U|2024-01-14 22:15:03

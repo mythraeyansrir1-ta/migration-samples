@@ -1,0 +1,209 @@
+# =======================================================================================
+# Heavy workloads (merge key: heavy_jobs)
+#
+# Workloads that run longer than ~8 h at production volume and therefore never run on the
+# daily path.  jobs/run_heavy_backfill.py --job <key> --start-date --end-date [--resume]
+# splits the requested range into chunks (chunk_unit / chunk_size), runs them through the
+# step registry (step: "<group>.<step>", extra job parameter mode_param) or through beeline
+# (sql + engine: hive), and records finished chunks in a resume file under checkpoint_dir.
+# Oozie: wf_heavy_backfill_weekly (Saturday 18:00 UTC, coordinator timeout 2880 minutes).
+#
+# Runtime numbers are measured on cdh-prod; keep them current after tuning changes, the
+# on-call runbook (docs/heavy_workloads.md) and the capacity review read them from here.
+#
+#   cluster: 60 workers x 16 vcores / 128 GB (NodeManager 112 GB), HDFS HA nameservice1
+#   queue:   root.synthmart.heavy, capped at 70 % of the cluster (672 vcores, ~4.7 TB)
+#
+# Per-workload "params" are defaults the job reads before its built-in defaults; a
+# --param on the command line still wins.  "spark_conf" entries are applied on top of the
+# spark_profile by the runner.  dev/qa shrink the volumes through environments/<env>.yaml.
+#
+# Owner: retail-data-engineering (heavy workloads rota: MO, KM, PN, HW)
+# =======================================================================================
+
+heavy_jobs:
+
+  # -------------------------------------------------------------------------------------
+  # promo_pricing chain, step 1: daily sku x store price/promo grid for 5 years
+  # -------------------------------------------------------------------------------------
+  price_promo_bridge_backfill:
+    step: core.price_promo_bridge
+    mode_param: "mode=backfill"
+    chunk_unit: month
+    chunk_size: 1
+    max_parallel_chunks: 2
+    spark_profile: heavy
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/build_price_promo_bridge
+    estimated_input_rows: 87000000000          # output grid: ~48M sku x store rows per day x 5 years
+    estimated_runtime_hours: {min: 8, typical: 9, max: 10}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    downstream: [price_elasticity_backfill, promo_effectiveness_history]
+    spark_conf:
+      spark.sql.shuffle.partitions: 6000
+      spark.sql.autoBroadcastJoinThreshold: 268435456   # dim_store expansion of chain-wide prices
+    params:
+      expand_chain_wide: true
+    notes: >-
+      Rebuild after price history corrections (merch re-sends PRICE_CHANGES) or a change of the
+      promo overlay rules. Two month chunks in parallel saturate the queue; a third one only
+      adds shuffle spill. Run price_elasticity_backfill and promo_effectiveness_history for
+      the same range afterwards - both read the bridge.
+
+  # -------------------------------------------------------------------------------------
+  # promo_pricing chain, step 2: elasticity per sku x store cluster for every as_of week
+  # -------------------------------------------------------------------------------------
+  price_elasticity_backfill:
+    step: features.price_elasticity
+    mode_param: "mode=backfill"
+    chunk_unit: week
+    chunk_size: 13
+    max_parallel_chunks: 1
+    spark_profile: heavy
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/feat_price_elasticity
+    estimated_input_rows: 87000000000          # bridge rows read; ~20B sales lines on top
+    estimated_runtime_hours: {min: 14, typical: 17, max: 20}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    depends_on: [price_promo_bridge_backfill]
+    hive_alternative:
+      sql: marts/heavy_price_elasticity_backfill.hql
+      engine: hive
+      chunk_unit: week
+      chunk_size: 13
+      notes: DR path (Hive-on-Spark), 70-95 minutes per 13-week chunk
+    spark_conf:
+      spark.sql.shuffle.partitions: 5000
+    params:
+      chunk_weeks: 13
+      lookback_weeks: 52
+      min_weeks_observed: 12
+      min_distinct_prices: 3
+      cross_candidates: 10
+      max_backfill_weeks: 270
+      drift_report: true
+    notes: >-
+      Each chunk reads 52 weeks of bridge and sales before its first as_of week, so 13-week
+      chunks read every observation ~5 times over a 5-year backfill; larger chunks fan out
+      more rows per chunk (x52) and spill. The drift report against the published rows is
+      reviewed by Pricing before the backfill is announced.
+
+  # -------------------------------------------------------------------------------------
+  # market_basket: 3 years of basket affinity, one fiscal period at a time
+  # -------------------------------------------------------------------------------------
+  basket_affinity_history:
+    step: features.basket_affinity
+    mode_param: "mode=backfill"
+    chunk_unit: fiscal_period
+    chunk_size: 1
+    max_parallel_chunks: 1
+    spark_profile: heavy
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/feat_basket_affinity
+    estimated_input_rows: 20000000000          # sales lines for 39 periods (~4.3B baskets)
+    estimated_candidate_pairs: 50000000000
+    estimated_runtime_hours: {min: 22, typical: 26, max: 31}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    hive_alternative:
+      sql: marts/heavy_basket_affinity_history.hql
+      engine: hive
+      chunk_unit: fiscal_period
+      chunk_size: 3
+      notes: DR path, ~26 h for 3 years, 1.9-2.6 h per 3-period chunk
+    spark_conf:
+      spark.sql.shuffle.partitions: 7000
+      spark.dynamicAllocation.enabled: false
+      spark.executor.instances: 134
+      spark.executor.memoryOverhead: 4g
+    params:
+      periods_per_pass: 1
+      min_pair_txn_count: 25
+      min_lift: 1.0
+      max_consequents: 200
+      hot_sku_threshold: 0.005
+      salt_buckets: 32
+      max_backfill_periods: 39
+      max_candidate_pairs_per_period: 12000000000
+      pairs_per_cluster_hour: 2000000000
+    notes: >-
+      Pair generation is ~60 % of the runtime and its shuffle peaks at ~9 TB per period; keep
+      25 TB free in the NodeManager local dirs. Holiday periods (P10-P12) have bigger and hotter
+      baskets and take ~1.5x the average. Run with --param plan_only=true on Friday to check the
+      estimate against the coordinator timeout. Salting of hot skus: RDE-2471.
+
+  # -------------------------------------------------------------------------------------
+  # customer_ltv: monthly full restatement of 60 snapshots
+  # -------------------------------------------------------------------------------------
+  customer_ltv_rebuild:
+    step: features.customer_ltv_history
+    mode_param: "mode=rebuild"
+    chunk_unit: month
+    chunk_size: 12
+    max_parallel_chunks: 1
+    spark_profile: heavy
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/feat_customer_ltv_history
+    estimated_input_rows: 7200000000           # fact_sales_txn since 2019-02; grid 40M x 60 = 2.4B rows
+    estimated_runtime_hours: {min: 20, typical: 23, max: 26}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    schedule_hint: monthly, weekend after the fiscal period end
+    spark_conf:
+      spark.sql.shuffle.partitions: 6000
+      spark.sql.windowExec.buffer.spill.threshold: 1048576
+    params:
+      rebuild_months: 60
+      history_start: "2019-02-01"
+      write_batch_months: 6
+      churn_window_days: 90
+      ltv_horizon_months: 36
+      annual_discount_rate: 0.10
+    notes: >-
+      Every chunk reads the full transaction history since history_start (cumulative values
+      need it), so 12-month chunks trade ~15 % extra reading for restartability. The window
+      stage sorts the customer x month grid by customer; customers with 60 months of history
+      dominate the spill. Restating changes ltv_decile history, tell Customer Data Science.
+
+  # -------------------------------------------------------------------------------------
+  # web_analytics: sessionization of two years of clickstream
+  # -------------------------------------------------------------------------------------
+  web_sessionization_backfill:
+    step: core.web_sessions
+    mode_param: "mode=backfill"
+    chunk_unit: day
+    chunk_size: 7
+    max_parallel_chunks: 2
+    spark_profile: heavy
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/build_web_sessions
+    estimated_input_rows: 87000000000          # click events for 2 years (~120M per day)
+    estimated_runtime_hours: {min: 20, typical: 24, max: 28}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    spark_conf:
+      spark.sql.shuffle.partitions: 4000
+    notes: >-
+      Sessions crossing midnight are carried into the next day, so a chunk reads one extra day
+      before its start. Bot filtering runs first and removes ~18 % of the events. Run after a
+      change of the session timeout or the traffic source rules.
+
+  # -------------------------------------------------------------------------------------
+  # promo_pricing: promo effectiveness history in Hive (no Spark step)
+  # -------------------------------------------------------------------------------------
+  promo_effectiveness_history:
+    sql: marts/mart_promo_effectiveness.hql
+    engine: hive
+    hivevars:
+      history_mode: "true"
+    mode_param: null
+    chunk_unit: month
+    chunk_size: 3
+    max_parallel_chunks: 1
+    spark_profile: null
+    yarn_queue: root.synthmart.heavy
+    checkpoint_dir: /data/synthmart/checkpoints/mart_promo_effectiveness
+    estimated_input_rows: 25000000000          # 5 years of promos x sales lines x bridge days
+    estimated_runtime_hours: {min: 18, typical: 20, max: 22}
+    cluster_assumption: "60 workers x 16 vcores / 128 GB, root.synthmart.heavy capped at 70%"
+    depends_on: [price_promo_bridge_backfill, price_elasticity_backfill]
+    notes: >-
+      Needs the synth-hive-udfs jar (hive.udf_jar); chunks are by promo end month. The Spark
+      job analytics/promo_effectiveness.py covers the incremental daily path only.

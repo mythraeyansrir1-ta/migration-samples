@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------------------
+# Impala metadata maintenance after the nightly loads
+#
+# Read by scripts/impala_refresh.sh and jobs/run_maintenance.py (--action impala_refresh,
+# --action compute_stats) through common.impala_utils.load_table_list().
+#
+# Format: <db.table> [action]   action = refresh (default) | invalidate | compute_stats |
+#                                        compute_incremental_stats
+#   refresh                     new files in a table Impala already knows
+#   invalidate                  views and tables (re)created by Hive DDL deploys
+#   compute_incremental_stats   partitioned tables queried by the BI layer (monthly job)
+#   compute_stats               small unpartitioned dimensions
+#
+# Only tables read through Impala belong here (dashboards, flash report, ad-hoc analysts).
+# A table listed twice gets both actions, in file order.  RDE-1544 / RDE-2290.
+# ---------------------------------------------------------------------------------------
+
+# --- core: dimensions (SCD rewrites replace every file) --------------------------------
+synth_core.dim_date                         refresh
+synth_core.dim_store                        refresh
+synth_core.dim_product                      refresh
+synth_core.dim_customer                     refresh
+synth_core.dim_promotion                    refresh
+synth_core.dim_supplier                     refresh
+synth_core.dim_store                        compute_stats
+synth_core.dim_product                      compute_stats
+synth_core.dim_promotion                    compute_stats
+
+# --- core: facts (late arrivals rewrite up to 7 days, full table refresh) ---------------
+synth_core.fact_sales_line                  refresh
+synth_core.fact_sales_txn                   refresh
+synth_core.fact_returns                     refresh
+synth_core.fact_inventory_daily             refresh
+synth_core.fact_sales_line                  compute_incremental_stats
+synth_core.fact_sales_txn                   compute_incremental_stats
+synth_core.fact_inventory_daily             compute_incremental_stats
+
+# --- views created in Hive (Impala needs an invalidate after a view deploy) -------------
+synth_core.v_sales_enriched                 invalidate
+synth_core.v_product_current                invalidate
+synth_core.v_inventory_position_latest      invalidate
+
+# --- features read by analysts ----------------------------------------------------------
+synth_features.store_performance_features   refresh
+synth_features.product_demand_features      refresh
+
+# --- marts (BI serving layer) -----------------------------------------------------------
+synth_mart.daily_store_sales                refresh
+synth_mart.weekly_category_performance      refresh
+synth_mart.customer_360                     refresh
+synth_mart.inventory_health                 refresh
+synth_mart.margin_summary                   refresh
+synth_mart.promo_effectiveness              refresh
+synth_mart.exec_kpi_dashboard               refresh
+synth_mart.demand_forecast                  refresh
+synth_mart.daily_store_sales                compute_incremental_stats
+synth_mart.weekly_category_performance      compute_incremental_stats
+synth_mart.inventory_health                 compute_incremental_stats
+synth_mart.exec_kpi_dashboard               compute_incremental_stats
+
+# --- audit (DQ dashboards) --------------------------------------------------------------
+synth_audit.job_run_log                     refresh
+synth_audit.dq_check_results                refresh

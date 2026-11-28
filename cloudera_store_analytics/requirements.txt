@@ -1,0 +1,30 @@
+# Runtime dependencies of store_analytics on the CDH 6.3 gateway hosts.
+#
+# Python comes from the Anaconda parcel (Python 3.6); these pins mirror the parcel's
+# package set so local runs behave like the cluster.  Bump only together with the
+# parcel upgrade ticket (last: RDE-1277, 2021-02).
+
+# --- provided by the CDH SPARK2 parcel; pinned for local development only ----------------
+pyspark==2.4.8          # provided by CDH parcel (never shipped in store_analytics.zip)
+py4j==0.10.7            # provided by CDH parcel
+
+# --- configuration / HTTP -------------------------------------------------------------------
+PyYAML==5.3.1
+requests==2.25.1
+urllib3==1.26.4
+certifi==2020.12.5
+idna==2.10
+chardet==4.0.0
+
+# --- data / scoring ---------------------------------------------------------------------------
+pandas==0.25.3
+numpy==1.17.4
+pyarrow==0.15.1         # Spark 2.4 needs ARROW_PRE_0_15_IPC_FORMAT=1 with this version
+python-dateutil==2.8.1
+pytz==2020.1
+six==1.15.0
+
+# --- reports ------------------------------------------------------------------------------------
+openpyxl==3.0.7
+et-xmlfile==1.0.1
+jdcal==1.4.1

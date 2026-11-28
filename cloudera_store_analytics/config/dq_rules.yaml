@@ -1,0 +1,714 @@
+# =======================================================================================
+# Data quality rules -- evaluated by monitoring/dq_runner.py (job dq_checks) through
+# common/dq_framework.DqEngine; LEGACY_EXPRESSION rules by monitoring/dq_rules_catalog.py.
+#
+# rule_type        params
+#   NOT_NULL         treat_blank_as_null, max_failure_pct
+#   UNIQUE           ignore_nulls (true), max_failure_pct
+#   RANGE            min, max, inclusive (true), max_failure_pct
+#   ACCEPTED_VALUES  values, case_insensitive, allow_null (true), max_failure_pct
+#   ROW_COUNT_MIN    min_rows
+#   FRESHNESS        ts_column, max_age_hours, relative_to (partition | now)
+#   REFERENTIAL      ref_table, ref_column, ref_filter, broadcast_ref, max_failure_pct
+#   REGEX            pattern, full_match (true), max_failure_pct
+#   CUSTOM_SQL       sql ({table} {partition_filter} {partition_value}), max_value, min_value
+#   LEGACY_EXPRESSION expression (see monitoring/dq_rules_catalog.py) -- do not add new ones
+#
+# Severity: CRITICAL failures block the pipeline (dq.fail_on_critical) and page on-call,
+# WARN/INFO failures are reported in the daily audit e-mail.  max_failure_pct is in percent.
+# The partition checked is derived from partition_column and the run date by dq_runner
+# (daily columns = run date, week_start_dt/as_of_week = Sunday of the run week,
+# snapshot_month/promo_end_month = month id, fiscal_period_id/period_id = fiscal period).
+#
+# Owner: retail-data-engineering.  New CRITICAL rules need sign-off from the pipeline owner
+# (RDE-1120) -- a false positive stops the 02:00 batch.
+# =======================================================================================
+dq_rules:
+  defaults:
+    severity: WARN
+
+  pipelines:
+    reference_data:
+      - stg_store_id_unique
+      - stg_fx_rate_range
+      - stg_fx_rate_rows
+      - stg_product_sku_unique
+      - stg_product_dept_values
+      - stg_product_list_price_range
+      - dim_store_id_unique
+      - dim_store_region_values
+      - dim_product_current_unique
+      - dim_date_row_count
+    daily_sales:
+      - stg_pos_txn_not_null
+      - stg_pos_txn_id_unique
+      - stg_pos_txn_id_format
+      - stg_pos_txn_type_values
+      - stg_pos_tender_values
+      - stg_pos_total_amt_range
+      - stg_pos_store_ref
+      - stg_pos_amount_balance
+      - stg_pos_duplicate_share
+      - stg_pos_rows_min
+      - stg_line_key_unique
+      - stg_line_qty_range
+      - stg_line_sku_format
+      - stg_line_tax_code_values
+      - stg_line_ext_price_math
+      - stg_ecom_order_unique
+      - stg_ecom_not_null
+      - stg_ecom_channel_values
+      - stg_ecom_payment_range
+      - stg_returns_reason_values
+      - stg_returns_qty_range
+      - fact_sales_line_key_unique
+      - fact_sales_line_not_null
+      - fact_sales_line_channel_values
+      - fact_sales_line_unknown_product
+      - fact_sales_line_store_ref
+      - fact_sales_line_fx_range
+      - fact_sales_line_margin_balance
+      - fact_sales_line_vs_txn
+      - fact_sales_txn_id_unique
+      - fact_sales_txn_freshness
+      - fact_returns_reason_group_values
+      - fact_returns_refund_range
+      - mart_daily_sales_key_unique
+      - mart_daily_sales_rows_min
+      - mart_daily_sales_margin_pct_range
+    customer_360:
+      - stg_cust_cdc_op_values
+      - stg_cust_ref_not_null
+      - stg_cust_loyalty_format
+      - stg_loyalty_event_type_values
+      - stg_loyalty_points_range
+      - dim_customer_current_unique
+      - fact_loyalty_balance_non_negative
+      - feat_rfm_r_score_range
+      - feat_rfm_segment_values
+      - feat_behavior_promo_ratio_range
+      - mart_scores_range
+      - mart_scores_band_values
+      - mart_customer_360_key_unique
+      - mart_customer_360_profile_completeness
+    customer_ltv:
+      - feat_ltv_decile_range
+      - feat_ltv_customer_unique
+    inventory_replenishment:
+      - stg_inventory_location_values
+      - stg_inventory_on_hand_range
+      - stg_shipments_status_values
+      - stg_shipments_qty_range
+      - fact_inventory_available_range
+      - fact_inventory_stockout_share
+      - feat_demand_units_range
+      - mart_forecast_interval_order
+      - mart_inventory_health_band_values
+    promo_pricing:
+      - bridge_effective_le_regular
+      - bridge_promo_discount_range
+      - feat_elasticity_band_values
+      - mart_promo_effectiveness_band_values
+    market_basket:
+      - feat_basket_lift_range
+      - feat_basket_confidence_range
+    web_analytics:
+      - stg_click_event_unique
+      - stg_click_event_type_values
+      - stg_click_bot_share
+      - fact_web_sessions_duration_range
+    finance_margin:
+      - mart_margin_pct_range
+      - mart_margin_rows_min
+    exec_kpi:
+      - feat_store_perf_store_unique
+      - mart_exec_kpi_rag_values
+      - mart_exec_kpi_rows_min
+
+  rules:
+    # ---------------------------------------------------------------- synth_stage: POS
+    - rule_id: stg_pos_txn_not_null
+      table: synth_stage.stg_pos_transactions
+      rule_type: NOT_NULL
+      columns: [txn_id, store_id, txn_ts, txn_type]
+      severity: CRITICAL
+      partition_column: business_dt
+      description: Transaction header keys and timestamp must be populated after cleansing.
+    - rule_id: stg_pos_txn_id_unique
+      table: synth_stage.stg_pos_transactions
+      rule_type: UNIQUE
+      column: txn_id
+      severity: CRITICAL
+      partition_column: business_dt
+      description: Register re-sends are collapsed by staging; duplicates here double-count sales.
+    - rule_id: stg_pos_txn_id_format
+      table: synth_stage.stg_pos_transactions
+      rule_type: REGEX
+      column: txn_id
+      partition_column: business_dt
+      params: {pattern: 'TS\d{4}\d{8}\d{5}', max_failure_pct: 0.1}
+      description: txn_id is T + store_id + yyyymmdd + 5 digit sequence.
+    - rule_id: stg_pos_txn_type_values
+      table: synth_stage.stg_pos_transactions
+      rule_type: ACCEPTED_VALUES
+      column: txn_type
+      partition_column: business_dt
+      params: {values: [SALE, RETURN, VOID, NO_SALE]}
+    - rule_id: stg_pos_tender_values
+      table: synth_stage.stg_pos_transactions
+      rule_type: ACCEPTED_VALUES
+      column: tender_type
+      partition_column: business_dt
+      params:
+        values: [CASH, CREDIT, DEBIT, GIFT_CARD, MOBILE_WALLET, STORE_CREDIT]
+        max_failure_pct: 0.5
+      description: New tender types arrive with register upgrades before the code list is updated.
+    - rule_id: stg_pos_total_amt_range
+      table: synth_stage.stg_pos_transactions
+      rule_type: RANGE
+      column: total_amt
+      partition_column: business_dt
+      params: {min: -5000, max: 25000, max_failure_pct: 0.01}
+    - rule_id: stg_pos_store_ref
+      table: synth_stage.stg_pos_transactions
+      rule_type: REFERENTIAL
+      column: store_id
+      partition_column: business_dt
+      params: {ref_table: synth_core.dim_store, ref_column: store_id, broadcast_ref: true}
+      description: Stores opened in ERP after the last dim_store build show up here first.
+    - rule_id: stg_pos_amount_balance
+      table: synth_stage.stg_pos_transactions
+      rule_type: CUSTOM_SQL
+      partition_column: business_dt
+      params:
+        sql: >-
+          SELECT count(*) FROM {table}
+          WHERE {partition_filter} AND txn_type IN ('SALE', 'RETURN')
+          AND abs(subtotal_amt - discount_amt + tax_amt - total_amt) > 0.05
+        max_value: 10
+      description: Header arithmetic subtotal - discount + tax = total (5 cent rounding tolerance).
+    - rule_id: stg_pos_duplicate_share
+      table: synth_stage.stg_pos_transactions
+      rule_type: CUSTOM_SQL
+      partition_column: business_dt
+      params:
+        sql: >-
+          SELECT 100.0 * sum(CASE WHEN dup_count > 1 THEN 1 ELSE 0 END) / greatest(count(*), 1)
+          FROM {table} WHERE {partition_filter}
+        max_value: 2.0
+      description: Share of headers that arrived more than once (register re-sends).
+    - rule_id: stg_pos_rows_min
+      table: synth_stage.stg_pos_transactions
+      rule_type: ROW_COUNT_MIN
+      severity: CRITICAL
+      partition_column: business_dt
+      params: {min_rows: 1}
+      description: An empty business day means the POS feed did not load.
+    - rule_id: stg_line_key_unique
+      table: synth_stage.stg_pos_line_items
+      rule_type: UNIQUE
+      columns: [txn_id, line_nbr]
+      severity: CRITICAL
+      partition_column: business_dt
+    - rule_id: stg_line_qty_range
+      table: synth_stage.stg_pos_line_items
+      rule_type: RANGE
+      column: qty
+      partition_column: business_dt
+      params: {min: -100, max: 500, max_failure_pct: 0.01}
+    - rule_id: stg_line_sku_format
+      table: synth_stage.stg_pos_line_items
+      rule_type: REGEX
+      column: sku_id
+      partition_column: business_dt
+      params: {pattern: 'SKU\d{7}'}
+    - rule_id: stg_line_tax_code_values
+      table: synth_stage.stg_pos_line_items
+      rule_type: ACCEPTED_VALUES
+      column: tax_code
+      partition_column: business_dt
+      params: {values: [STD, FOOD, EXEMPT, RX]}
+    - rule_id: stg_line_ext_price_math
+      table: synth_stage.stg_pos_line_items
+      rule_type: CUSTOM_SQL
+      partition_column: business_dt
+      params:
+        sql: >-
+          SELECT count(*) FROM {table}
+          WHERE {partition_filter} AND abs(qty * unit_price - ext_price) > 0.01
+        max_value: 25
+      description: Register rounding defect RDE-1517 produces a handful per day; more means a price file problem.
+
+    # ---------------------------------------------------------------- synth_stage: digital
+    - rule_id: stg_ecom_order_unique
+      table: synth_stage.stg_ecom_orders
+      rule_type: UNIQUE
+      column: order_id
+      severity: CRITICAL
+      partition_column: order_dt
+    - rule_id: stg_ecom_not_null
+      table: synth_stage.stg_ecom_orders
+      rule_type: NOT_NULL
+      columns: [order_id, order_ts, payment_amt]
+      severity: CRITICAL
+      partition_column: order_dt
+    - rule_id: stg_ecom_channel_values
+      table: synth_stage.stg_ecom_orders
+      rule_type: ACCEPTED_VALUES
+      column: channel
+      partition_column: order_dt
+      params: {values: [WEB, APP], case_insensitive: true}
+    - rule_id: stg_ecom_payment_range
+      table: synth_stage.stg_ecom_orders
+      rule_type: RANGE
+      column: payment_amt
+      partition_column: order_dt
+      params: {min: 0, max: 20000}
+    - rule_id: stg_click_event_unique
+      table: synth_stage.stg_clickstream_events
+      rule_type: UNIQUE
+      column: event_id
+      partition_column: event_dt
+      params: {max_failure_pct: 0.1}
+      description: The collector re-delivers a small number of events after a retry.
+    - rule_id: stg_click_event_type_values
+      table: synth_stage.stg_clickstream_events
+      rule_type: ACCEPTED_VALUES
+      column: event_type
+      partition_column: event_dt
+      params:
+        values: [page_view, product_view, search, add_to_cart, remove_from_cart, checkout_start, purchase, login]
+    - rule_id: stg_click_bot_share
+      table: synth_stage.stg_clickstream_events
+      rule_type: CUSTOM_SQL
+      partition_column: event_dt
+      params:
+        sql: >-
+          SELECT 100.0 * sum(CASE WHEN is_bot THEN 1 ELSE 0 END) / greatest(count(*), 1)
+          FROM {table} WHERE {partition_filter}
+        max_value: 35
+      description: A sudden jump usually means a new crawler user agent that is_bot_user_agent misses.
+
+    # ---------------------------------------------------------------- synth_stage: customer
+    - rule_id: stg_cust_cdc_op_values
+      table: synth_stage.stg_customer_cdc
+      rule_type: ACCEPTED_VALUES
+      column: cdc_op
+      severity: CRITICAL
+      partition_column: ingest_dt
+      params: {values: [I, U, D], allow_null: false}
+    - rule_id: stg_cust_ref_not_null
+      table: synth_stage.stg_customer_cdc
+      rule_type: NOT_NULL
+      columns: [customer_ref, cdc_ts]
+      severity: CRITICAL
+      partition_column: ingest_dt
+    - rule_id: stg_cust_loyalty_format
+      table: synth_stage.stg_customer_cdc
+      rule_type: REGEX
+      column: loyalty_id
+      partition_column: ingest_dt
+      params: {pattern: 'L\d{9}'}
+    - rule_id: stg_loyalty_event_type_values
+      table: synth_stage.stg_loyalty_events
+      rule_type: ACCEPTED_VALUES
+      column: event_type
+      partition_column: event_dt
+      params: {values: [EARN, REDEEM, EXPIRE, ADJUST, TIER_CHANGE]}
+    - rule_id: stg_loyalty_points_range
+      table: synth_stage.stg_loyalty_events
+      rule_type: RANGE
+      column: points
+      partition_column: event_dt
+      params: {min: -500000, max: 500000}
+
+    # ---------------------------------------------------------------- synth_stage: merch / supply
+    - rule_id: stg_product_sku_unique
+      table: synth_stage.stg_product
+      rule_type: UNIQUE
+      column: sku_id
+      severity: CRITICAL
+    - rule_id: stg_product_dept_values
+      table: synth_stage.stg_product
+      rule_type: ACCEPTED_VALUES
+      column: dept_cd
+      params: {values: [D10, D20, D30, D40, D50, D60, D70, D80]}
+    - rule_id: stg_product_list_price_range
+      table: synth_stage.stg_product
+      rule_type: RANGE
+      column: list_price
+      params: {min: 0, max: 10000}
+    - rule_id: stg_inventory_location_values
+      table: synth_stage.stg_inventory_snapshot
+      rule_type: ACCEPTED_VALUES
+      column: location_type
+      partition_column: snapshot_dt
+      params: {values: [STORE, DC]}
+    - rule_id: stg_inventory_on_hand_range
+      table: synth_stage.stg_inventory_snapshot
+      rule_type: RANGE
+      column: on_hand_qty
+      partition_column: snapshot_dt
+      params: {min: 0, max: 100000, max_failure_pct: 0.05}
+      description: WMS reports negative on-hand after unprocessed receipts; tolerated in small numbers.
+    - rule_id: stg_shipments_status_values
+      table: synth_stage.stg_shipments
+      rule_type: ACCEPTED_VALUES
+      column: shipment_status
+      partition_column: ship_dt
+      params: {values: [IN_TRANSIT, RECEIVED, PARTIAL, CANCELLED, DELAYED]}
+    - rule_id: stg_shipments_qty_range
+      table: synth_stage.stg_shipments
+      rule_type: RANGE
+      column: shipped_qty
+      partition_column: ship_dt
+      params: {min: 0, max: 50000}
+    - rule_id: stg_returns_reason_values
+      table: synth_stage.stg_returns
+      rule_type: ACCEPTED_VALUES
+      column: return_reason_cd
+      partition_column: return_dt
+      params:
+        values: [DAMAGED, DEFECTIVE, NOT_AS_DESCRIBED, WRONG_SIZE, WRONG_ITEM, LATE_DELIVERY, CHANGED_MIND, NO_RECEIPT, OTHER]
+    - rule_id: stg_returns_qty_range
+      table: synth_stage.stg_returns
+      rule_type: RANGE
+      column: return_qty
+      partition_column: return_dt
+      params: {min: 1, max: 100}
+    - rule_id: stg_store_id_unique
+      table: synth_stage.stg_store
+      rule_type: UNIQUE
+      column: store_id
+      severity: CRITICAL
+    - rule_id: stg_fx_rate_range
+      table: synth_stage.stg_fx_rates
+      rule_type: RANGE
+      column: rate
+      severity: CRITICAL
+      partition_column: rate_dt
+      params: {min: 0.5, max: 1.6}
+      description: USD/CAD only; anything outside this band is a unit error in the finance extract.
+    - rule_id: stg_fx_rate_rows
+      table: synth_stage.stg_fx_rates
+      rule_type: ROW_COUNT_MIN
+      severity: CRITICAL
+      partition_column: rate_dt
+      params: {min_rows: 2}
+      description: CAD->USD and USD->USD must exist for every day (weekends are carried forward).
+
+    # ---------------------------------------------------------------- synth_core
+    - rule_id: dim_store_id_unique
+      table: synth_core.dim_store
+      rule_type: UNIQUE
+      column: store_id
+      severity: CRITICAL
+    - rule_id: dim_store_region_values
+      table: synth_core.dim_store
+      rule_type: ACCEPTED_VALUES
+      column: region_cd
+      params: {values: [R01, R02, R03, R04, ONL]}
+    - rule_id: dim_product_current_unique
+      table: synth_core.dim_product
+      rule_type: CUSTOM_SQL
+      severity: CRITICAL
+      params:
+        sql: >-
+          SELECT count(*) FROM (SELECT sku_id FROM {table} WHERE is_current
+          GROUP BY sku_id HAVING count(*) > 1) d
+        max_value: 0
+      description: Exactly one current SCD2 version per SKU.
+    - rule_id: dim_customer_current_unique
+      table: synth_core.dim_customer
+      rule_type: CUSTOM_SQL
+      severity: CRITICAL
+      params:
+        sql: >-
+          SELECT count(*) FROM (SELECT customer_ref FROM {table} WHERE is_current
+          GROUP BY customer_ref HAVING count(*) > 1) d
+        max_value: 0
+    - rule_id: dim_date_row_count
+      table: synth_core.dim_date
+      rule_type: ROW_COUNT_MIN
+      severity: CRITICAL
+      params: {min_rows: 3650}
+    - rule_id: fact_sales_line_key_unique
+      table: synth_core.fact_sales_line
+      rule_type: UNIQUE
+      column: sales_line_id
+      severity: CRITICAL
+      partition_column: sale_dt
+    - rule_id: fact_sales_line_not_null
+      table: synth_core.fact_sales_line
+      rule_type: NOT_NULL
+      columns: [txn_id, sku_id, store_id, sale_ts, net_amt, net_amt_usd]
+      severity: CRITICAL
+      partition_column: sale_dt
+    - rule_id: fact_sales_line_channel_values
+      table: synth_core.fact_sales_line
+      rule_type: ACCEPTED_VALUES
+      column: channel
+      severity: CRITICAL
+      partition_column: sale_dt
+      params: {values: [STORE, WEB, APP], allow_null: false}
+    - rule_id: fact_sales_line_unknown_product
+      table: synth_core.fact_sales_line
+      rule_type: CUSTOM_SQL
+      partition_column: sale_dt
+      params:
+        sql: >-
+          SELECT 100.0 * sum(CASE WHEN product_sk = -1 THEN 1 ELSE 0 END) / greatest(count(*), 1)
+          FROM {table} WHERE {partition_filter}
+        max_value: 0.5
+      description: Lines that could not be matched to dim_product (late product catalog).
+    - rule_id: fact_sales_line_store_ref
+      table: synth_core.fact_sales_line
+      rule_type: REFERENTIAL
+      column: store_id
+      partition_column: sale_dt
+      params: {ref_table: synth_core.dim_store, ref_column: store_id, broadcast_ref: true}
+    - rule_id: fact_sales_line_fx_range
+      table: synth_core.fact_sales_line
+      rule_type: RANGE
+      column: fx_rate_to_usd
+      partition_column: sale_dt
+      params: {min: 0.5, max: 1.6}
+    - rule_id: fact_sales_line_margin_balance
+      table: synth_core.fact_sales_line
+      rule_type: LEGACY_EXPRESSION
+      partition_column: sale_dt
+      params:
+        expression: "abs(sum_net_amt - sum_cost_amt - sum_margin_amt) <= 0.01 * max(row_count, 1)"
+      description: net - cost = margin over the day (ported from dq_checks.sh, RDE-205).
+    - rule_id: fact_sales_line_vs_txn
+      table: synth_core.fact_sales_line
+      rule_type: CUSTOM_SQL
+      severity: CRITICAL
+      partition_column: sale_dt
+      params:
+        sql: >-
+          SELECT abs(coalesce(l.net, 0) - coalesce(t.net, 0)) FROM
+          (SELECT sum(net_amt) AS net FROM {table} WHERE {partition_filter}) l CROSS JOIN
+          (SELECT sum(net_amt) AS net FROM synth_core.fact_sales_txn WHERE sale_dt = '{partition_value}') t
+        max_value: 1.0
+      description: Line and header facts are built in the same job and must agree to the dollar.
+    - rule_id: fact_sales_txn_id_unique
+      table: synth_core.fact_sales_txn
+      rule_type: UNIQUE
+      column: txn_id
+      severity: CRITICAL
+      partition_column: sale_dt
+    - rule_id: fact_sales_txn_freshness
+      table: synth_core.fact_sales_txn
+      rule_type: FRESHNESS
+      partition_column: sale_dt
+      params: {ts_column: sale_ts, max_age_hours: 6, relative_to: partition}
+      description: Latest sale of the day should be close to store closing; a gap means stores did not report.
+    - rule_id: fact_returns_reason_group_values
+      table: synth_core.fact_returns
+      rule_type: ACCEPTED_VALUES
+      column: return_reason_group
+      partition_column: return_dt
+      params: {values: [QUALITY, FIT, FULFILLMENT, PREFERENCE, POLICY, OTHER]}
+    - rule_id: fact_returns_refund_range
+      table: synth_core.fact_returns
+      rule_type: RANGE
+      column: refund_amt
+      partition_column: return_dt
+      params: {min: 0, max: 5000}
+    - rule_id: fact_inventory_available_range
+      table: synth_core.fact_inventory_daily
+      rule_type: RANGE
+      column: available_qty
+      partition_column: snapshot_dt
+      params: {min: -1000, max: 100000, max_failure_pct: 0.05}
+    - rule_id: fact_inventory_stockout_share
+      table: synth_core.fact_inventory_daily
+      rule_type: CUSTOM_SQL
+      partition_column: snapshot_dt
+      params:
+        sql: >-
+          SELECT 100.0 * sum(CASE WHEN is_stockout THEN 1 ELSE 0 END) / greatest(count(*), 1)
+          FROM {table} WHERE {partition_filter}
+        max_value: 15
+      description: Chain stockout rate far above the 4% KPI target usually means a partial WMS snapshot.
+    - rule_id: fact_loyalty_balance_non_negative
+      table: synth_core.fact_loyalty_ledger
+      rule_type: RANGE
+      column: running_points_balance
+      partition_column: event_dt
+      params: {min: 0, max_failure_pct: 0.01}
+    - rule_id: fact_web_sessions_duration_range
+      table: synth_core.fact_web_sessions
+      rule_type: RANGE
+      column: duration_sec
+      partition_column: session_dt
+      params: {min: 0, max: 86400}
+    - rule_id: bridge_effective_le_regular
+      table: synth_core.bridge_price_promo_daily
+      rule_type: CUSTOM_SQL
+      partition_column: calendar_dt
+      params:
+        sql: >-
+          SELECT count(*) FROM {table} WHERE {partition_filter} AND effective_price > regular_price
+        max_value: 0
+    - rule_id: bridge_promo_discount_range
+      table: synth_core.bridge_price_promo_daily
+      rule_type: RANGE
+      column: best_promo_discount_pct
+      partition_column: calendar_dt
+      params: {min: 0, max: 100}
+
+    # ---------------------------------------------------------------- synth_features
+    - rule_id: feat_rfm_r_score_range
+      table: synth_features.customer_rfm_daily
+      rule_type: RANGE
+      column: r_score
+      partition_column: snapshot_dt
+      params: {min: 1, max: 5}
+    - rule_id: feat_rfm_segment_values
+      table: synth_features.customer_rfm_daily
+      rule_type: ACCEPTED_VALUES
+      column: rfm_segment
+      partition_column: snapshot_dt
+      params:
+        values: [CHAMPIONS, LOYAL, POTENTIAL_LOYALIST, NEW, PROMISING, NEED_ATTENTION, AT_RISK, HIBERNATING, LOST]
+    - rule_id: feat_behavior_promo_ratio_range
+      table: synth_features.customer_behavior_features
+      rule_type: RANGE
+      column: promo_purchase_ratio
+      partition_column: snapshot_dt
+      params: {min: 0, max: 1}
+    - rule_id: feat_ltv_decile_range
+      table: synth_features.customer_ltv_history
+      rule_type: RANGE
+      column: ltv_decile
+      partition_column: snapshot_month
+      params: {min: 1, max: 10}
+    - rule_id: feat_ltv_customer_unique
+      table: synth_features.customer_ltv_history
+      rule_type: UNIQUE
+      column: customer_sk
+      severity: CRITICAL
+      partition_column: snapshot_month
+    - rule_id: feat_demand_units_range
+      table: synth_features.product_demand_features
+      rule_type: RANGE
+      column: units_sold_wk
+      partition_column: week_start_dt
+      params: {min: 0, max: 100000}
+    - rule_id: feat_store_perf_store_unique
+      table: synth_features.store_performance_features
+      rule_type: UNIQUE
+      column: store_id
+      severity: CRITICAL
+      partition_column: fiscal_period_id
+    - rule_id: feat_basket_lift_range
+      table: synth_features.basket_affinity_pairs
+      rule_type: RANGE
+      column: lift
+      partition_column: period_id
+      params: {min: 0}
+    - rule_id: feat_basket_confidence_range
+      table: synth_features.basket_affinity_pairs
+      rule_type: RANGE
+      column: confidence
+      partition_column: period_id
+      params: {min: 0, max: 1}
+    - rule_id: feat_elasticity_band_values
+      table: synth_features.price_elasticity_features
+      rule_type: ACCEPTED_VALUES
+      column: elasticity_band
+      partition_column: as_of_week
+      params: {values: [INELASTIC, UNIT_ELASTIC, ELASTIC, HIGHLY_ELASTIC, INVALID]}
+
+    # ---------------------------------------------------------------- synth_mart
+    - rule_id: mart_daily_sales_key_unique
+      table: synth_mart.daily_store_sales
+      rule_type: UNIQUE
+      columns: [store_id, channel]
+      severity: CRITICAL
+      partition_column: sale_dt
+    - rule_id: mart_daily_sales_rows_min
+      table: synth_mart.daily_store_sales
+      rule_type: ROW_COUNT_MIN
+      partition_column: sale_dt
+      params: {min_rows: 100}
+      description: About 1,200 stores trade every day; fewer than 100 rows means the mart ran on a partial fact.
+    - rule_id: mart_daily_sales_margin_pct_range
+      table: synth_mart.daily_store_sales
+      rule_type: RANGE
+      column: margin_pct
+      partition_column: sale_dt
+      params: {min: -100, max: 100}
+    - rule_id: mart_scores_range
+      table: synth_mart.customer_model_scores
+      rule_type: RANGE
+      column: score
+      severity: CRITICAL
+      partition_column: score_dt
+      params: {min: 0, max: 1}
+    - rule_id: mart_scores_band_values
+      table: synth_mart.customer_model_scores
+      rule_type: ACCEPTED_VALUES
+      column: score_band
+      partition_column: score_dt
+      params: {values: [LOW, MEDIUM, HIGH, CRITICAL]}
+    - rule_id: mart_customer_360_key_unique
+      table: synth_mart.customer_360
+      rule_type: UNIQUE
+      column: customer_sk
+      severity: CRITICAL
+      partition_column: snapshot_dt
+    - rule_id: mart_customer_360_profile_completeness
+      table: synth_mart.customer_360
+      rule_type: LEGACY_EXPRESSION
+      partition_column: snapshot_dt
+      params:
+        expression: "nulls_marketing_opt_in <= 0.02 * row_count and distinct_loyalty_tier <= 4"
+      description: Consent flag populated and no unexpected loyalty tiers (ported from dq_checks.sh).
+    - rule_id: mart_forecast_interval_order
+      table: synth_mart.demand_forecast
+      rule_type: CUSTOM_SQL
+      partition_column: forecast_run_dt
+      params:
+        sql: >-
+          SELECT count(*) FROM {table} WHERE {partition_filter}
+          AND (forecast_lower > forecast_units OR forecast_upper < forecast_units)
+        max_value: 0
+    - rule_id: mart_inventory_health_band_values
+      table: synth_mart.inventory_health
+      rule_type: ACCEPTED_VALUES
+      column: stockout_risk_band
+      partition_column: snapshot_dt
+      params: {values: [LOW, MEDIUM, HIGH, CRITICAL]}
+    - rule_id: mart_promo_effectiveness_band_values
+      table: synth_mart.promo_effectiveness
+      rule_type: ACCEPTED_VALUES
+      column: effectiveness_band
+      partition_column: promo_end_month
+      params: {values: [HIGHLY_EFFECTIVE, EFFECTIVE, MARGINAL, INEFFECTIVE, INSUFFICIENT_DATA]}
+    - rule_id: mart_margin_pct_range
+      table: synth_mart.margin_summary
+      rule_type: RANGE
+      column: gross_margin_pct
+      partition_column: fiscal_period_id
+      params: {min: -50, max: 90}
+    - rule_id: mart_margin_rows_min
+      table: synth_mart.margin_summary
+      rule_type: ROW_COUNT_MIN
+      partition_column: fiscal_period_id
+      params: {min_rows: 50}
+    - rule_id: mart_exec_kpi_rag_values
+      table: synth_mart.exec_kpi_dashboard
+      rule_type: ACCEPTED_VALUES
+      column: status_rag
+      partition_column: report_dt
+      params: {values: [GREEN, AMBER, RED]}
+    - rule_id: mart_exec_kpi_rows_min
+      table: synth_mart.exec_kpi_dashboard
+      rule_type: ROW_COUNT_MIN
+      severity: CRITICAL
+      partition_column: report_dt
+      params: {min_rows: 8}
+      description: One row per KPI at least; the dashboard export fails on an empty day.

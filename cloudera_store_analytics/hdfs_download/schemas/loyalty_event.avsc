@@ -1,0 +1,88 @@
+{
+  "type": "record",
+  "name": "LoyaltyEvent",
+  "namespace": "com.synthmart.loyalty.events",
+  "doc": "SynthRewards ledger event as published by the loyalty platform (schema v3, RDE-1188).",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "loyalty_id",
+      "type": "string"
+    },
+    {
+      "name": "event_type",
+      "type": {
+        "type": "enum",
+        "name": "LoyaltyEventType",
+        "symbols": [
+          "EARN",
+          "REDEEM",
+          "EXPIRE",
+          "ADJUST",
+          "TIER_CHANGE"
+        ]
+      }
+    },
+    {
+      "name": "points",
+      "type": "long",
+      "doc": "Signed point delta"
+    },
+    {
+      "name": "event_ts",
+      "type": "string",
+      "doc": "ISO-8601 UTC"
+    },
+    {
+      "name": "txn_id",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "store_id",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "channel",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "reason_cd",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "tier_before",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "tier_after",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    }
+  ]
+}

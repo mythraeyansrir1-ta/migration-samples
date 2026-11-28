@@ -1,0 +1,169 @@
+# =======================================================================================
+# Service level agreements -- checked by monitoring/sla_monitor.py (job dq_sla) and
+# monitoring/partition_health_checker.py (DataFreshnessJob, job dq_freshness).
+#
+# Times are UTC.  A pipeline for business date D starts on D + day_offset (default 1):
+# the daily master coordinator fires at 02:00 UTC the morning after the business day.
+#   expected_start         latest acceptable start of the first job (LATE_START)
+#   expected_end           all listed jobs finished successfully by then (LATE_END / NOT_RUN)
+#   max_duration_minutes   first start to last end (DURATION)
+#   schedule               daily | weekly (fiscal week end, Saturday) | period_end | monthly
+#   severity               of breaches: CRITICAL pages on-call, WARN e-mails, INFO chat only
+# jobs.<job_name>.max_duration_minutes adds per-job DURATION checks (any pipeline).
+# freshness.<table>: newest partition at most max_lag_days behind the run date.
+#
+# Agreed with Retail BI / Finance in the 2023 SLA review (RDE-1655).  Store managers read the
+# daily flash report at 07:00 Eastern (11:00/12:00 UTC); finance needs margins by 14:00 UTC
+# on the first business day after period end.
+# =======================================================================================
+sla:
+  timezone: UTC
+  default_day_offset: 1
+  grace_minutes: 10
+  notify_resolved: false
+
+  pipelines:
+    reference_data:
+      schedule: daily
+      expected_start: "02:00"
+      expected_end: "03:30"
+      max_duration_minutes: 75
+      severity: WARN
+      jobs: [extract_store_master, extract_fx_rates, build_dim_store, build_dim_product, build_dim_promotion]
+    daily_sales:
+      schedule: daily
+      expected_start: "02:15"
+      expected_end: "06:30"
+      max_duration_minutes: 240
+      severity: CRITICAL
+      jobs:
+        - ingest_pos_transactions
+        - ingest_pos_line_items
+        - ingest_ecom_orders
+        - ingest_returns
+        - stage_pos_transactions
+        - stage_pos_line_items
+        - stage_ecom_orders
+        - stage_returns
+        - build_fact_sales
+        - build_fact_returns
+    customer_360:
+      schedule: daily
+      expected_start: "02:15"
+      expected_end: "08:00"
+      max_duration_minutes: 330
+      severity: WARN
+      jobs:
+        - ingest_customer_master
+        - ingest_loyalty_events
+        - stage_customer_cdc
+        - stage_loyalty_events
+        - build_dim_customer
+        - build_fact_loyalty_ledger
+        - feat_customer_rfm
+        - feat_customer_behavior
+        - score_churn
+        - score_propensity
+        - mart_customer_360
+    inventory_replenishment:
+      schedule: daily
+      expected_start: "02:15"
+      expected_end: "07:00"
+      max_duration_minutes: 270
+      severity: WARN
+      jobs: [ingest_inventory_snapshot, ingest_shipments, stage_inventory_snapshot, stage_shipments,
+             build_fact_inventory, mart_inventory_health]
+    web_analytics:
+      schedule: daily
+      expected_start: "02:30"
+      expected_end: "09:00"
+      max_duration_minutes: 360
+      severity: INFO
+      jobs: [stage_clickstream, build_web_sessions]
+    promo_pricing:
+      schedule: daily
+      expected_start: "02:15"
+      expected_end: "08:30"
+      max_duration_minutes: 360
+      severity: WARN
+      jobs: [ingest_price_history, ingest_promotions, stage_price_history, stage_promotions,
+             build_price_promo_bridge, mart_promo_effectiveness]
+    exec_kpi:
+      schedule: daily
+      expected_start: "06:00"
+      expected_end: "10:30"
+      max_duration_minutes: 120
+      severity: CRITICAL
+      jobs: [mart_exec_kpi, report_exec_dashboard]
+    finance_margin:
+      schedule: period_end
+      expected_start: "06:00"
+      expected_end: "14:00"
+      max_duration_minutes: 240
+      severity: CRITICAL
+      jobs: [analysis_margin_analysis, report_finance_margin]
+    market_basket:
+      schedule: weekly
+      expected_start: "18:00"
+      day_offset: 0
+      expected_end: "23:59"
+      max_duration_minutes: 1860
+      severity: INFO
+      jobs: [feat_basket_affinity, mart_market_basket]
+    customer_ltv:
+      schedule: monthly
+      expected_start: "18:00"
+      expected_end: "23:00"
+      day_offset: 1
+      max_duration_minutes: 1680
+      severity: INFO
+      jobs: [feat_customer_ltv_history]
+    data_quality:
+      schedule: daily
+      expected_start: "06:30"
+      expected_end: "09:30"
+      max_duration_minutes: 150
+      severity: WARN
+      jobs: [dq_checks, dq_reconciliation, dq_freshness]
+
+  jobs:
+    build_fact_sales: {max_duration_minutes: 90}
+    build_fact_returns: {max_duration_minutes: 30}
+    build_fact_inventory: {max_duration_minutes: 60}
+    build_dim_customer: {max_duration_minutes: 75}
+    build_web_sessions: {max_duration_minutes: 180}
+    build_price_promo_bridge: {max_duration_minutes: 150}
+    stage_clickstream: {max_duration_minutes: 90}
+    stage_pos_line_items: {max_duration_minutes: 45}
+    feat_customer_behavior: {max_duration_minutes: 90}
+    feat_basket_affinity: {max_duration_minutes: 1860}
+    feat_customer_ltv_history: {max_duration_minutes: 1560}
+    feat_price_elasticity: {max_duration_minutes: 1200}
+    score_churn: {max_duration_minutes: 60}
+    score_demand_forecast: {max_duration_minutes: 120}
+    mart_customer_360: {max_duration_minutes: 60}
+    mart_exec_kpi: {max_duration_minutes: 30}
+    dq_checks: {max_duration_minutes: 60}
+
+  freshness:
+    synth_stage.stg_pos_transactions: {partition_column: business_dt, max_lag_days: 1, severity: CRITICAL}
+    synth_stage.stg_ecom_orders: {partition_column: order_dt, max_lag_days: 1}
+    synth_stage.stg_clickstream_events: {partition_column: event_dt, max_lag_days: 1}
+    synth_stage.stg_customer_cdc: {partition_column: ingest_dt, max_lag_days: 2}
+    synth_stage.stg_inventory_snapshot: {partition_column: snapshot_dt, max_lag_days: 1}
+    synth_stage.stg_fx_rates: {partition_column: rate_dt, max_lag_days: 3, severity: CRITICAL}
+    synth_core.fact_sales_line: {partition_column: sale_dt, max_lag_days: 1, severity: CRITICAL}
+    synth_core.fact_sales_txn: {partition_column: sale_dt, max_lag_days: 1, severity: CRITICAL}
+    synth_core.fact_returns: {partition_column: return_dt, max_lag_days: 2}
+    synth_core.fact_inventory_daily: {partition_column: snapshot_dt, max_lag_days: 1}
+    synth_core.fact_web_sessions: {partition_column: session_dt, max_lag_days: 2}
+    synth_core.bridge_price_promo_daily: {partition_column: calendar_dt, max_lag_days: 1}
+    synth_features.customer_rfm_daily: {partition_column: snapshot_dt, max_lag_days: 1}
+    synth_features.product_demand_features: {partition_column: week_start_dt, max_lag_days: 13}
+    synth_features.customer_ltv_history: {partition_column: snapshot_month, max_lag_days: 62}
+    synth_mart.daily_store_sales: {partition_column: sale_dt, max_lag_days: 1, severity: CRITICAL}
+    synth_mart.customer_model_scores: {partition_column: score_dt, max_lag_days: 1}
+    synth_mart.customer_360: {partition_column: snapshot_dt, max_lag_days: 1}
+    synth_mart.demand_forecast: {partition_column: forecast_run_dt, max_lag_days: 8}
+    synth_mart.inventory_health: {partition_column: snapshot_dt, max_lag_days: 1}
+    synth_mart.exec_kpi_dashboard: {partition_column: report_dt, max_lag_days: 1, severity: CRITICAL}

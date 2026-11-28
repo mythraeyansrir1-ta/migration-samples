@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_clickstream_hourly - one landing hour of web/app clickstream into synth_raw and synth_stage
+
+  Started by coord_clickstream_hourly 25 minutes after each hour (the vendor pushes at :15).
+    shell  scripts/run_ingestion.sh clickstream <runDate> hour <runHour>
+           (landing pre-check, gz JSON -> synth_raw.clickstream_events_raw (ingest_dt, ingest_hour))
+    decision stageAfterIngest
+    spark  run_staging.py step clickstream param hour=<runHour>  (bot flags, sessions next night)
+
+  An hour that never arrives is skipped after the coordinator timeout; the daily
+  run_staging step clickstream picks up late hours (stage_clickstream reads all hours of event_dt).
+  Change history: RDE-377 (hourly), RDE-1490 (clickstream v2 layout), RDE-2290.
+-->
+<workflow-app name="wf_clickstream_hourly_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>runHour</name></property>
+        <property><name>nominalTime</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>pysparkPython</name><value>/opt/cloudera/parcels/Anaconda/bin/python</value></property>
+        <property><name>stageAfterIngest</name><value>true</value></property>
+        <property><name>sparkActionRetries</name><value>3</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-eng@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.action.sharelib.for.spark</name><value>spark2</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="ingest_clickstream_hour"/>
+
+    <action name="ingest_clickstream_hour" cred="hcat_creds" retry-max="3" retry-interval="5">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>run_ingestion.sh</exec>
+            <argument>clickstream</argument>
+            <argument>${runDate}</argument>
+            <argument>--hour</argument>
+            <argument>${runHour}</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/run_ingestion.sh#run_ingestion.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/spark_submit_wrapper.sh#spark_submit_wrapper.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${appBase}/scripts/validate_landing_files.py#validate_landing_files.py</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="stage_switch"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${30 * MINUTES}</sla:should-end>
+            <sla:max-duration>${20 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <decision name="stage_switch">
+        <switch>
+            <case to="stage_clickstream_hour">${stageAfterIngest eq 'true'}</case>
+            <default to="end"/>
+        </switch>
+    </decision>
+
+    <action name="stage_clickstream_hour" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="5">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_staging-clickstream-${runHour}</name>
+            <jar>${appBase}/python/jobs/run_staging.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 4g --executor-memory 8g --executor-cores 4 --conf spark.dynamicAllocation.maxExecutors=40 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>clickstream</arg>
+            <arg>--param</arg>
+            <arg>hour=${runHour}</arg>
+        </spark>
+        <ok to="end"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] clickstream ${runDate} hour ${runHour} failed in ${wf:lastErrorNode()}</subject>
+            <body>Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}
+The daily staging run re-reads all hours of ${runDate}; only re-run by hand if the dashboards need it:
+scripts/run_ingestion.sh clickstream ${runDate} --hour ${runHour}</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_clickstream_hourly failed for ${runDate} ${runHour}: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${5 * MINUTES}</sla:should-start>
+        <sla:should-end>${50 * MINUTES}</sla:should-end>
+        <sla:alert-events>start_miss,end_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

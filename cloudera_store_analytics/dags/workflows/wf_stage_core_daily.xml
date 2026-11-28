@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  wf_stage_core_daily - synth_raw -> synth_stage -> synth_core for one business date
+
+  Sub-workflow of wf_daily_master.  Flow:
+    fork: spark run_staging.py sales/digital steps | spark run_staging.py customer/merchandising steps
+    join -> decision useLegacyHiveStaging:
+              true  -> hive2 sql/staging/stg_returns_load.hql (Hive TRANSFORM reason mapping, R04 kiosks)
+              false -> spark run_staging.py step returns
+         -> spark run_core_build.py dimensions
+         -> spark run_core_build.py facts (+ sessionization)
+         -> shell scripts/impala_refresh.sh (BI layer sees the new partitions before 06:00)
+
+  The step lists are explicit on purpose: the audit log and the lineage documentation are keyed by
+  them.  Change history: RDE-205, RDE-911 (late arrivals), RDE-1544 (Spark staging primary),
+  RDE-1866 (legacy returns switch), RDE-2290.
+-->
+<workflow-app name="wf_stage_core_daily_${envName}" xmlns="uri:oozie:workflow:0.5" xmlns:sla="uri:oozie:sla:0.2">
+
+    <parameters>
+        <property><name>runDate</name></property>
+        <property><name>runDateCompact</name></property>
+        <property><name>envName</name><value>prod</value></property>
+        <property><name>queueName</name><value>root.synthmart.etl</value></property>
+        <property><name>appBase</name><value>${nameNode}/apps/synthmart</value></property>
+        <property><name>pyFilesZip</name><value>${appBase}/python/store_analytics.zip</value></property>
+        <property><name>configArchive</name><value>${appBase}/config/sa_config.zip</value></property>
+        <property><name>pysparkPython</name><value>/opt/cloudera/parcels/Anaconda/bin/python</value></property>
+        <property><name>useLegacyHiveStaging</name><value>false</value></property>
+        <property><name>lateWindowDays</name><value>7</value></property>
+        <property><name>sparkActionRetries</name><value>2</value></property>
+        <property><name>nominalTime</name><value>${runDate}T02:00Z</value></property>
+        <property><name>emailTo</name><value>retail-data-eng@synthmart.example</value></property>
+        <property><name>slaContact</name><value>retail-data-oncall@synthmart.example</value></property>
+    </parameters>
+
+    <global>
+        <job-tracker>${jobTracker}</job-tracker>
+        <name-node>${nameNode}</name-node>
+        <configuration>
+            <property><name>mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.launcher.mapreduce.job.queuename</name><value>${queueName}</value></property>
+            <property><name>oozie.action.sharelib.for.spark</name><value>spark2</value></property>
+        </configuration>
+    </global>
+
+    <credentials>
+        <credential name="hcat_creds" type="hcat">
+            <property><name>hcat.metastore.uri</name><value>${hcatMetastoreUri}</value></property>
+            <property><name>hcat.metastore.principal</name><value>${hcatPrincipal}</value></property>
+        </credential>
+        <credential name="hive2_creds" type="hive2">
+            <property><name>hive2.jdbc.url</name><value>${hiveJdbcUrl}</value></property>
+            <property><name>hive2.server.principal</name><value>${hivePrincipal}</value></property>
+        </credential>
+    </credentials>
+
+    <start to="fork_staging"/>
+
+    <fork name="fork_staging">
+        <path start="stage_sales_digital"/>
+        <path start="stage_customer_merch"/>
+    </fork>
+
+    <action name="stage_sales_digital" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_staging-sales_digital</name>
+            <jar>${appBase}/python/jobs/run_staging.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.dynamicAllocation.maxExecutors=80 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>pos_transactions,pos_line_items,ecom_orders,clickstream</arg>
+            <arg>--param</arg>
+            <arg>late_window_days=${lateWindowDays}</arg>
+        </spark>
+        <ok to="join_staging"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${200 * MINUTES}</sla:should-end>
+            <sla:max-duration>${75 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="stage_customer_merch" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_staging-customer_merch</name>
+            <jar>${appBase}/python/jobs/run_staging.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 4g --executor-memory 8g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>customer_cdc,loyalty_events,product,price_history,inventory_snapshot,shipments,promotions</arg>
+        </spark>
+        <ok to="join_staging"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <join name="join_staging" to="returns_path"/>
+
+    <decision name="returns_path">
+        <switch>
+            <case to="stage_returns_hive">${useLegacyHiveStaging eq 'true'}</case>
+            <default to="stage_returns_spark"/>
+        </switch>
+    </decision>
+
+    <!-- R04 kiosks send free-text reasons; mapped by the shared TRANSFORM script (RDE-560, RDE-1866) -->
+    <action name="stage_returns_hive" cred="hive2_creds" retry-max="1" retry-interval="10">
+        <hive2 xmlns="uri:oozie:hive2-action:0.2">
+            <jdbc-url>${hiveJdbcUrl}</jdbc-url>
+            <script>${appBase}/sql/staging/stg_returns_load.hql</script>
+            <param>business_dt=${runDate}</param>
+            <param>ingest_dt=${runDate}</param>
+            <param>late_window_days=${lateWindowDays}</param>
+            <param>reject_dir=/data/synthmart/reject/returns/${runDateCompact}/hive_legacy</param>
+            <param>scripts_dir=${appBase}/scripts</param>
+            <file>${appBase}/scripts/normalize_return_reason.py#normalize_return_reason.py</file>
+        </hive2>
+        <ok to="core_dimensions"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="stage_returns_spark" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_staging-returns</name>
+            <jar>${appBase}/python/jobs/run_staging.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 2g --executor-memory 4g --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName}</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>returns</arg>
+            <arg>--param</arg>
+            <arg>late_window_days=${lateWindowDays}</arg>
+        </spark>
+        <ok to="core_dimensions"/>
+        <error to="notify_failure"/>
+    </action>
+
+    <action name="core_dimensions" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="10">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_core_build-dims</name>
+            <jar>${appBase}/python/jobs/run_core_build.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>dim_store,dim_product,dim_customer,dim_supplier,dim_promotion</arg>
+        </spark>
+        <ok to="core_facts"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${260 * MINUTES}</sla:should-end>
+            <sla:max-duration>${90 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="core_facts" cred="hcat_creds" retry-max="${sparkActionRetries}" retry-interval="15">
+        <spark xmlns="uri:oozie:spark-action:0.2">
+            <master>yarn</master>
+            <mode>cluster</mode>
+            <name>synthmart-${envName}-run_core_build-facts</name>
+            <jar>${appBase}/python/jobs/run_core_build.py</jar>
+            <spark-opts>--py-files ${pyFilesZip} --archives ${configArchive}#sa_config --queue ${queueName} --driver-memory 8g --executor-memory 16g --executor-cores 4 --conf spark.dynamicAllocation.maxExecutors=80 --conf spark.sql.shuffle.partitions=2000 --conf spark.yarn.appMasterEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.executorEnv.PYSPARK_PYTHON=${pysparkPython} --conf spark.yarn.appMasterEnv.SA_ENV=${envName} --conf spark.yarn.maxAppAttempts=1</spark-opts>
+            <arg>--env</arg>
+            <arg>${envName}</arg>
+            <arg>--config-dir</arg>
+            <arg>sa_config</arg>
+            <arg>--run-date</arg>
+            <arg>${runDate}</arg>
+            <arg>--step</arg>
+            <arg>fact_sales,fact_returns,fact_inventory,fact_loyalty_ledger,web_sessions</arg>
+            <arg>--param</arg>
+            <arg>late_window_days=${lateWindowDays}</arg>
+        </spark>
+        <ok to="impala_refresh_core"/>
+        <error to="notify_failure"/>
+        <sla:info>
+            <sla:nominal-time>${nominalTime}</sla:nominal-time>
+            <sla:should-end>${330 * MINUTES}</sla:should-end>
+            <sla:max-duration>${150 * MINUTES}</sla:max-duration>
+            <sla:alert-events>end_miss,duration_miss</sla:alert-events>
+            <sla:alert-contact>${slaContact}</sla:alert-contact>
+        </sla:info>
+    </action>
+
+    <action name="impala_refresh_core" retry-max="2" retry-interval="5">
+        <shell xmlns="uri:oozie:shell-action:0.3">
+            <exec>impala_refresh.sh</exec>
+            <argument>--run-date</argument>
+            <argument>${runDate}</argument>
+            <argument>--tables</argument>
+            <argument>synth_core.dim_store,synth_core.dim_product,synth_core.dim_customer,synth_core.fact_sales_line,synth_core.fact_sales_txn,synth_core.fact_returns,synth_core.fact_inventory_daily</argument>
+            <env-var>SA_ENV=${envName}</env-var>
+            <file>${appBase}/scripts/impala_refresh.sh#impala_refresh.sh</file>
+            <file>${appBase}/scripts/env_setup.sh#env_setup.sh</file>
+            <file>${appBase}/scripts/kinit_service_account.sh#kinit_service_account.sh</file>
+            <file>${pyFilesZip}#store_analytics.zip</file>
+            <archive>${configArchive}#sa_config</archive>
+        </shell>
+        <ok to="end"/>
+        <!-- a failed refresh only delays Impala; the data is in Hive and the next refresh catches up -->
+        <error to="notify_refresh_failure"/>
+    </action>
+
+    <action name="notify_refresh_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] Impala refresh after core build failed for ${runDate}</subject>
+            <body>The core tables of ${runDate} are loaded but the Impala refresh failed:
+${wf:errorMessage(wf:lastErrorNode())}
+Run scripts/impala_refresh.sh --run-date ${runDate} from the edge node before 06:00 UTC.</body>
+        </email>
+        <ok to="end"/>
+        <error to="end"/>
+    </action>
+
+    <action name="notify_failure">
+        <email xmlns="uri:oozie:email-action:0.2">
+            <to>${emailTo}</to>
+            <subject>[${envName}] wf_stage_core_daily FAILED for ${runDate}: ${wf:lastErrorNode()}</subject>
+            <body>Staging / core build of ${runDate} failed in ${wf:lastErrorNode()}.
+
+Error: ${wf:errorMessage(wf:lastErrorNode())}
+Workflow: ${wf:id()}
+Replay after the fix: scripts/run_stage_core.sh daily ${runDate}  (or scripts/replay_failed_partitions.py)</body>
+        </email>
+        <ok to="fail"/>
+        <error to="fail"/>
+    </action>
+
+    <kill name="fail">
+        <message>wf_stage_core_daily failed for ${runDate} at [${wf:lastErrorNode()}]: ${wf:errorMessage(wf:lastErrorNode())}</message>
+    </kill>
+
+    <end name="end"/>
+
+    <sla:info>
+        <sla:nominal-time>${nominalTime}</sla:nominal-time>
+        <sla:should-start>${150 * MINUTES}</sla:should-start>
+        <sla:should-end>${345 * MINUTES}</sla:should-end>
+        <sla:max-duration>${200 * MINUTES}</sla:max-duration>
+        <sla:alert-events>start_miss,end_miss,duration_miss</sla:alert-events>
+        <sla:alert-contact>${slaContact}</sla:alert-contact>
+    </sla:info>
+</workflow-app>

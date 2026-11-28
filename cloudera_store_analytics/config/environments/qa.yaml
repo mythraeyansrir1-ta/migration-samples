@@ -1,0 +1,85 @@
+# =======================================================================================
+# qa -- cluster cdh-qa (20 workers).  Full-volume regression runs before every release;
+# alerts go to the team list only, never to the on-call rotation.
+# =======================================================================================
+
+hive:
+  jdbc_url: "jdbc:hive2://hs2-qa.cdh.synthmart.example:10000/default;principal=hive/_HOST@SYNTHMART.EXAMPLE;ssl=true"
+  metastore_uris:
+    - "thrift://hms01-qa.cdh.synthmart.example:9083"
+    - "thrift://hms02-qa.cdh.synthmart.example:9083"
+
+impala:
+  host: impalad-qa.cdh.synthmart.example
+  request_pool: root.synthmart.qa_reporting
+
+spark:
+  yarn_queue: root.synthmart.qa
+  shuffle_partitions: 200
+
+spark_profiles:
+  profiles:
+    small:
+      spark.executor.instances: 3
+      spark.sql.shuffle.partitions: 40
+    medium:
+      spark.dynamicAllocation.maxExecutors: 12
+      spark.sql.shuffle.partitions: 200
+    large:
+      spark.dynamicAllocation.maxExecutors: 24
+      spark.sql.shuffle.partitions: 600
+    heavy:
+      spark.executor.instances: 40
+      spark.dynamicAllocation.maxExecutors: 40
+      spark.sql.shuffle.partitions: 1600
+      spark.yarn.queue: root.synthmart.qa_heavy
+    reporting:
+      spark.yarn.queue: root.synthmart.qa_reporting
+
+kerberos:
+  principal: svc_synthmart_qa@SYNTHMART.EXAMPLE
+  keytab: /etc/security/keytabs/svc_synthmart_qa.keytab
+
+jdbc:
+  sources:
+    crm:
+      url: "jdbc:oracle:thin:@//crm-db-qa.synthmart.example:1521/CRMQA"
+    erp:
+      url: "jdbc:sqlserver://erp-db-qa.synthmart.example:1433;databaseName=ERP_QA"
+    finance:
+      url: "jdbc:postgresql://finance-db-qa.synthmart.example:5432/finance"
+    reporting:
+      url: "jdbc:postgresql://reporting-db-qa.synthmart.example:5432/reporting"
+
+alerting:
+  enabled: true
+  default_recipients:
+    - retail-data-eng@synthmart.example
+  critical_recipients:
+    - retail-data-eng@synthmart.example
+  pagerduty_url: null                  # never page from QA
+  webhook_url: "https://chat-hooks.synthmart.example/hooks/retail-data-qa"
+  throttle_minutes: 60
+
+metrics:
+  enabled: true
+  prefix: synthmart_qa.store_analytics
+
+yarn:
+  rm_url: "https://yarn-rm-qa.cdh.synthmart.example:8090"
+
+dashboard:
+  api_url: "https://dash-api-qa.synthmart.example/v1"
+
+tableau:
+  server_url: "https://tableau-qa.synthmart.example"
+  site: retail-qa
+
+retention:
+  landing_days: 7
+  archive_days: 45
+  raw_days: 120
+  stage_days: 60
+  core_days: 730
+  audit_days: 180
+  tmp_days: 2
