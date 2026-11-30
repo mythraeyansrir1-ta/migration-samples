@@ -1,0 +1,17 @@
+# Code owners for synthmart_dm (fictional team handles)
+*                                   @synthcorp/synthmart-data-eng
+
+/src/synthmart/data_engineering/    @synthcorp/synthmart-data-eng
+/src/synthmart/features/            @synthcorp/synthmart-data-eng @synthcorp/synthmart-data-science
+/src/synthmart/ml_model/            @synthcorp/synthmart-data-science
+/src/synthmart/channel_model_*/     @synthcorp/synthmart-data-science
+/src/synthmart/iq_pipelines/        @synthcorp/synthmart-iq-integration
+/src/synthmart/monitoring/          @synthcorp/synthmart-platform
+/src/lakeio/                        @synthcorp/synthmart-platform
+/src/sparkprofile/                  @synthcorp/synthmart-platform
+/sql/                               @synthcorp/synthmart-data-eng
+/dags/                              @synthcorp/synthmart-platform
+/config/                            @synthcorp/synthmart-platform
+/.github/                           @synthcorp/synthmart-platform
+/Jupyter_Notebooks/                 @synthcorp/synthmart-data-science
+/models/                            @synthcorp/synthmart-data-science

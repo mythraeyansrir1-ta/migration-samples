@@ -1,0 +1,41 @@
+# IQ loads in run order: mart table -> SQL Server table -> merge proc
+jobs:
+  - name: run_rm_book
+    source: SYNTH_MART.mart_rm_book
+    target: IQ_RMBook
+    proc: usp_IQ_RMBook_Merge
+    partition: business_date
+  - name: run_customer_summary
+    source: SYNTH_MART.mart_customer_summary
+    target: IQ_CustomerSummary
+    proc: usp_IQ_CustomerSummary_Merge
+    partition: business_date
+  - name: run_portfolio_snapshot
+    source: SYNTH_MART.mart_portfolio_snapshot
+    target: IQ_PortfolioSnapshot
+    proc: usp_IQ_PortfolioSnapshot_Merge
+    partition: business_date
+  - name: run_attrition_scores
+    source: SYNTH_MART.mart_attrition_scores
+    target: IQ_AttritionScores
+    proc: usp_IQ_AttritionScores_Merge
+    partition: run_date
+  - name: run_nbs_recommendations
+    source: SYNTH_MART.mart_nbs_recommendations
+    target: IQ_NextBestSolution
+    proc: usp_IQ_NextBestSolution_Merge
+    partition: run_date
+  - name: run_insights_feed
+    source: SYNTH_MART.mart_insights_feed
+    target: IQ_InsightsFeed
+    proc: usp_IQ_InsightsFeed_Merge
+    partition: business_date
+  - name: run_model_metrics
+    source: SYNTH_AUDIT.aud_model_metrics
+    target: IQ_ModelMetrics
+    proc: usp_IQ_ModelMetrics_Merge
+    partition: run_date
+retries: 2
+retry_wait_seconds: 300
+rename_columns:
+  a_user_id: CBM

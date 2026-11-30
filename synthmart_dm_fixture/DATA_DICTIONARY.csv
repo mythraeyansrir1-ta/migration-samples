@@ -1,0 +1,416 @@
+database,table_name,column_name,ordinal,data_type,is_partition,nullable,table_description
+SYNTH_RAW,raw_customer_master,cust_id,1,string,N,N,Daily customer master extract
+SYNTH_RAW,raw_customer_master,first_nm,2,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,last_nm,3,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,birth_dt,4,date,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,segment_cd,5,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,branch_id,6,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,open_dt,7,date,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,status_cd,8,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,zip5,9,string,N,Y,Daily customer master extract
+SYNTH_RAW,raw_customer_master,load_date,10,string,Y,N,Daily customer master extract
+SYNTH_RAW,raw_account_master,acct_id,1,string,N,N,Daily account master extract
+SYNTH_RAW,raw_account_master,cust_id,2,string,N,N,Daily account master extract
+SYNTH_RAW,raw_account_master,product_cd,3,string,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,open_dt,4,date,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,close_dt,5,date,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,acct_status,6,string,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,branch_id,7,string,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,currency_cd,8,string,N,Y,Daily account master extract
+SYNTH_RAW,raw_account_master,load_date,9,string,Y,N,Daily account master extract
+SYNTH_RAW,raw_deposit_txn,txn_id,1,string,N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,acct_id,2,string,N,N,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,txn_ts,3,timestamp,N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,txn_amt,4,"decimal(18,2)",N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,txn_type_cd,5,string,N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,channel_cd,6,string,N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,merchant_cat,7,string,N,Y,Deposit transactions
+SYNTH_RAW,raw_deposit_txn,load_date,8,string,Y,N,Deposit transactions
+SYNTH_RAW,raw_loan_txn,txn_id,1,string,N,Y,Loan transactions
+SYNTH_RAW,raw_loan_txn,acct_id,2,string,N,N,Loan transactions
+SYNTH_RAW,raw_loan_txn,txn_ts,3,timestamp,N,Y,Loan transactions
+SYNTH_RAW,raw_loan_txn,principal_amt,4,"decimal(18,2)",N,Y,Loan transactions
+SYNTH_RAW,raw_loan_txn,interest_amt,5,"decimal(18,2)",N,Y,Loan transactions
+SYNTH_RAW,raw_loan_txn,txn_type_cd,6,string,N,Y,Loan transactions
+SYNTH_RAW,raw_loan_txn,load_date,7,string,Y,N,Loan transactions
+SYNTH_RAW,raw_card_txn,txn_id,1,string,N,Y,Card transactions
+SYNTH_RAW,raw_card_txn,acct_id,2,string,N,N,Card transactions
+SYNTH_RAW,raw_card_txn,txn_ts,3,timestamp,N,Y,Card transactions
+SYNTH_RAW,raw_card_txn,txn_amt,4,"decimal(18,2)",N,Y,Card transactions
+SYNTH_RAW,raw_card_txn,mcc_cd,5,string,N,Y,Card transactions
+SYNTH_RAW,raw_card_txn,channel_cd,6,string,N,Y,Card transactions
+SYNTH_RAW,raw_card_txn,load_date,7,string,Y,N,Card transactions
+SYNTH_RAW,raw_branch_ref,branch_id,1,string,N,Y,Branch reference
+SYNTH_RAW,raw_branch_ref,branch_nm,2,string,N,Y,Branch reference
+SYNTH_RAW,raw_branch_ref,region_cd,3,string,N,Y,Branch reference
+SYNTH_RAW,raw_branch_ref,market_cd,4,string,N,Y,Branch reference
+SYNTH_RAW,raw_branch_ref,open_dt,5,date,N,Y,Branch reference
+SYNTH_RAW,raw_branch_ref,sq_ft,6,int,N,Y,Branch reference
+SYNTH_RAW,raw_product_ref,product_cd,1,string,N,Y,Product reference
+SYNTH_RAW,raw_product_ref,product_nm,2,string,N,Y,Product reference
+SYNTH_RAW,raw_product_ref,product_family,3,string,N,Y,Product reference
+SYNTH_RAW,raw_product_ref,line_of_business,4,string,N,Y,Product reference
+SYNTH_RAW,raw_product_ref,is_active,5,tinyint,N,Y,Product reference
+SYNTH_RAW,raw_channel_events,event_id,1,string,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,cust_id,2,string,N,N,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,event_ts,3,timestamp,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,channel_cd,4,string,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,event_type,5,string,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,device_type,6,string,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,session_id,7,string,N,Y,Digital and branch channel events
+SYNTH_RAW,raw_channel_events,load_date,8,string,Y,N,Digital and branch channel events
+SYNTH_RAW,raw_rm_assignment,a_user_id,1,string,N,N,Relationship manager assignment
+SYNTH_RAW,raw_rm_assignment,cust_id,2,string,N,N,Relationship manager assignment
+SYNTH_RAW,raw_rm_assignment,rm_role_cd,3,string,N,Y,Relationship manager assignment
+SYNTH_RAW,raw_rm_assignment,assign_start_dt,4,date,N,Y,Relationship manager assignment
+SYNTH_RAW,raw_rm_assignment,assign_end_dt,5,date,N,Y,Relationship manager assignment
+SYNTH_RAW,raw_rm_assignment,load_date,6,string,Y,N,Relationship manager assignment
+SYNTH_RAW,raw_credit_bureau,cust_id,1,string,N,N,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,bureau_score,2,smallint,N,Y,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,score_dt,3,date,N,Y,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,delinquency_cnt,4,tinyint,N,Y,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,utilization_pct,5,float,N,Y,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,inquiries_6m,6,tinyint,N,Y,Monthly bureau attributes
+SYNTH_RAW,raw_credit_bureau,load_date,7,string,Y,N,Monthly bureau attributes
+SYNTH_RAW,raw_gl_balances,gl_acct_cd,1,string,N,Y,General ledger balances
+SYNTH_RAW,raw_gl_balances,branch_id,2,string,N,Y,General ledger balances
+SYNTH_RAW,raw_gl_balances,business_date,3,date,N,Y,General ledger balances
+SYNTH_RAW,raw_gl_balances,gl_balance,4,"decimal(20,2)",N,Y,General ledger balances
+SYNTH_RAW,raw_gl_balances,currency_cd,5,string,N,Y,General ledger balances
+SYNTH_RAW,raw_gl_balances,load_date,6,string,Y,N,General ledger balances
+SYNTH_RAW,raw_business_calendar,cal_date,1,date,N,Y,Business calendar
+SYNTH_RAW,raw_business_calendar,is_business_day,2,tinyint,N,Y,Business calendar
+SYNTH_RAW,raw_business_calendar,fiscal_month,3,string,N,Y,Business calendar
+SYNTH_RAW,raw_business_calendar,fiscal_qtr,4,string,N,Y,Business calendar
+SYNTH_STAGE,stg_customer,cust_id,1,string,N,N,Cleansed customer
+SYNTH_STAGE,stg_customer,full_nm,2,string,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,age_yrs,3,smallint,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,segment_cd,4,string,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,branch_id,5,string,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,tenure_months,6,int,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,status_cd,7,string,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,zip5,8,string,N,Y,Cleansed customer
+SYNTH_STAGE,stg_customer,load_date,9,string,Y,N,Cleansed customer
+SYNTH_STAGE,stg_account,acct_id,1,string,N,N,Cleansed account with product family
+SYNTH_STAGE,stg_account,cust_id,2,string,N,N,Cleansed account with product family
+SYNTH_STAGE,stg_account,product_cd,3,string,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,product_family,4,string,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,open_dt,5,date,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,close_dt,6,date,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,is_open,7,tinyint,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,branch_id,8,string,N,Y,Cleansed account with product family
+SYNTH_STAGE,stg_account,load_date,9,string,Y,N,Cleansed account with product family
+SYNTH_STAGE,stg_daily_balance,acct_id,1,string,N,N,Account end-of-day balance
+SYNTH_STAGE,stg_daily_balance,cust_id,2,string,N,N,Account end-of-day balance
+SYNTH_STAGE,stg_daily_balance,ledger_bal,3,"decimal(18,2)",N,Y,Account end-of-day balance
+SYNTH_STAGE,stg_daily_balance,avail_bal,4,"decimal(18,2)",N,Y,Account end-of-day balance
+SYNTH_STAGE,stg_daily_balance,product_family,5,string,N,Y,Account end-of-day balance
+SYNTH_STAGE,stg_daily_balance,business_date,6,string,Y,N,Account end-of-day balance
+SYNTH_STAGE,stg_txn_enriched,txn_id,1,string,N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,acct_id,2,string,N,N,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,cust_id,3,string,N,N,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,txn_ts,4,timestamp,N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,txn_amt,5,"decimal(18,2)",N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,txn_type_cd,6,string,N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,channel_cd,7,string,N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,source_sys,8,string,N,Y,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_txn_enriched,txn_month,9,string,Y,N,"Unified transactions (deposit, loan, card)"
+SYNTH_STAGE,stg_loan_position,acct_id,1,string,N,N,Loan positions
+SYNTH_STAGE,stg_loan_position,cust_id,2,string,N,N,Loan positions
+SYNTH_STAGE,stg_loan_position,principal_bal,3,"decimal(18,2)",N,Y,Loan positions
+SYNTH_STAGE,stg_loan_position,rate_pct,4,float,N,Y,Loan positions
+SYNTH_STAGE,stg_loan_position,days_past_due,5,smallint,N,Y,Loan positions
+SYNTH_STAGE,stg_loan_position,business_date,6,string,Y,N,Loan positions
+SYNTH_STAGE,stg_card_position,acct_id,1,string,N,N,Card positions
+SYNTH_STAGE,stg_card_position,cust_id,2,string,N,N,Card positions
+SYNTH_STAGE,stg_card_position,card_bal,3,"decimal(18,2)",N,Y,Card positions
+SYNTH_STAGE,stg_card_position,credit_limit,4,"decimal(18,2)",N,Y,Card positions
+SYNTH_STAGE,stg_card_position,utilization_pct,5,float,N,Y,Card positions
+SYNTH_STAGE,stg_card_position,business_date,6,string,Y,N,Card positions
+SYNTH_STAGE,stg_channel_events,event_id,1,string,N,Y,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,cust_id,2,string,N,N,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,event_ts,3,timestamp,N,Y,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,channel_cd,4,string,N,Y,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,event_type,5,string,N,Y,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,device_type,6,string,N,Y,"Channel events, deduplicated"
+SYNTH_STAGE,stg_channel_events,event_date,7,string,Y,N,"Channel events, deduplicated"
+SYNTH_STAGE,stg_product_holdings,cust_id,1,string,N,N,Product holdings snapshot
+SYNTH_STAGE,stg_product_holdings,product_family,2,string,N,Y,Product holdings snapshot
+SYNTH_STAGE,stg_product_holdings,product_cd,3,string,N,Y,Product holdings snapshot
+SYNTH_STAGE,stg_product_holdings,acct_cnt,4,int,N,Y,Product holdings snapshot
+SYNTH_STAGE,stg_product_holdings,first_open_dt,5,date,N,Y,Product holdings snapshot
+SYNTH_STAGE,stg_product_holdings,snapshot_month,6,string,Y,N,Product holdings snapshot
+SYNTH_STAGE,stg_rm_portfolio,a_user_id,1,string,N,N,RM portfolio snapshot
+SYNTH_STAGE,stg_rm_portfolio,cust_id,2,string,N,N,RM portfolio snapshot
+SYNTH_STAGE,stg_rm_portfolio,rm_role_cd,3,string,N,Y,RM portfolio snapshot
+SYNTH_STAGE,stg_rm_portfolio,is_primary,4,tinyint,N,Y,RM portfolio snapshot
+SYNTH_STAGE,stg_rm_portfolio,snapshot_month,5,string,Y,N,RM portfolio snapshot
+SYNTH_STAGE,stg_business_calendar,cal_date,1,date,N,Y,Business calendar with prior business date
+SYNTH_STAGE,stg_business_calendar,is_business_day,2,tinyint,N,Y,Business calendar with prior business date
+SYNTH_STAGE,stg_business_calendar,prior_business_date,3,date,N,Y,Business calendar with prior business date
+SYNTH_STAGE,stg_business_calendar,fiscal_month,4,string,N,Y,Business calendar with prior business date
+SYNTH_CORE,core_customer_dim,cust_id,1,string,N,N,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,full_nm,2,string,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,segment_cd,3,string,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,branch_id,4,string,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,region_cd,5,string,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,age_yrs,6,smallint,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,tenure_months,7,int,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,household_id,8,string,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_customer_dim,is_active,9,tinyint,N,Y,Customer dimension (SCD1)
+SYNTH_CORE,core_account_dim,acct_id,1,string,N,N,Account dimension
+SYNTH_CORE,core_account_dim,cust_id,2,string,N,N,Account dimension
+SYNTH_CORE,core_account_dim,product_cd,3,string,N,Y,Account dimension
+SYNTH_CORE,core_account_dim,product_family,4,string,N,Y,Account dimension
+SYNTH_CORE,core_account_dim,line_of_business,5,string,N,Y,Account dimension
+SYNTH_CORE,core_account_dim,open_dt,6,date,N,Y,Account dimension
+SYNTH_CORE,core_account_dim,close_dt,7,date,N,Y,Account dimension
+SYNTH_CORE,core_account_dim,is_open,8,tinyint,N,Y,Account dimension
+SYNTH_CORE,core_daily_balances,cust_id,1,string,N,N,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,acct_id,2,string,N,N,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,product_family,3,string,N,Y,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,ledger_bal,4,"decimal(18,2)",N,Y,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,avail_bal,5,"decimal(18,2)",N,Y,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,avg_bal_mtd,6,"decimal(18,2)",N,Y,Daily balances with MTD average
+SYNTH_CORE,core_daily_balances,business_date,7,string,Y,N,Daily balances with MTD average
+SYNTH_CORE,core_monthly_balances,cust_id,1,string,N,N,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,product_family,2,string,N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,month_end_dt,3,date,N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,avg_bal,4,"decimal(18,2)",N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,end_bal,5,"decimal(18,2)",N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,max_bal,6,"decimal(18,2)",N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,min_bal,7,"decimal(18,2)",N,Y,Monthly balance rollup
+SYNTH_CORE,core_monthly_balances,period,8,string,Y,N,Monthly balance rollup
+SYNTH_CORE,core_txn_monthly,cust_id,1,string,N,N,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,channel_cd,2,string,N,Y,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,txn_cnt,3,int,N,Y,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,txn_amt,4,"decimal(18,2)",N,Y,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,debit_cnt,5,int,N,Y,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,credit_cnt,6,int,N,Y,Monthly transaction rollup
+SYNTH_CORE,core_txn_monthly,period,7,string,Y,N,Monthly transaction rollup
+SYNTH_CORE,core_product_holdings,cust_id,1,string,N,N,Monthly product holdings
+SYNTH_CORE,core_product_holdings,product_family,2,string,N,Y,Monthly product holdings
+SYNTH_CORE,core_product_holdings,acct_cnt,3,smallint,N,Y,Monthly product holdings
+SYNTH_CORE,core_product_holdings,holding_flag,4,tinyint,N,Y,Monthly product holdings
+SYNTH_CORE,core_product_holdings,tenure_months,5,int,N,Y,Monthly product holdings
+SYNTH_CORE,core_product_holdings,period,6,string,Y,N,Monthly product holdings
+SYNTH_CORE,core_household,household_id,1,string,N,Y,Household membership
+SYNTH_CORE,core_household,cust_id,2,string,N,N,Household membership
+SYNTH_CORE,core_household,hh_role_cd,3,string,N,Y,Household membership
+SYNTH_CORE,core_household,hh_size,4,tinyint,N,Y,Household membership
+SYNTH_CORE,core_branch_dim,branch_id,1,string,N,Y,Branch dimension
+SYNTH_CORE,core_branch_dim,branch_nm,2,string,N,Y,Branch dimension
+SYNTH_CORE,core_branch_dim,region_cd,3,string,N,Y,Branch dimension
+SYNTH_CORE,core_branch_dim,market_cd,4,string,N,Y,Branch dimension
+SYNTH_CORE,core_revenue_monthly,cust_id,1,string,N,N,Monthly revenue by product family
+SYNTH_CORE,core_revenue_monthly,product_family,2,string,N,Y,Monthly revenue by product family
+SYNTH_CORE,core_revenue_monthly,nii_amt,3,"decimal(18,2)",N,Y,Monthly revenue by product family
+SYNTH_CORE,core_revenue_monthly,fee_amt,4,"decimal(18,2)",N,Y,Monthly revenue by product family
+SYNTH_CORE,core_revenue_monthly,total_rev,5,"decimal(18,2)",N,Y,Monthly revenue by product family
+SYNTH_CORE,core_revenue_monthly,period,6,string,Y,N,Monthly revenue by product family
+SYNTH_CORE,core_channel_usage_monthly,cust_id,1,string,N,N,Monthly channel usage
+SYNTH_CORE,core_channel_usage_monthly,channel_cd,2,string,N,Y,Monthly channel usage
+SYNTH_CORE,core_channel_usage_monthly,session_cnt,3,int,N,Y,Monthly channel usage
+SYNTH_CORE,core_channel_usage_monthly,txn_cnt,4,int,N,Y,Monthly channel usage
+SYNTH_CORE,core_channel_usage_monthly,last_event_ts,5,timestamp,N,Y,Monthly channel usage
+SYNTH_CORE,core_channel_usage_monthly,period,6,string,Y,N,Monthly channel usage
+SYNTH_FEATURES,ftr_credit_monthly,cust_id,1,string,N,N,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,bureau_score,2,smallint,N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,utilization_pct,3,float,N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,dpd_max,4,smallint,N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,loan_bal,5,"decimal(18,2)",N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,card_bal,6,"decimal(18,2)",N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,credit_limit,7,"decimal(18,2)",N,Y,Credit features
+SYNTH_FEATURES,ftr_credit_monthly,period,8,string,Y,N,Credit features
+SYNTH_FEATURES,ftr_deposit_monthly,cust_id,1,string,N,N,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,dda_avg_bal,2,"decimal(18,2)",N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,sav_avg_bal,3,"decimal(18,2)",N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,cd_avg_bal,4,"decimal(18,2)",N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,bal_trend_3m,5,double,N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,deposit_cnt,6,int,N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,withdrawal_cnt,7,int,N,Y,Deposit features
+SYNTH_FEATURES,ftr_deposit_monthly,period,8,string,Y,N,Deposit features
+SYNTH_FEATURES,ftr_revenue_monthly,cust_id,1,string,N,N,Revenue features
+SYNTH_FEATURES,ftr_revenue_monthly,nii_3m,2,"decimal(18,2)",N,Y,Revenue features
+SYNTH_FEATURES,ftr_revenue_monthly,fee_3m,3,"decimal(18,2)",N,Y,Revenue features
+SYNTH_FEATURES,ftr_revenue_monthly,total_rev_12m,4,"decimal(18,2)",N,Y,Revenue features
+SYNTH_FEATURES,ftr_revenue_monthly,rev_rank,5,int,N,Y,Revenue features
+SYNTH_FEATURES,ftr_revenue_monthly,period,6,string,Y,N,Revenue features
+SYNTH_FEATURES,ftr_customer_360,cust_id,1,string,N,N,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,segment_cd,2,string,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,age_yrs,3,smallint,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,tenure_months,4,int,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,product_cnt,5,smallint,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,total_bal,6,"decimal(18,2)",N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,total_rev_12m,7,"decimal(18,2)",N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,digital_flag,8,tinyint,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,region_cd,9,string,N,Y,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_customer_360,period,10,string,Y,N,Customer 360 wide feature set
+SYNTH_FEATURES,ftr_channel_commercial,cust_id,1,string,N,N,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,branch_visits,2,int,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,online_sessions,3,int,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,rm_contacts,4,int,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,wire_cnt,5,int,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,ach_cnt,6,int,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,pref_channel,7,string,N,Y,Commercial channel features
+SYNTH_FEATURES,ftr_channel_commercial,period,8,string,Y,N,Commercial channel features
+SYNTH_FEATURES,ftr_channel_consumer,cust_id,1,string,N,N,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,mobile_sessions,2,int,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,web_sessions,3,int,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,atm_txn_cnt,4,int,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,branch_txn_cnt,5,int,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,call_cnt,6,int,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,pref_channel,7,string,N,Y,Consumer channel features
+SYNTH_FEATURES,ftr_channel_consumer,period,8,string,Y,N,Consumer channel features
+SYNTH_FEATURES,ftr_delta_features,cust_id,1,string,N,N,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,feature_nm,2,string,N,Y,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,curr_val,3,double,N,Y,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,prior_val,4,double,N,Y,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,delta_abs,5,double,N,Y,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,delta_pct,6,double,N,Y,Period-over-period deltas
+SYNTH_FEATURES,ftr_delta_features,period,7,string,Y,N,Period-over-period deltas
+SYNTH_FEATURES,ftr_model_input,cust_id,1,string,N,N,Attrition model input
+SYNTH_FEATURES,ftr_model_input,segment_cd,2,string,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,total_bal,3,"decimal(18,2)",N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,product_cnt,4,smallint,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,bureau_score,5,smallint,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,utilization_pct,6,float,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,bal_trend_3m,7,double,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,total_rev_12m,8,"decimal(18,2)",N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,digital_flag,9,tinyint,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,attrition_flag,10,tinyint,N,Y,Attrition model input
+SYNTH_FEATURES,ftr_model_input,period,11,string,Y,N,Attrition model input
+SYNTH_FEATURES,ftr_txn_behavior,cust_id,1,string,N,N,Transaction behaviour features
+SYNTH_FEATURES,ftr_txn_behavior,avg_txn_amt,2,double,N,Y,Transaction behaviour features
+SYNTH_FEATURES,ftr_txn_behavior,txn_cnt_3m,3,int,N,Y,Transaction behaviour features
+SYNTH_FEATURES,ftr_txn_behavior,max_txn_amt,4,"decimal(18,2)",N,Y,Transaction behaviour features
+SYNTH_FEATURES,ftr_txn_behavior,merchant_div_idx,5,float,N,Y,Transaction behaviour features
+SYNTH_FEATURES,ftr_txn_behavior,period,6,string,Y,N,Transaction behaviour features
+SYNTH_FEATURES,ftr_digital_engagement,cust_id,1,string,N,N,Digital engagement features
+SYNTH_FEATURES,ftr_digital_engagement,login_days,2,int,N,Y,Digital engagement features
+SYNTH_FEATURES,ftr_digital_engagement,mobile_share,3,float,N,Y,Digital engagement features
+SYNTH_FEATURES,ftr_digital_engagement,last_login_dt,4,date,N,Y,Digital engagement features
+SYNTH_FEATURES,ftr_digital_engagement,engagement_band,5,string,N,Y,Digital engagement features
+SYNTH_FEATURES,ftr_digital_engagement,period,6,string,Y,N,Digital engagement features
+SYNTH_MART,mart_customer_summary,cust_id,1,string,N,N,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,a_user_id,2,string,N,N,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,segment_cd,3,string,N,Y,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,total_bal,4,"decimal(18,2)",N,Y,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,total_rev_12m,5,"decimal(18,2)",N,Y,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,product_cnt,6,smallint,N,Y,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,attrition_score,7,double,N,Y,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_customer_summary,business_date,8,string,Y,N,Customer summary for SQL Server IQ app
+SYNTH_MART,mart_portfolio_snapshot,a_user_id,1,string,N,N,RM portfolio snapshot
+SYNTH_MART,mart_portfolio_snapshot,region_cd,2,string,N,Y,RM portfolio snapshot
+SYNTH_MART,mart_portfolio_snapshot,cust_cnt,3,int,N,Y,RM portfolio snapshot
+SYNTH_MART,mart_portfolio_snapshot,total_bal,4,"decimal(20,2)",N,Y,RM portfolio snapshot
+SYNTH_MART,mart_portfolio_snapshot,total_rev,5,"decimal(20,2)",N,Y,RM portfolio snapshot
+SYNTH_MART,mart_portfolio_snapshot,business_date,6,string,Y,N,RM portfolio snapshot
+SYNTH_MART,mart_attrition_scores,cust_id,1,string,N,N,Attrition model scores
+SYNTH_MART,mart_attrition_scores,model_nm,2,string,N,Y,Attrition model scores
+SYNTH_MART,mart_attrition_scores,score,3,double,N,Y,Attrition model scores
+SYNTH_MART,mart_attrition_scores,score_decile,4,tinyint,N,Y,Attrition model scores
+SYNTH_MART,mart_attrition_scores,score_band,5,string,N,Y,Attrition model scores
+SYNTH_MART,mart_attrition_scores,model_version,6,string,N,Y,Attrition model scores
+SYNTH_MART,mart_attrition_scores,run_date,7,string,Y,N,Attrition model scores
+SYNTH_MART,mart_nbs_recommendations,cust_id,1,string,N,N,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,a_user_id,2,string,N,N,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,rec_rank,3,tinyint,N,Y,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,product_family,4,string,N,Y,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,propensity,5,double,N,Y,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,reason_cd,6,string,N,Y,Next best solution recommendations
+SYNTH_MART,mart_nbs_recommendations,run_date,7,string,Y,N,Next best solution recommendations
+SYNTH_MART,mart_channel_pref_commercial,cust_id,1,string,N,N,Commercial channel preference
+SYNTH_MART,mart_channel_pref_commercial,a_user_id,2,string,N,N,Commercial channel preference
+SYNTH_MART,mart_channel_pref_commercial,pref_channel,3,string,N,Y,Commercial channel preference
+SYNTH_MART,mart_channel_pref_commercial,pref_prob,4,double,N,Y,Commercial channel preference
+SYNTH_MART,mart_channel_pref_commercial,period,5,string,Y,N,Commercial channel preference
+SYNTH_MART,mart_channel_pref_consumer,cust_id,1,string,N,N,Consumer channel preference
+SYNTH_MART,mart_channel_pref_consumer,pref_channel,2,string,N,Y,Consumer channel preference
+SYNTH_MART,mart_channel_pref_consumer,pref_prob,3,double,N,Y,Consumer channel preference
+SYNTH_MART,mart_channel_pref_consumer,second_channel,4,string,N,Y,Consumer channel preference
+SYNTH_MART,mart_channel_pref_consumer,period,5,string,Y,N,Consumer channel preference
+SYNTH_MART,mart_insights_feed,cust_id,1,string,N,N,RM insight feed
+SYNTH_MART,mart_insights_feed,a_user_id,2,string,N,N,RM insight feed
+SYNTH_MART,mart_insights_feed,insight_type,3,string,N,Y,RM insight feed
+SYNTH_MART,mart_insights_feed,insight_txt,4,string,N,Y,RM insight feed
+SYNTH_MART,mart_insights_feed,priority,5,smallint,N,Y,RM insight feed
+SYNTH_MART,mart_insights_feed,created_dt,6,date,N,Y,RM insight feed
+SYNTH_MART,mart_insights_feed,business_date,7,string,Y,N,RM insight feed
+SYNTH_MART,mart_rm_book,a_user_id,1,string,N,N,RM book of business
+SYNTH_MART,mart_rm_book,cust_id,2,string,N,N,RM book of business
+SYNTH_MART,mart_rm_book,rm_role_cd,3,string,N,Y,RM book of business
+SYNTH_MART,mart_rm_book,book_bal,4,"decimal(18,2)",N,Y,RM book of business
+SYNTH_MART,mart_rm_book,book_rev,5,"decimal(18,2)",N,Y,RM book of business
+SYNTH_MART,mart_rm_book,business_date,6,string,Y,N,RM book of business
+SYNTH_MART,mart_product_penetration,region_cd,1,string,N,Y,Product penetration by region
+SYNTH_MART,mart_product_penetration,product_family,2,string,N,Y,Product penetration by region
+SYNTH_MART,mart_product_penetration,penetration_pct,3,float,N,Y,Product penetration by region
+SYNTH_MART,mart_product_penetration,cust_cnt,4,int,N,Y,Product penetration by region
+SYNTH_MART,mart_product_penetration,period,5,string,Y,N,Product penetration by region
+SYNTH_MART,mart_deposit_trends,cust_id,1,string,N,N,Deposit trend flags
+SYNTH_MART,mart_deposit_trends,a_user_id,2,string,N,N,Deposit trend flags
+SYNTH_MART,mart_deposit_trends,bal_change_30d,3,"decimal(18,2)",N,Y,Deposit trend flags
+SYNTH_MART,mart_deposit_trends,bal_change_90d,4,"decimal(18,2)",N,Y,Deposit trend flags
+SYNTH_MART,mart_deposit_trends,trend_flag,5,string,N,Y,Deposit trend flags
+SYNTH_MART,mart_deposit_trends,business_date,6,string,Y,N,Deposit trend flags
+SYNTH_MART,mart_credit_exposure,cust_id,1,string,N,N,Credit exposure
+SYNTH_MART,mart_credit_exposure,a_user_id,2,string,N,N,Credit exposure
+SYNTH_MART,mart_credit_exposure,total_exposure,3,"decimal(20,2)",N,Y,Credit exposure
+SYNTH_MART,mart_credit_exposure,utilization_pct,4,float,N,Y,Credit exposure
+SYNTH_MART,mart_credit_exposure,risk_band,5,string,N,Y,Credit exposure
+SYNTH_MART,mart_credit_exposure,period,6,string,Y,N,Credit exposure
+SYNTH_MART,mart_revenue_attribution,cust_id,1,string,N,N,Revenue attribution
+SYNTH_MART,mart_revenue_attribution,product_family,2,string,N,Y,Revenue attribution
+SYNTH_MART,mart_revenue_attribution,rev_amt,3,"decimal(18,2)",N,Y,Revenue attribution
+SYNTH_MART,mart_revenue_attribution,attribution_pct,4,float,N,Y,Revenue attribution
+SYNTH_MART,mart_revenue_attribution,period,5,string,Y,N,Revenue attribution
+SYNTH_MART,mart_shap_explanations,cust_id,1,string,N,N,SHAP reason codes
+SYNTH_MART,mart_shap_explanations,model_nm,2,string,N,Y,SHAP reason codes
+SYNTH_MART,mart_shap_explanations,feature_nm,3,string,N,Y,SHAP reason codes
+SYNTH_MART,mart_shap_explanations,shap_value,4,double,N,Y,SHAP reason codes
+SYNTH_MART,mart_shap_explanations,feature_rank,5,tinyint,N,Y,SHAP reason codes
+SYNTH_MART,mart_shap_explanations,run_date,6,string,Y,N,SHAP reason codes
+SYNTH_MART,mart_greenprint_extract,cust_id,1,string,N,N,Greenprint planning extract
+SYNTH_MART,mart_greenprint_extract,a_user_id,2,string,N,N,Greenprint planning extract
+SYNTH_MART,mart_greenprint_extract,blueprint_section,3,string,N,Y,Greenprint planning extract
+SYNTH_MART,mart_greenprint_extract,metric_nm,4,string,N,Y,Greenprint planning extract
+SYNTH_MART,mart_greenprint_extract,metric_val,5,double,N,Y,Greenprint planning extract
+SYNTH_MART,mart_greenprint_extract,business_date,6,string,Y,N,Greenprint planning extract
+SYNTH_MART,mart_score_history,cust_id,1,string,N,N,Score history (all models)
+SYNTH_MART,mart_score_history,model_nm,2,string,N,Y,Score history (all models)
+SYNTH_MART,mart_score_history,score,3,double,N,Y,Score history (all models)
+SYNTH_MART,mart_score_history,run_date,4,string,Y,N,Score history (all models)
+SYNTH_AUDIT,aud_job_runs,job_nm,1,string,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,run_id,2,string,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,start_ts,3,timestamp,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,end_ts,4,timestamp,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,status_cd,5,string,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,row_cnt,6,bigint,N,Y,Job run log
+SYNTH_AUDIT,aud_job_runs,business_date,7,string,N,Y,Job run log
+SYNTH_AUDIT,aud_row_counts,table_nm,1,string,N,Y,Row counts per table and date
+SYNTH_AUDIT,aud_row_counts,business_date,2,string,N,Y,Row counts per table and date
+SYNTH_AUDIT,aud_row_counts,row_cnt,3,bigint,N,Y,Row counts per table and date
+SYNTH_AUDIT,aud_row_counts,check_ts,4,timestamp,N,Y,Row counts per table and date
+SYNTH_AUDIT,aud_model_metrics,model_nm,1,string,N,Y,Model performance metrics
+SYNTH_AUDIT,aud_model_metrics,model_version,2,string,N,Y,Model performance metrics
+SYNTH_AUDIT,aud_model_metrics,metric_nm,3,string,N,Y,Model performance metrics
+SYNTH_AUDIT,aud_model_metrics,metric_val,4,double,N,Y,Model performance metrics
+SYNTH_AUDIT,aud_model_metrics,run_date,5,string,Y,N,Model performance metrics
+SYNTH_AUDIT,aud_psi_csi,model_nm,1,string,N,Y,PSI and CSI
+SYNTH_AUDIT,aud_psi_csi,feature_nm,2,string,N,Y,PSI and CSI
+SYNTH_AUDIT,aud_psi_csi,psi_val,3,double,N,Y,PSI and CSI
+SYNTH_AUDIT,aud_psi_csi,csi_val,4,double,N,Y,PSI and CSI
+SYNTH_AUDIT,aud_psi_csi,bin_cnt,5,tinyint,N,Y,PSI and CSI
+SYNTH_AUDIT,aud_psi_csi,period,6,string,Y,N,PSI and CSI
+SYNTH_AUDIT,aud_reconciliation,table_nm,1,string,N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,business_date,2,string,N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,src_cnt,3,bigint,N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,tgt_cnt,4,bigint,N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,src_sum,5,"decimal(22,2)",N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,tgt_sum,6,"decimal(22,2)",N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_reconciliation,is_match,7,tinyint,N,Y,Source/target reconciliation
+SYNTH_AUDIT,aud_drift_profiles,model_nm,1,string,N,Y,whylogs-style drift profiles
+SYNTH_AUDIT,aud_drift_profiles,feature_nm,2,string,N,Y,whylogs-style drift profiles
+SYNTH_AUDIT,aud_drift_profiles,profile_json,3,string,N,Y,whylogs-style drift profiles
+SYNTH_AUDIT,aud_drift_profiles,run_date,4,string,Y,N,whylogs-style drift profiles

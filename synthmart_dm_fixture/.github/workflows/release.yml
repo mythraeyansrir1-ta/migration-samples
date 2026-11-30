@@ -1,0 +1,26 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: "1"          # flip to 0 in the protected environment only
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.8"
+      - run: pip install wheel twine
+      - name: check VERSION matches tag
+        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+      - run: make publish
+      - run: make zip
+      - uses: actions/upload-artifact@v3
+        with:
+          name: synthmart-zip
+          path: dist/synthmart.zip

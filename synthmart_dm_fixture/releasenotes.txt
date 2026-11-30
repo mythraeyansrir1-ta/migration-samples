@@ -1,0 +1,49 @@
+synthmart release notes
+=======================
+
+3.14.2 - 2025-08-04
+  - IQ: run_customer_summary loads only the primary RM row (duplicate cust_id fix, see fix_validation_check.py)
+  - channel_model_consumer: pref_channel mapping for "CALL" vs "IVR" merged
+  - releasenotes now list the model version that went live
+
+3.14.1 - 2025-07-14
+  - attrition model v3.2 promoted (model_rfc2025-07-27 path, retrained on Apr-Jun 2025)
+  - score_shap: top 10 features per customer instead of top 5
+  - monthly_monitoring writes KS and AUC to SYNTH_AUDIT.aud_model_metrics
+
+3.14.0 - 2025-06-02
+  - src/ layout: synthmart, sparkprofile, lakeio and hive_apply moved under src/
+  - setup.py reads VERSION; Makefile publish target added
+  - contest.py moved to the repo root
+
+3.13.3 - 2025-04-22
+  - features: digital_engagement added (ftr_digital_engagement)
+  - delta_features: delta_pct guarded against divide by zero
+
+3.13.0 - 2025-02-10
+  - ml_model: PSI thresholds 0.10 / 0.25 agreed with model risk
+  - population_stability.py for ad hoc PSI/CSI across all model input features
+
+3.12.0 - 2024-11-18
+  - ftr_model_input recreated; utilization_pct written as double by the new job (catalog still says float)
+  - r2_style_reasonableness_test.py thresholds agreed (R2 0.80 fail / 0.90 warn)
+
+3.11.2 - 2024-09-09
+  - IQ: IQ_RMBook merge proc renamed usp_IQ_RMBook_Merge
+  - copy_prod_data_down invalidates Impala metadata after each table
+
+3.10.0 - 2024-05-06
+  - channel models (commercial / consumer) moved into this repo
+  - Livy DAG replaces the cron entries on the edge node
+
+3.9.1 - 2024-02-12
+  - stage_loads: raw_channel_events dedup on event_id
+  - delete_partitions one-time job for the Jan 2024 reload
+
+3.9.0 - 2023-11-20
+  - attrition model v3.0 (random forest) replaces the v2 GBT
+  - models/attrition_rf_v3.pkl sklearn baseline committed for the model risk comparison
+
+3.8.0 - 2023-08-14
+  - first release tracked in this file
+  - legacy/ HiveContext loaders kept for reference only

@@ -1,0 +1,8 @@
+# prod environment - changes need a CAB ticket
+data_mart_name: SYNTH_MART
+sql_server_host: sqlsrv-mart-prod.synthcorp.invalid
+sql_server_db: SynthIQ
+oracle_host: ora-ledger-prod.synthcorp.invalid
+impala_host: impala-prod.synthcorp.invalid
+vault_folder: synthmart/prod
+service_user: svc_synthmart_prod

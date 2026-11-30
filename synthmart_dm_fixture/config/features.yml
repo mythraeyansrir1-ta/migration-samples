@@ -1,0 +1,33 @@
+# monthly feature builds
+run_date: "2025-07-27"
+lookback_months: 12
+areas:
+  CREDIT:
+    module: synthmart.features.credit_features
+    table: SYNTH_FEATURES.ftr_credit_monthly
+    lags: [1, 2]
+    rolling: [3]
+  DEPOSIT:
+    module: synthmart.features.deposit_features
+    table: SYNTH_FEATURES.ftr_deposit_monthly
+    lags: [1, 2, 3]
+    rolling: [3, 6]
+  REVENUE:
+    module: synthmart.features.revenue_features
+    table: SYNTH_FEATURES.ftr_revenue_monthly
+    lags: [1]
+    rolling: [3, 12]
+  C360:
+    module: synthmart.features.customer_360
+    table: SYNTH_FEATURES.ftr_customer_360
+  TXN:
+    module: synthmart.features.txn_behavior
+    table: SYNTH_FEATURES.ftr_txn_behavior
+    rolling: [3]
+  DIGITAL:
+    module: synthmart.features.digital_engagement
+    table: SYNTH_FEATURES.ftr_digital_engagement
+fill_values:
+  numeric: 0
+  string: UNK
+coalesce_partitions: 10

@@ -1,0 +1,31 @@
+# attrition model settings (mirrors synthmart/ml_model/config.py; the module is still the source of truth)
+model_name: synth_attrition_rfc
+model_version: v3.2
+label_col: attrition_flag
+key_col: cust_id
+run_date: "2025-07-27"
+period: "202507"
+training_dates: ["2025-04-27", "2025-05-25", "2025-06-29"]
+holdout_dates: ["2025-07-27"]
+paths:
+  model: /tables/SYNTH_MART/ATTRITION/ModelObj/model_rfc2025-07-27
+  gbt_model: /tables/SYNTH_MART/ATTRITION/ModelObj/model_gbt2025-07-27
+  pipeline: /tables/SYNTH_MART/ATTRITION/ModelObj/pipeline_2025-07-27
+  sklearn_pickle: models/attrition_rf_v3.pkl
+  plots: output/plots
+random_forest:
+  numTrees: 300
+  maxDepth: 10
+  minInstancesPerNode: 50
+  featureSubsetStrategy: sqrt
+  seed: 20250727
+gbt:
+  maxIter: 120
+  maxDepth: 6
+  stepSize: 0.05
+score_bands:
+  high: 0.65
+  medium: 0.35
+spark:
+  memory: 200
+  vcpu: 10

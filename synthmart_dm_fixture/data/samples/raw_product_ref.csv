@@ -1,0 +1,15 @@
+product_cd,product_nm,product_family,line_of_business,is_active
+DDA01,Everyday Checking,DDA,CONSUMER,1
+DDA02,Business Checking,DDA,COMMERCIAL,1
+SAV01,Synth Savings,SAV,CONSUMER,1
+SAV02,Money Market,SAV,CONSUMER,1
+CD012,12M Certificate,CD,CONSUMER,1
+CD024,24M Certificate,CD,CONSUMER,1
+LN001,Term Loan,LOAN,COMMERCIAL,1
+LN002,Auto Loan,LOAN,CONSUMER,1
+MTG01,Mortgage 30Y,MTG,CONSUMER,1
+CRD01,Synth Card,CARD,CONSUMER,1
+CRD02,Business Card,CARD,COMMERCIAL,1
+HEL01,Home Equity Line,LOAN,CONSUMER,0
+TRS01,Treasury Sweep,DDA,COMMERCIAL,1
+WLT01,Managed Portfolio,INV,WEALTH,1

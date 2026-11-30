@@ -1,0 +1,19 @@
+name: synthmart
+channels:
+  - conda-forge
+dependencies:
+  - python=3.7
+  - openjdk=8
+  - pyspark=2.4.8
+  - pandas=1.1.5
+  - numpy=1.19.5
+  - scipy=1.5.4
+  - scikit-learn=0.24.2
+  - matplotlib=3.3.4
+  - pyyaml=5.4.1
+  - pytest
+  - pip
+  - pip:
+      - JayDeBeApi==1.2.3
+      - shap==0.39.0
+      - whylogs==0.6.2

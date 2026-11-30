@@ -1,0 +1,10 @@
+# periods re-run by scripts/backfill_features.sh after the 2025-05 branch re-map
+periods: ["202501", "202502", "202503", "202504", "202505"]
+run_dates:
+  "202501": "2025-01-26"
+  "202502": "2025-02-23"
+  "202503": "2025-03-30"
+  "202504": "2025-04-27"
+  "202505": "2025-05-25"
+areas: [CREDIT, DEPOSIT, REVENUE, C360, TXN]
+# periods: ["202410", "202411", "202412"]

@@ -1,0 +1,21 @@
+psi:
+  warn: 0.10
+  alert: 0.25
+csi:
+  warn: 0.10
+  alert: 0.25
+model_metrics:
+  auc_min: 0.70
+  ks_min: 0.25
+  top_decile_lift_min: 2.0
+reasonableness:
+  r2_fail: 0.80
+  r2_warn: 0.90
+  decile_stay_min: 0.55
+  mean_shift_max: 0.05
+freshness_hours:
+  SYNTH_RAW: 30
+  SYNTH_CORE: 36
+  SYNTH_MART: 48
+row_count_change_pct_max: 0.03
+alert_channel: "#synthmart-alerts"
