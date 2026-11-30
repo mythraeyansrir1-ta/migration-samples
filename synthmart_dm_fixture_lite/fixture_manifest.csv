@@ -1,0 +1,461 @@
+id,file,line,category,outcome,construct,snippet
+F00001,dags/synthmart_livy_dag.py,25,hdfs_literal,POSITIVE,hdfs:// string literal,"APP_ROOT = ""hdfs://synthns/user/svc_synthmart/apps/synthmart/"""
+F00002,legacy/old_balance_extract.py,28,python2_syntax,POSITIVE,xrange(),for i in xrange(n_days):
+F00003,legacy/old_balance_extract.py,37,python2_syntax,POSITIVE,dict.iteritems(),"for k, v in FAMILY_MAP.iteritems():"
+F00004,legacy/old_balance_extract.py,45,python2_syntax,POSITIVE,print statement,"print ""running:"", q"
+F00005,legacy/old_balance_extract.py,53,python2_syntax,POSITIVE,dict.iteritems(),"for bd, n in sorted(counts.iteritems()):"
+F00006,legacy/old_balance_extract.py,54,python2_syntax,POSITIVE,print statement,"print ""%s %10d"" % (bd, n)"
+F00007,legacy/old_balance_extract.py,56,python2_syntax,POSITIVE,print statement,"print ""total rows:"", total"
+F00008,legacy/old_balance_extract.py,58,python2_syntax,POSITIVE,print statement,"print ""WARNING: average rows per day looks low"""
+F00009,legacy/old_balance_extract.py,63,python2_syntax,POSITIVE,print statement,"print ""usage: old_balance_extract.py <end_date> [n_days]"""
+F00010,legacy/old_balance_extract.py,77,python2_syntax,POSITIVE,print statement,"print ""%s rows=%d"" % (bd, n)"
+F00011,legacy/old_balance_extract.py,79,python2_syntax,POSITIVE,unicode(),"lines = df.rdd.map(lambda r: ""|"".join([unicode(x) for x in r]))"
+F00012,legacy/old_balance_extract.py,81,python2_syntax,POSITIVE,"except E, e","except Exception, e:"
+F00013,legacy/old_balance_extract.py,82,python2_syntax,POSITIVE,print statement,"print ""failed for"", bd, str(e)"
+F00014,r2_style_reasonableness_test.py,15,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in comment,"# On the cluster people used to launch this through spark-submit with --py-files synthmart.zip,"
+F00015,r2_style_reasonableness_test.py,67,hdfs_literal,POSITIVE,hdfs:// string literal,"PRIOR_RUN_ROOT = ""hdfs://synthns/tables/SYNTH_MART/SCORES/"""
+F00016,r2_style_reasonableness_test.py,299,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00017,r2_style_reasonableness_test.py,301,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,FROM SYNTH_MART.mart_attrition_scores
+F00018,r2_style_reasonableness_test.py,309,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE period = '{period}'"")"
+F00019,r2_style_reasonableness_test.py,309,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"df = spark.sql(f""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE period = '{period}'"")"
+F00020,r2_style_reasonableness_test.py,314,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00021,r2_style_reasonableness_test.py,316,hive_table_ref,POSITIVE,SYNTH_MART.mart_shap_explanations,FROM SYNTH_MART.mart_shap_explanations
+F00022,r2_style_reasonableness_test.py,332,narrow_numeric_type,POSITIVE,"cast(""float"")","new = read_scores(spark, run_date).select(KEY, F.col(SCORE).cast(""float"").alias(""score_new""),"
+F00023,r2_style_reasonableness_test.py,336,narrow_numeric_type,POSITIVE,"cast(""int"")","F.col(""score_decile"").cast(""int"").alias(""decile_old_tbl""),"
+F00024,r2_style_reasonableness_test.py,339,cache_persist,POSITIVE,cache(),both = both.cache()
+F00025,r2_style_reasonableness_test.py,504,schema_read_in_loop,POSITIVE,.dtypes inside loop,old_types[c] = dict(old_df.dtypes)[c]
+F00026,r2_style_reasonableness_test.py,506,schema_read_in_loop,POSITIVE,.columns inside loop,if c not in new_df.columns:
+F00027,r2_style_reasonableness_test.py,517,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"expected = get_schema(""SYNTH_FEATURES.ftr_model_input"", include_partitions=True)"
+F00028,r2_style_reasonableness_test.py,544,collect_topandas,POSITIVE,toPandas(),"pdf = agg_new.join(agg_old, ""feature_nm"", ""outer"").toPandas()"
+F00029,r2_style_reasonableness_test.py,872,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in help string,"p.add_argument(""--from_parquet"", action=""store_true"", help=""read scores from the HDFS parquet copy instead of Hive"")"
+F00030,r2_style_reasonableness_test.py,896,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.shuffle.partitions"", ""400"")"
+F00031,r2_style_reasonableness_test.py,898,legacy_context,POSITIVE,SQLContext(),sqlContext = SQLContext(spark.sparkContext)  # old notebook code still uses sqlContext below
+F00032,r2_style_reasonableness_test.py,917,temp_view,POSITIVE,createOrReplaceTempView,"both.createOrReplaceTempView(""v_score_compare"")"
+F00033,r2_style_reasonableness_test.py,918,dynamic_sql,POSITIVE,f-string SQL,"big_movers = spark.sql(f"""""""
+F00034,r2_style_reasonableness_test.py,929,collect_topandas,POSITIVE,toPandas(),both_pdf = both.toPandas()
+F00035,r2_style_reasonableness_test.py,952,cache_persist,POSITIVE,persist(),mi_new = mi_new.persist(StorageLevel.MEMORY_AND_DISK)
+F00036,r2_style_reasonableness_test.py,953,collect_topandas,POSITIVE,toPandas(),"seg_map = mi_new.select(KEY, ""segment_cd"").dropDuplicates([KEY]).toPandas()"
+F00037,r2_style_reasonableness_test.py,1008,collect_topandas,POSITIVE,toPandas(),"feat_pdf = mi_new.select([KEY] + CORE_FEATURES).sample(False, 0.05, seed=mcfg.SEED).toPandas()"
+F00038,r2_style_reasonableness_test.py,1050,collect_topandas,POSITIVE,toPandas(),"lab_pdf = lab_cur.join(lab_prior, KEY, ""outer"").sample(False, 0.25, seed=mcfg.SEED).toPandas()"
+F00039,scripts/run_job.sh,2,shell_job_launch,NEGATIVE,spark-submit in comment,"# Run one synthmart job module locally / on the edge node (client mode, no spark-submit wrapper)."
+F00040,scripts/spark_submit_job.sh,5,shell_job_launch,NEGATIVE,spark-submit in comment,#   spark-submit --master yarn --deploy-mode cluster \
+F00041,scripts/spark_submit_job.sh,28,shell_job_launch,POSITIVE,spark-submit,CMD=(spark-submit --master yarn --deploy-mode cluster
+F00042,src/lakeio.py,127,schema_read_in_loop,POSITIVE,.columns inside loop,if field.name in df.columns:
+F00043,src/lakeio.py,165,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.parquet.compression.codec"", ""snappy"")"
+F00044,src/lakeio.py,166,session_config,POSITIVE,conf.set,"spark.conf.set(""synthmart.data_mart_name"", cfg[""data_mart_name""])"
+F00045,src/lakeio.py,173,dynamic_sql,POSITIVE,%-formatted SQL,"cmd = [""impala-shell"", ""-i"", cfg[""impala_host""], ""-q"", ""INVALIDATE METADATA %s"" % table_name]"
+F00046,src/sparkprofile.py,37,session_config,POSITIVE,config(),".config(""spark.executor.instances"", str(executors))"
+F00047,src/sparkprofile.py,38,session_config,POSITIVE,config(),".config(""spark.executor.cores"", str(cores))"
+F00048,src/sparkprofile.py,39,session_config,POSITIVE,config(),".config(""spark.executor.memory"", ""%sg"" % mem)"
+F00049,src/sparkprofile.py,40,session_config,POSITIVE,config(),".config(""spark.sql.sources.partitionOverwriteMode"", ""dynamic"")"
+F00050,src/synthmart/data_engineering/pipeline_loads.py,1,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in docstring,"""""""RAW -> STAGE -> CORE loads for the synthmart data mart (one module, four stages)."
+F00051,src/synthmart/data_engineering/pipeline_loads.py,85,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,"DAILY_TARGET = ""SYNTH_CORE.core_daily_balances"""
+F00052,src/synthmart/data_engineering/pipeline_loads.py,116,session_config,POSITIVE,conf.set,"spark.conf.set(""hive.exec.dynamic.partition"", ""true"")"
+F00053,src/synthmart/data_engineering/pipeline_loads.py,117,session_config,POSITIVE,conf.set,"spark.conf.set(""hive.exec.dynamic.partition.mode"", ""nonstrict"")"
+F00054,src/synthmart/data_engineering/pipeline_loads.py,122,legacy_context,POSITIVE,SparkContext.getOrCreate,sc = SparkContext.getOrCreate()
+F00055,src/synthmart/data_engineering/pipeline_loads.py,157,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00056,src/synthmart/data_engineering/pipeline_loads.py,161,hive_table_ref,POSITIVE,SYNTH_RAW.raw_customer_master,FROM SYNTH_RAW.raw_customer_master
+F00057,src/synthmart/data_engineering/pipeline_loads.py,169,narrow_numeric_type,POSITIVE,ShortType(),"F.floor(F.months_between(F.lit(load_date), F.col(""birth_dt"")) / 12).cast(ShortType()))"
+F00058,src/synthmart/data_engineering/pipeline_loads.py,185,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_customer,"write_hive_table_from_schema(spark, cleaned, ""SYNTH_STAGE.stg_customer"", mode=""overwrite"")"
+F00059,src/synthmart/data_engineering/pipeline_loads.py,191,temp_view,POSITIVE,createOrReplaceTempView,"acct_raw.createOrReplaceTempView(""v_acct_raw"")"
+F00060,src/synthmart/data_engineering/pipeline_loads.py,192,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f"""""""
+F00061,src/synthmart/data_engineering/pipeline_loads.py,193,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_account,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_account PARTITION (load_date = '{load_date}')
+F00062,src/synthmart/data_engineering/pipeline_loads.py,193,partition_overwrite,POSITIVE,INSERT OVERWRITE TABLE,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_account PARTITION (load_date = '{load_date}')
+F00063,src/synthmart/data_engineering/pipeline_loads.py,200,narrow_numeric_type,POSITIVE,SQL CAST AS TINYINT,"CAST(CASE WHEN a.close_dt IS NULL AND a.acct_status IN ('A', 'O') THEN 1 ELSE 0 END AS TINYINT) AS is_open,"
+F00064,src/synthmart/data_engineering/pipeline_loads.py,203,hive_table_ref,POSITIVE,SYNTH_RAW.raw_product_ref,LEFT JOIN SYNTH_RAW.raw_product_ref p
+F00065,src/synthmart/data_engineering/pipeline_loads.py,218,cache_persist,POSITIVE,cache(),return acct.cache()
+F00066,src/synthmart/data_engineering/pipeline_loads.py,224,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f"""""""
+F00067,src/synthmart/data_engineering/pipeline_loads.py,225,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_daily_balance,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_daily_balance PARTITION (business_date)
+F00068,src/synthmart/data_engineering/pipeline_loads.py,225,partition_overwrite,POSITIVE,INSERT OVERWRITE TABLE,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_daily_balance PARTITION (business_date)
+F00069,src/synthmart/data_engineering/pipeline_loads.py,244,physical_layout_hint,POSITIVE,SQL hint DISTRIBUTE BY,DISTRIBUTE BY business_date
+F00070,src/synthmart/data_engineering/pipeline_loads.py,253,hive_table_ref,POSITIVE,SYNTH_RAW.raw_deposit_txn,"dep = (spark.table(""SYNTH_RAW.raw_deposit_txn"").where(F.col(""load_date"") == load_date)"
+F00071,src/synthmart/data_engineering/pipeline_loads.py,297,narrow_numeric_type,POSITIVE,SQL CAST AS SMALLINT,"F.expr(f""CAST(greatest(datediff('{business_date}', to_date(last_pmt_ts)) - 30, 0) AS SMALLINT)""))"
+F00072,src/synthmart/data_engineering/pipeline_loads.py,325,dynamic_sql,POSITIVE,f-string SQL,"ev = spark.sql(f"""""""
+F00073,src/synthmart/data_engineering/pipeline_loads.py,334,python2_syntax,NEGATIVE,'<>' inside SQL string,AND event_type <> 'heartbeat'
+F00074,src/synthmart/data_engineering/pipeline_loads.py,346,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f"""""""
+F00075,src/synthmart/data_engineering/pipeline_loads.py,352,temp_view,POSITIVE,createOrReplaceTempView,""""""").createOrReplaceTempView(""v_rm_roles"")"
+F00076,src/synthmart/data_engineering/pipeline_loads.py,354,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f"""""""
+F00077,src/synthmart/data_engineering/pipeline_loads.py,355,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_rm_portfolio,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_rm_portfolio PARTITION (snapshot_month = '{snapshot_month}')
+F00078,src/synthmart/data_engineering/pipeline_loads.py,355,partition_overwrite,POSITIVE,INSERT OVERWRITE TABLE,INSERT OVERWRITE TABLE SYNTH_STAGE.stg_rm_portfolio PARTITION (snapshot_month = '{snapshot_month}')
+F00079,src/synthmart/data_engineering/pipeline_loads.py,357,narrow_numeric_type,POSITIVE,SQL CAST AS TINYINT,CAST(CASE WHEN role_cd = 'PRI' AND rk = 1 THEN 1 ELSE 0 END AS TINYINT) AS is_primary
+F00080,src/synthmart/data_engineering/pipeline_loads.py,375,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_product_holdings,"write_hive_table_from_schema(spark, hold, ""SYNTH_STAGE.stg_product_holdings"", mode=""overwrite"")"
+F00081,src/synthmart/data_engineering/pipeline_loads.py,391,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_business_calendar,"out.write.mode(""overwrite"").format(""hive"").saveAsTable(""SYNTH_STAGE.stg_business_calendar"")"
+F00082,src/synthmart/data_engineering/pipeline_loads.py,399,schema_read_in_loop,POSITIVE,.columns inside loop,"missing = [c for c in EXPECTED_COLS.get(tbl, []) if c not in frame.columns]"
+F00083,src/synthmart/data_engineering/pipeline_loads.py,450,rdd,POSITIVE,.rdd,n_parts = acct.rdd.getNumPartitions()
+F00084,src/synthmart/data_engineering/pipeline_loads.py,492,temp_view,POSITIVE,createOrReplaceTempView,".select(""acct_id"", ""cust_id"", ""product_family"").createOrReplaceTempView(""v_acct_raw_fam"")"
+F00085,src/synthmart/data_engineering/pipeline_loads.py,533,hive_table_ref,POSITIVE,SYNTH_RAW.raw_branch_ref,FROM SYNTH_RAW.raw_branch_ref
+F00086,src/synthmart/data_engineering/pipeline_loads.py,564,hive_table_ref,POSITIVE,SYNTH_CORE.core_household,"write_hive_table_from_schema(spark, hh, ""SYNTH_CORE.core_household"", mode=""overwrite"")"
+F00087,src/synthmart/data_engineering/pipeline_loads.py,569,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_customer,"cust = spark.table(""SYNTH_STAGE.stg_customer"").where(F.col(""load_date"") == load_date)"
+F00088,src/synthmart/data_engineering/pipeline_loads.py,586,cache_persist,POSITIVE,cache(),merged = dim.unionByName(gone).cache()
+F00089,src/synthmart/data_engineering/pipeline_loads.py,592,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"write_hive_table_from_schema(spark, snap, ""SYNTH_CORE.core_customer_dim"", mode=""overwrite"")"
+F00090,src/synthmart/data_engineering/pipeline_loads.py,598,dynamic_sql,POSITIVE,f-string SQL,"acct = spark.sql(f"""""""
+F00091,src/synthmart/data_engineering/pipeline_loads.py,603,hive_table_ref,POSITIVE,SYNTH_RAW.raw_product_ref,LEFT JOIN SYNTH_RAW.raw_product_ref p ON s.product_cd = p.product_cd
+F00092,src/synthmart/data_engineering/pipeline_loads.py,607,hive_table_ref,POSITIVE,SYNTH_CORE.core_account_dim,"acct.write.mode(""overwrite"").format(""parquet"").saveAsTable(""SYNTH_CORE.core_account_dim"")"
+F00093,src/synthmart/data_engineering/pipeline_loads.py,615,schema_read_in_loop,POSITIVE,.columns inside loop,keys = [k for k in DIM_KEYS[name] if k in frame.columns]
+F00094,src/synthmart/data_engineering/pipeline_loads.py,617,collect_topandas,POSITIVE,collect(),rows = dups.collect()
+F00095,src/synthmart/data_engineering/pipeline_loads.py,767,dynamic_sql,POSITIVE,f-string SQL,"rows = spark.sql(f"""""""
+F00096,src/synthmart/data_engineering/pipeline_loads.py,850,partition_overwrite,POSITIVE,insertInto(overwrite=True),"sel.write.insertInto(DAILY_TARGET, overwrite=True)"
+F00097,src/synthmart/data_engineering/pipeline_loads.py,857,dynamic_sql,POSITIVE,str.format SQL,"q = """""""
+F00098,src/synthmart/data_engineering/pipeline_loads.py,859,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,FROM SYNTH_CORE.core_daily_balances
+F00099,src/synthmart/data_engineering/pipeline_loads.py,966,cache_persist,POSITIVE,cache(),"final = add_mtd_average(filled).repartition(200, ""acct_id"").cache()"
+F00100,src/synthmart/data_engineering/pipeline_loads.py,966,physical_layout_hint,POSITIVE,repartition(),"final = add_mtd_average(filled).repartition(200, ""acct_id"").cache()"
+F00101,src/synthmart/data_engineering/pipeline_loads.py,1019,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00102,src/synthmart/data_engineering/pipeline_loads.py,1023,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,FROM SYNTH_CORE.core_daily_balances
+F00103,src/synthmart/data_engineering/pipeline_loads.py,1048,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_txn_enriched,"txn = self.spark.table(""SYNTH_STAGE.stg_txn_enriched"").where(F.col(""txn_month"") == self.period)"
+F00104,src/synthmart/data_engineering/pipeline_loads.py,1068,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT h.cust_id, h.product_family, sum(h.acct_cnt) AS acct_cnt, """
+F00105,src/synthmart/data_engineering/pipeline_loads.py,1068,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_product_holdings,"""SELECT h.cust_id, h.product_family, sum(h.acct_cnt) AS acct_cnt, """
+F00106,src/synthmart/data_engineering/pipeline_loads.py,1076,narrow_numeric_type,POSITIVE,ShortType(),"hold.withColumn(""acct_cnt"", F.col(""acct_cnt"").cast(ShortType()))"
+F00107,src/synthmart/data_engineering/pipeline_loads.py,1103,dynamic_sql,POSITIVE,f-string SQL,"fees = self.spark.sql(f"""""""
+F00108,src/synthmart/data_engineering/pipeline_loads.py,1106,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_txn_enriched,FROM SYNTH_STAGE.stg_txn_enriched t
+F00109,src/synthmart/data_engineering/pipeline_loads.py,1126,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_channel_events,"self.spark.table(""SYNTH_STAGE.stg_channel_events"")"
+F00110,src/synthmart/data_engineering/pipeline_loads.py,1149,cache_persist,POSITIVE,cache(),self.frames[name] = df.cache()
+F00111,src/synthmart/data_engineering/pipeline_loads.py,1166,schema_read_in_loop,POSITIVE,.columns inside loop,extra = [c for c in df.columns if c not in expected]
+F00112,src/synthmart/data_engineering/pipeline_loads.py,1167,schema_read_in_loop,POSITIVE,.columns inside loop,missing = [c for c in expected if c not in df.columns]
+F00113,src/synthmart/data_engineering/pipeline_loads.py,1245,rdd,NEGATIVE,functools.reduce (not RDD),"trend = reduce(DF.unionByName, frames).orderBy(""period"")"
+F00114,src/synthmart/data_engineering/utils.py,70,jdbc,POSITIVE,.jdbc(),"df.write.jdbc(url=url, table=target, mode=mode, properties=props)"
+F00115,src/synthmart/data_engineering/utils.py,89,dynamic_sql,POSITIVE,%-formatted SQL,"stmt = ""EXEC dbo.%s %s"" % (proc_name, placeholders)"
+F00116,src/synthmart/data_engineering/utils.py,93,jdbc,POSITIVE,jaydebeapi.connect,"conn = jaydebeapi.connect(SQL_SERVER_DRIVER, url, [props[""user""], props[""password""]], MSSQL_JAR)"
+F00117,src/synthmart/data_engineering/utils.py,117,jdbc,POSITIVE,"format(""jdbc"")","spark.read.format(""jdbc"")"
+F00118,src/synthmart/data_engineering/utils.py,144,jdbc,POSITIVE,.jdbc(),"return spark.read.jdbc(url, table, properties=props)"
+F00119,src/synthmart/data_engineering/utils.py,159,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_business_calendar,"spark.table(""SYNTH_STAGE.stg_business_calendar"")"
+F00120,src/synthmart/features/customer_360.py,30,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_customer_360,"TARGET = ""SYNTH_FEATURES.ftr_customer_360"""
+F00121,src/synthmart/features/customer_360.py,86,legacy_context,POSITIVE,SQLContext(),self.sql_ctx = SQLContext(spark.sparkContext)
+F00122,src/synthmart/features/customer_360.py,98,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00123,src/synthmart/features/customer_360.py,119,dynamic_sql,POSITIVE,f-string SQL,"hh = self.spark.sql(f"""""""
+F00124,src/synthmart/features/customer_360.py,149,physical_layout_hint,POSITIVE,broadcast(),"out = base.select(""cust_id"", ""branch_id"").join(F.broadcast(br), ""branch_id"", ""left"").drop(""branch_id"")"
+F00125,src/synthmart/features/customer_360.py,157,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, """
+F00126,src/synthmart/features/customer_360.py,166,narrow_numeric_type,POSITIVE,ShortType(),"ph = ph.withColumn(""product_cnt"", F.least(F.col(""product_cnt""), F.lit(MAX_PRODUCT_CNT)).cast(ShortType()))"
+F00127,src/synthmart/features/customer_360.py,210,dynamic_sql,POSITIVE,f-string SQL,"dg = self.spark.sql(f"""""""
+F00128,src/synthmart/features/customer_360.py,236,dynamic_sql,POSITIVE,f-string SQL,"cu = self.spark.sql(f"""""""
+F00129,src/synthmart/features/customer_360.py,291,dynamic_sql,POSITIVE,f-string SQL,"rm = self.spark.sql(f"""""""
+F00130,src/synthmart/features/customer_360.py,357,cache_persist,POSITIVE,cache(),df = df.cache()
+F00131,src/synthmart/features/customer_360.py,366,schema_read_in_loop,POSITIVE,.printSchema() inside loop,df.printSchema()
+F00132,src/synthmart/features/customer_360.py,394,schema_read_in_loop,POSITIVE,.columns inside loop,"keep = [c for c in right.columns if c == ""cust_id"" or c not in out.columns]"
+F00133,src/synthmart/features/customer_360.py,394,schema_read_in_loop,POSITIVE,.columns inside loop,"keep = [c for c in right.columns if c == ""cust_id"" or c not in out.columns]"
+F00134,src/synthmart/features/customer_360.py,418,narrow_numeric_type,POSITIVE,ByteType(),".withColumn(""digital_flag"", F.coalesce(F.col(""digital_flag""), F.lit(0)).cast(ByteType()))"
+F00135,src/synthmart/features/customer_360.py,439,schema_read_in_loop,POSITIVE,.columns inside loop,"exprs = [F.sum(F.when(F.col(c).isNull(), 1).otherwise(0)).alias(c) for c in cols if c in df.columns]"
+F00136,src/synthmart/features/customer_360.py,440,collect_topandas,POSITIVE,collect(),row = df.agg(*exprs).collect()[0]
+F00137,src/synthmart/features/customer_360.py,449,temp_view,POSITIVE,createOrReplaceTempView,"c360.createOrReplaceTempView(""v_c360"")"
+F00138,src/synthmart/features/customer_360.py,465,dynamic_sql,POSITIVE,f-string SQL,"prev = spark.sql(f"""""""
+F00139,src/synthmart/features/customer_360.py,473,collect_topandas,POSITIVE,collect(),rows = cmp_df.collect()
+F00140,src/synthmart/features/customer_360.py,548,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in comment,"# hdfs://synthns/tables/SYNTH_MART/C360 was the old fully qualified location, nameservice is implied now"
+F00141,src/synthmart/features/customer_360.py,654,collect_topandas,POSITIVE,collect(),"vals = [r[0] for r in self.df.select(""digital_flag"").distinct().collect()]"
+F00142,src/synthmart/features/customer_360.py,701,schema_read_in_loop,POSITIVE,.columns inside loop,df = df.select(*[c for c in C360_COLS if c in df.columns])
+F00143,src/synthmart/features/customer_360.py,704,cache_persist,POSITIVE,cache(),hist = hist.cache()
+F00144,src/synthmart/features/customer_360.py,711,temp_view,POSITIVE,registerTempTable,"c360.registerTempTable(""c360_legacy"")"
+F00145,src/synthmart/features/customer_360.py,739,cache_persist,POSITIVE,persist(),wide = wide.persist()
+F00146,src/synthmart/features/customer_360.py,820,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_customer_360,"p = argparse.ArgumentParser(description=""Build SYNTH_FEATURES.ftr_customer_360 and the C360 parquet area"")"
+F00147,src/synthmart/features/feature_builders.py,188,schema_read_in_loop,POSITIVE,.schema inside loop,"elif isinstance(df.schema[c].dataType, DecimalType):"
+F00148,src/synthmart/features/feature_builders.py,198,schema_read_in_loop,POSITIVE,.columns inside loop,if c not in df.columns:
+F00149,src/synthmart/features/feature_builders.py,225,narrow_numeric_type,POSITIVE,"cast(""int"")","df = df.withColumn(c, F.coalesce(F.col(c), F.lit(0)).cast(""int""))"
+F00150,src/synthmart/features/feature_builders.py,242,partition_overwrite,POSITIVE,"mode(""overwrite"") + partitionBy/insertInto","df.coalesce(OUTPUT_FILES).write.mode(""overwrite"").partitionBy(""period"").parquet(path)"
+F00151,src/synthmart/features/feature_builders.py,242,physical_layout_hint,POSITIVE,coalesce(),"df.coalesce(OUTPUT_FILES).write.mode(""overwrite"").partitionBy(""period"").parquet(path)"
+F00152,src/synthmart/features/feature_builders.py,249,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_credit_monthly,"CREDIT_TABLE = ""SYNTH_FEATURES.ftr_credit_monthly"""
+F00153,src/synthmart/features/feature_builders.py,279,dynamic_sql,POSITIVE,f-string SQL,"row = spark.sql(f"""""""
+F00154,src/synthmart/features/feature_builders.py,281,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_business_calendar,FROM SYNTH_STAGE.stg_business_calendar
+F00155,src/synthmart/features/feature_builders.py,294,dynamic_sql,POSITIVE,f-string SQL,"bureau = spark.sql(f"""""""
+F00156,src/synthmart/features/feature_builders.py,298,hive_table_ref,POSITIVE,SYNTH_RAW.raw_credit_bureau,FROM SYNTH_RAW.raw_credit_bureau
+F00157,src/synthmart/features/feature_builders.py,303,narrow_numeric_type,POSITIVE,SQL CAST AS SMALLINT,"CAST(bureau_score AS SMALLINT) AS bureau_score,"
+F00158,src/synthmart/features/feature_builders.py,341,collect_topandas,POSITIVE,collect(),).collect()[0]
+F00159,src/synthmart/features/feature_builders.py,351,temp_view,POSITIVE,createOrReplaceTempView,"loans.createOrReplaceTempView(""v_loan_pos"")"
+F00160,src/synthmart/features/feature_builders.py,390,dynamic_sql,POSITIVE,%-formatted SQL,""""""""
+F00161,src/synthmart/features/feature_builders.py,417,narrow_numeric_type,POSITIVE,FloatType(),".cast(FloatType()),"
+F00162,src/synthmart/features/feature_builders.py,483,schema_read_in_loop,POSITIVE,.columns inside loop,if field.name not in final.columns:
+F00163,src/synthmart/features/feature_builders.py,515,cache_persist,POSITIVE,cache(),final.cache()
+F00164,src/synthmart/features/feature_builders.py,537,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_deposit_monthly,"DEPOSIT_TABLE = ""SYNTH_FEATURES.ftr_deposit_monthly"""
+F00165,src/synthmart/features/feature_builders.py,556,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, """
+F00166,src/synthmart/features/feature_builders.py,575,schema_read_in_loop,POSITIVE,.columns inside loop,if fam not in piv.columns:
+F00167,src/synthmart/features/feature_builders.py,617,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00168,src/synthmart/features/feature_builders.py,657,schema_read_in_loop,POSITIVE,.columns inside loop,missing = [c for c in DEPOSIT_KEEP if c not in df.columns]
+F00169,src/synthmart/features/feature_builders.py,672,cache_persist,POSITIVE,cache(),piv.cache()
+F00170,src/synthmart/features/feature_builders.py,763,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f""ALTER TABLE {DEPOSIT_TABLE} DROP IF EXISTS PARTITION (period='{period}')"")"
+F00171,src/synthmart/features/feature_builders.py,763,partition_overwrite,POSITIVE,DROP IF EXISTS,"spark.sql(f""ALTER TABLE {DEPOSIT_TABLE} DROP IF EXISTS PARTITION (period='{period}')"")"
+F00172,src/synthmart/features/feature_builders.py,764,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_deposit_monthly,"out.write.format(""parquet"").mode(""append"").saveAsTable(""SYNTH_FEATURES.ftr_deposit_monthly"")"
+F00173,src/synthmart/features/feature_builders.py,776,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_revenue_monthly,"REVENUE_TABLE = ""SYNTH_FEATURES.ftr_revenue_monthly"""
+F00174,src/synthmart/features/feature_builders.py,786,dynamic_sql,POSITIVE,f-string SQL,"hist = spark.sql(f"""""""
+F00175,src/synthmart/features/feature_builders.py,824,temp_view,POSITIVE,createOrReplaceTempView,"cur.createOrReplaceTempView(""v_rev_cur"")"
+F00176,src/synthmart/features/feature_builders.py,825,dynamic_sql,POSITIVE,f-string SQL,"ranked = spark.sql(f"""""""
+F00177,src/synthmart/features/feature_builders.py,934,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_txn_behavior,"TXN_TABLE = ""SYNTH_FEATURES.ftr_txn_behavior"""
+F00178,src/synthmart/features/feature_builders.py,943,dynamic_sql,POSITIVE,str.format SQL,"q = """""""
+F00179,src/synthmart/features/feature_builders.py,945,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_txn_enriched,FROM SYNTH_STAGE.stg_txn_enriched
+F00180,src/synthmart/features/feature_builders.py,968,dynamic_sql,POSITIVE,f-string SQL,"cats = spark.sql(f"""""""
+F00181,src/synthmart/features/feature_builders.py,971,hive_table_ref,POSITIVE,SYNTH_RAW.raw_card_txn,"SELECT acct_id, mcc_cd AS merchant_cat FROM SYNTH_RAW.raw_card_txn"
+F00182,src/synthmart/features/feature_builders.py,974,hive_table_ref,POSITIVE,SYNTH_RAW.raw_deposit_txn,"SELECT acct_id, merchant_cat FROM SYNTH_RAW.raw_deposit_txn"
+F00183,src/synthmart/features/feature_builders.py,1009,cache_persist,POSITIVE,cache(),base.cache()
+F00184,src/synthmart/features/feature_builders.py,1035,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_digital_engagement,"DIGITAL_TABLE = ""SYNTH_FEATURES.ftr_digital_engagement"""
+F00185,src/synthmart/features/feature_builders.py,1054,narrow_numeric_type,POSITIVE,IntegerType(),"F.countDistinct(""evt_dt"").cast(IntegerType()).alias(""login_days""),"
+F00186,src/synthmart/features/feature_builders.py,1073,collect_topandas,POSITIVE,collect(),"rows = final.groupBy(""engagement_band"").count().collect()"
+F00187,src/synthmart/features/feature_builders.py,1097,rdd,POSITIVE,.rdd,"print(""login events partitions"", ev.rdd.getNumPartitions())"
+F00188,src/synthmart/features/feature_builders.py,1118,dynamic_sql,POSITIVE,concatenated SQL,"spark.sql(""MSCK REPAIR TABLE "" + DIGITAL_TABLE)"
+F00189,src/synthmart/iq_pipelines/build_customer_summary.py,147,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,FROM SYNTH_CORE.core_customer_dim
+F00190,src/synthmart/iq_pipelines/build_customer_summary.py,160,temp_view,POSITIVE,createOrReplaceTempView,"base.createOrReplaceTempView(""v_cs_base"")"
+F00191,src/synthmart/iq_pipelines/build_customer_summary.py,175,dynamic_sql,POSITIVE,f-string SQL,"bal = self.spark.sql(f"""""""
+F00192,src/synthmart/iq_pipelines/build_customer_summary.py,192,dynamic_sql,POSITIVE,f-string SQL,"bal = self.spark.sql(f"""""""
+F00193,src/synthmart/iq_pipelines/build_customer_summary.py,198,hive_table_ref,POSITIVE,SYNTH_CORE.core_monthly_balances,FROM SYNTH_CORE.core_monthly_balances
+F00194,src/synthmart/iq_pipelines/build_customer_summary.py,214,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_revenue_monthly,"self.spark.table(""SYNTH_FEATURES.ftr_revenue_monthly"")"
+F00195,src/synthmart/iq_pipelines/build_customer_summary.py,227,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, sum(total_rev) AS total_rev_12m, """
+F00196,src/synthmart/iq_pipelines/build_customer_summary.py,254,dynamic_sql,POSITIVE,f-string SQL,"c360 = self.spark.sql(f"""""""
+F00197,src/synthmart/iq_pipelines/build_customer_summary.py,256,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_customer_360,FROM SYNTH_FEATURES.ftr_customer_360
+F00198,src/synthmart/iq_pipelines/build_customer_summary.py,285,dynamic_sql,POSITIVE,f-string SQL,"scores = self.spark.sql(f"""""""
+F00199,src/synthmart/iq_pipelines/build_customer_summary.py,289,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,FROM SYNTH_MART.mart_attrition_scores
+F00200,src/synthmart/iq_pipelines/build_customer_summary.py,303,temp_view,POSITIVE,createOrReplaceTempView,"scores.createOrReplaceTempView(""v_cs_scores"")"
+F00201,src/synthmart/iq_pipelines/build_customer_summary.py,319,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_rm_portfolio,"rm = self.spark.table(""SYNTH_STAGE.stg_rm_portfolio"").where(F.col(""snapshot_month"") == self.period)"
+F00202,src/synthmart/iq_pipelines/build_customer_summary.py,335,cache_persist,POSITIVE,cache(),"self.frames[""rm""] = rm.cache()"
+F00203,src/synthmart/iq_pipelines/build_customer_summary.py,358,temp_view,POSITIVE,createOrReplaceTempView,"inputs.createOrReplaceTempView(""v_cs_inputs"")"
+F00204,src/synthmart/iq_pipelines/build_customer_summary.py,360,dynamic_sql,POSITIVE,f-string SQL,"final = self.spark.sql(f"""""""
+F00205,src/synthmart/iq_pipelines/build_customer_summary.py,362,physical_layout_hint,POSITIVE,SQL hint /*+ BROADCAST,SELECT /*+ BROADCAST(s) */
+F00206,src/synthmart/iq_pipelines/build_customer_summary.py,387,narrow_numeric_type,POSITIVE,SQL CAST AS SMALLINT,"CAST(product_cnt AS SMALLINT) AS product_cnt,"
+F00207,src/synthmart/iq_pipelines/build_customer_summary.py,392,python2_syntax,NEGATIVE,'<>' inside SQL string,AND segment_cd <> 'EMP'
+F00208,src/synthmart/iq_pipelines/build_customer_summary.py,395,cache_persist,POSITIVE,cache(),"self.frames[""final""] = final.cache()"
+F00209,src/synthmart/iq_pipelines/build_customer_summary.py,416,schema_read_in_loop,POSITIVE,.columns inside loop,if col_nm not in final.columns:
+F00210,src/synthmart/iq_pipelines/build_customer_summary.py,433,collect_topandas,POSITIVE,collect(),"seg_rows = final.groupBy(""segment_cd"").count().orderBy(""segment_cd"").collect()"
+F00211,src/synthmart/iq_pipelines/build_customer_summary.py,450,dynamic_sql,POSITIVE,f-string SQL,"prior = self.spark.sql(f"""""""
+F00212,src/synthmart/iq_pipelines/build_customer_summary.py,452,hive_table_ref,POSITIVE,SYNTH_MART.mart_customer_summary,FROM SYNTH_MART.mart_customer_summary
+F00213,src/synthmart/iq_pipelines/build_customer_summary.py,499,partition_overwrite,POSITIVE,insertInto(overwrite=True),"out.write.insertInto(MART_CUSTOMER_SUMMARY, overwrite=True)"
+F00214,src/synthmart/iq_pipelines/build_customer_summary.py,552,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"spark.table(""SYNTH_CORE.core_customer_dim"").where(F.col(""cust_id"") == cust_id).show(5, False)"
+F00215,src/synthmart/iq_pipelines/build_customer_summary.py,675,collect_topandas,POSITIVE,toPandas(),pdf = summ.toPandas()
+F00216,src/synthmart/iq_pipelines/build_customer_summary.py,849,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.shuffle.partitions"", SHUFFLE_PARTITIONS)"
+F00217,src/synthmart/iq_pipelines/run_iq_loads.py,117,schema_read_in_loop,POSITIVE,.columns inside loop,if c not in df.columns:
+F00218,src/synthmart/iq_pipelines/run_iq_loads.py,212,hdfs_literal,POSITIVE,hdfs:// string literal,"spark.sql(""create temporary function synth_mask_acct as 'com.synthcorp.hive.udf.MaskAcct' """
+F00219,src/synthmart/iq_pipelines/run_iq_loads.py,221,hdfs_literal,POSITIVE,hdfs:// string literal,"spark.sql(""create temporary function synth_bal_band as 'com.synthcorp.hive.udf.BalanceBand' """
+F00220,src/synthmart/iq_pipelines/run_iq_loads.py,240,legacy_context,POSITIVE,HiveContext(),hc = HiveContext(spark.sparkContext)
+F00221,src/synthmart/iq_pipelines/run_iq_loads.py,271,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_rm_portfolio,"rm = spark.table(""SYNTH_STAGE.stg_rm_portfolio"").where(F.col(""snapshot_month"") == period)"
+F00222,src/synthmart/iq_pipelines/run_iq_loads.py,289,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00223,src/synthmart/iq_pipelines/run_iq_loads.py,291,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,FROM SYNTH_CORE.core_daily_balances
+F00224,src/synthmart/iq_pipelines/run_iq_loads.py,300,hive_table_ref,POSITIVE,SYNTH_CORE.core_revenue_monthly,"spark.table(""SYNTH_CORE.core_revenue_monthly"")"
+F00225,src/synthmart/iq_pipelines/run_iq_loads.py,334,cache_persist,POSITIVE,cache(),"book = build_book(spark, business_date).cache()"
+F00226,src/synthmart/iq_pipelines/run_iq_loads.py,404,dynamic_sql,POSITIVE,f-string SQL,"run_date = run_date or spark.sql(f"""""""
+F00227,src/synthmart/iq_pipelines/run_iq_loads.py,408,dynamic_sql,POSITIVE,str.format SQL,"df = spark.sql("""""""
+F00228,src/synthmart/iq_pipelines/run_iq_loads.py,412,narrow_numeric_type,POSITIVE,SQL CAST AS TINYINT,"CAST(11 - ntile(10) OVER (ORDER BY s.score DESC) AS TINYINT) AS score_decile,"
+F00229,src/synthmart/iq_pipelines/run_iq_loads.py,417,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,JOIN SYNTH_CORE.core_customer_dim d ON s.cust_id = d.cust_id AND d.is_active = 1
+F00230,src/synthmart/iq_pipelines/run_iq_loads.py,423,collect_topandas,POSITIVE,collect(),"bands = df.groupBy(""score_band"").agg(F.min(""score"").alias(""lo""), F.max(""score"").alias(""hi"")).collect()"
+F00231,src/synthmart/iq_pipelines/run_iq_loads.py,428,rdd,POSITIVE,.rdd,"typed = spark.createDataFrame(df.select(*IQ_ATTRITION_COLS).rdd, IQ_ATTRITION_SCHEMA)"
+F00232,src/synthmart/iq_pipelines/run_iq_loads.py,437,dynamic_sql,POSITIVE,f-string SQL,"top = spark.sql(f"""""""
+F00233,src/synthmart/iq_pipelines/run_iq_loads.py,440,hive_table_ref,POSITIVE,SYNTH_MART.mart_shap_explanations,FROM SYNTH_MART.mart_shap_explanations
+F00234,src/synthmart/iq_pipelines/run_iq_loads.py,442,cache_persist,POSITIVE,persist(),""""""").where(F.col(""k"") <= TOP_K).persist(StorageLevel.MEMORY_AND_DISK)"
+F00235,src/synthmart/iq_pipelines/run_iq_loads.py,457,schema_read_in_loop,POSITIVE,.schema inside loop,"print(c, wide.schema[c].dataType.simpleString(), ""nulls:"", wide.where(F.col(c).isNull()).count(), ""/"", total)"
+F00236,src/synthmart/iq_pipelines/run_iq_loads.py,472,jdbc,POSITIVE,"format(""jdbc"")","r = (spark.read.format(""jdbc"")"
+F00237,src/synthmart/iq_pipelines/run_iq_loads.py,489,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00238,src/synthmart/iq_pipelines/run_iq_loads.py,510,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_model_metrics,"mm = spark.sql(""SELECT model_nm, model_version, metric_nm, metric_val, run_date FROM SYNTH_AUDIT.aud_model_metrics"")"
+F00239,src/synthmart/iq_pipelines/run_iq_loads.py,512,collect_topandas,POSITIVE,toPandas(),"pdf = mm.where(F.col(""run_date"") == run_date).toPandas()"
+F00240,src/synthmart/iq_pipelines/run_iq_loads.py,538,dynamic_sql,POSITIVE,f-string SQL,"cal = spark.sql(f"""""""
+F00241,src/synthmart/iq_pipelines/run_iq_loads.py,540,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_business_calendar,FROM SYNTH_STAGE.stg_business_calendar
+F00242,src/synthmart/iq_pipelines/run_iq_loads.py,560,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, product_family, business_date, """
+F00243,src/synthmart/iq_pipelines/run_iq_loads.py,560,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,"""SELECT cust_id, product_family, business_date, """
+F00244,src/synthmart/iq_pipelines/run_iq_loads.py,567,cache_persist,POSITIVE,cache(),df = df.cache()
+F00245,src/synthmart/iq_pipelines/run_iq_loads.py,572,schema_read_in_loop,POSITIVE,.schema inside loop,"print(name, [f.dataType.simpleString() for f in df.schema.fields if f.name == name])"
+F00246,src/synthmart/iq_pipelines/run_iq_loads.py,588,dynamic_sql,POSITIVE,concatenated SQL,"stmt = ""TRUNCATE TABLE stage."" + iq_table"
+F00247,src/synthmart/iq_pipelines/run_iq_loads.py,592,jdbc,POSITIVE,jaydebeapi.connect,"conn = jaydebeapi.connect(""com.microsoft.sqlserver.jdbc.SQLServerDriver"", url,"
+F00248,src/synthmart/iq_pipelines/run_iq_loads.py,610,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT job_nm, run_id, start_ts, end_ts, status_cd, row_cnt, business_date FROM """
+F00249,src/synthmart/iq_pipelines/schema_constants.py,25,hive_table_ref,POSITIVE,SYNTH_MART.mart_customer_summary,"MART_CUSTOMER_SUMMARY = ""SYNTH_MART.mart_customer_summary"""
+F00250,src/synthmart/iq_pipelines/schema_constants.py,26,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,"MART_ATTRITION_SCORES = ""SYNTH_MART.mart_attrition_scores"""
+F00251,src/synthmart/iq_pipelines/schema_constants.py,27,hive_table_ref,POSITIVE,SYNTH_MART.mart_rm_book,"MART_RM_BOOK = ""SYNTH_MART.mart_rm_book"""
+F00252,src/synthmart/iq_pipelines/schema_constants.py,28,hive_table_ref,POSITIVE,SYNTH_MART.mart_shap_explanations,"MART_SHAP_EXPLANATIONS = ""SYNTH_MART.mart_shap_explanations"""
+F00253,src/synthmart/iq_pipelines/schema_constants.py,29,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,"MART_SCORE_HISTORY = ""SYNTH_MART.mart_score_history"""
+F00254,src/synthmart/iq_pipelines/schema_constants.py,36,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_job_runs,"AUD_JOB_RUNS = ""SYNTH_AUDIT.aud_job_runs"""
+F00255,src/synthmart/iq_pipelines/schema_constants.py,37,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_model_metrics,"AUD_MODEL_METRICS = ""SYNTH_AUDIT.aud_model_metrics"""
+F00256,src/synthmart/iq_pipelines/schema_constants.py,38,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_psi_csi,"AUD_PSI_CSI = ""SYNTH_AUDIT.aud_psi_csi"""
+F00257,src/synthmart/iq_pipelines/schema_constants.py,39,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_drift_profiles,"AUD_DRIFT_PROFILES = ""SYNTH_AUDIT.aud_drift_profiles""   # not loaded to IQ (json too wide for the app)"
+F00258,src/synthmart/iq_pipelines/schema_constants.py,100,narrow_numeric_type,POSITIVE,ByteType(),"StructField(""score_decile"", ByteType(), True),"
+F00259,src/synthmart/iq_pipelines/schema_constants.py,112,narrow_numeric_type,POSITIVE,ShortType(),"StructField(""product_cnt"", ShortType(), True),"
+F00260,src/synthmart/ml_model/build_model_input.py,53,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"TARGET_TABLE = ""SYNTH_FEATURES.ftr_model_input"""
+F00261,src/synthmart/ml_model/build_model_input.py,54,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_delta_features,"DELTA_TABLE = ""SYNTH_FEATURES.ftr_delta_features"""
+F00262,src/synthmart/ml_model/build_model_input.py,55,hive_table_ref,POSITIVE,SYNTH_CORE.core_product_holdings,"HOLDINGS_TBL = ""SYNTH_CORE.core_product_holdings"""
+F00263,src/synthmart/ml_model/build_model_input.py,56,hive_table_ref,POSITIVE,SYNTH_RAW.raw_credit_bureau,"BUREAU_TBL = ""SYNTH_RAW.raw_credit_bureau"""
+F00264,src/synthmart/ml_model/build_model_input.py,95,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in help string,"help=""override spark_model_config.dates; each date must have FD_* parquet under hdfs://synthns/tables already"")"
+F00265,src/synthmart/ml_model/build_model_input.py,133,schema_read_in_loop,POSITIVE,.columns inside loop,keep = [c for c in cols if c in df.columns]
+F00266,src/synthmart/ml_model/build_model_input.py,153,dynamic_sql,POSITIVE,f-string SQL,"return self.spark.sql(f"""""""
+F00267,src/synthmart/ml_model/build_model_input.py,155,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_digital_engagement,FROM SYNTH_FEATURES.ftr_digital_engagement
+F00268,src/synthmart/ml_model/build_model_input.py,162,dynamic_sql,POSITIVE,f-string SQL,"h = self.spark.sql(f"""""""
+F00269,src/synthmart/ml_model/build_model_input.py,165,python2_syntax,NEGATIVE,'<>' inside SQL string,WHERE period = '{period}' AND product_family <> 'OTHER'
+F00270,src/synthmart/ml_model/build_model_input.py,179,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, min(end_bal) AS end_bal_min_3m, max(end_bal) AS end_bal_max_3m """
+F00271,src/synthmart/ml_model/build_model_input.py,179,hive_table_ref,POSITIVE,SYNTH_CORE.core_monthly_balances,"""SELECT cust_id, min(end_bal) AS end_bal_min_3m, max(end_bal) AS end_bal_max_3m """
+F00272,src/synthmart/ml_model/build_model_input.py,184,hive_table_ref,POSITIVE,SYNTH_CORE.core_account_dim,"a = self.spark.table(""SYNTH_CORE.core_account_dim"")"
+F00273,src/synthmart/ml_model/build_model_input.py,190,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"return self.spark.table(""SYNTH_CORE.core_customer_dim"").select(""cust_id"", ""region_cd"").dropDuplicates([""cust_id""])"
+F00274,src/synthmart/ml_model/build_model_input.py,194,hive_table_ref,POSITIVE,SYNTH_CORE.core_channel_usage_monthly,"u = self.spark.table(""SYNTH_CORE.core_channel_usage_monthly"").where(F.col(""period"") == period)"
+F00275,src/synthmart/ml_model/build_model_input.py,213,dynamic_sql,POSITIVE,f-string SQL,"return self.spark.sql(f"""""""
+F00276,src/synthmart/ml_model/build_model_input.py,231,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00277,src/synthmart/ml_model/build_model_input.py,242,dynamic_sql,POSITIVE,concatenated SQL,"""WITH bal AS ( """
+F00278,src/synthmart/ml_model/build_model_input.py,242,hive_table_ref,POSITIVE,SYNTH_CORE.core_monthly_balances,"""WITH bal AS ( """
+F00279,src/synthmart/ml_model/build_model_input.py,273,narrow_numeric_type,POSITIVE,"cast(""tinyint"")",".otherwise(0).cast(""tinyint""))"
+F00280,src/synthmart/ml_model/build_model_input.py,356,cache_persist,POSITIVE,cache(),df = df.cache()
+F00281,src/synthmart/ml_model/build_model_input.py,362,schema_read_in_loop,POSITIVE,.printSchema() inside loop,df.printSchema()
+F00282,src/synthmart/ml_model/build_model_input.py,364,schema_read_in_loop,POSITIVE,.columns inside loop,dupes = [c for c in df.columns if c != KEY and stage is not None and c in stage.columns]
+F00283,src/synthmart/ml_model/build_model_input.py,364,schema_read_in_loop,POSITIVE,.columns inside loop,dupes = [c for c in df.columns if c != KEY and stage is not None and c in stage.columns]
+F00284,src/synthmart/ml_model/build_model_input.py,394,cache_persist,POSITIVE,cache(),stage.cache()
+F00285,src/synthmart/ml_model/build_model_input.py,411,schema_read_in_loop,POSITIVE,.columns inside loop,for c in f.columns:
+F00286,src/synthmart/ml_model/build_model_input.py,417,schema_read_in_loop,POSITIVE,.columns inside loop,missing = [c for c in all_cols if c not in f.columns]
+F00287,src/synthmart/ml_model/build_model_input.py,422,rdd,NEGATIVE,functools.reduce (not RDD),"unioned = functools.reduce(DF.unionByName, aligned)"
+F00288,src/synthmart/ml_model/build_model_input.py,442,schema_read_in_loop,POSITIVE,.columns inside loop,if c not in df.columns:
+F00289,src/synthmart/ml_model/build_model_input.py,472,narrow_numeric_type,POSITIVE,"cast(""int"")","F.col(""total_bal"") / F.greatest(F.col(""product_cnt"").cast(""int""), F.lit(1)))"
+F00290,src/synthmart/ml_model/build_model_input.py,510,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,FROM SYNTH_CORE.core_customer_dim
+F00291,src/synthmart/ml_model/build_model_input.py,517,dynamic_sql,POSITIVE,f-string SQL,"stg = spark.sql(f"""""""
+F00292,src/synthmart/ml_model/build_model_input.py,519,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_customer,FROM SYNTH_STAGE.stg_customer
+F00293,src/synthmart/ml_model/build_model_input.py,537,dynamic_sql,POSITIVE,concatenated SQL,"q = (""SELECT cust_id, '"" + period + ""' AS period, bal_trend_3m AS bal_trend_3m_hive """
+F00294,src/synthmart/ml_model/build_model_input.py,537,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_deposit_monthly,"q = (""SELECT cust_id, '"" + period + ""' AS period, bal_trend_3m AS bal_trend_3m_hive """
+F00295,src/synthmart/ml_model/build_model_input.py,602,physical_layout_hint,POSITIVE,broadcast(),"wide = wide.join(F.broadcast(seg), on=""segment_cd"", how=""left"")"
+F00296,src/synthmart/ml_model/build_model_input.py,604,cache_persist,POSITIVE,persist(),wide = wide.persist()
+F00297,src/synthmart/ml_model/build_model_input.py,616,narrow_numeric_type,POSITIVE,ByteType(),"return wide.withColumn(""attrition_flag"", F.lit(None).cast(ByteType()))"
+F00298,src/synthmart/ml_model/build_model_input.py,625,schema_read_in_loop,POSITIVE,.columns inside loop,cols = [c for c in spark_model_config.feature_cols if c in df.columns][:60]
+F00299,src/synthmart/ml_model/build_model_input.py,626,collect_topandas,POSITIVE,toPandas(),"stats = df.select(*cols).summary(""count"", ""mean"", ""stddev"", ""min"", ""max"").toPandas()"
+F00300,src/synthmart/ml_model/build_model_input.py,642,collect_topandas,POSITIVE,toLocalIterator(),for r in stats.toLocalIterator():
+F00301,src/synthmart/ml_model/build_model_input.py,653,legacy_context,POSITIVE,SparkContext.getOrCreate,sc = SparkContext.getOrCreate()
+F00302,src/synthmart/ml_model/build_model_input.py,654,collect_topandas,POSITIVE,collect(),"seg_rows = df.groupBy(""segment_cd"").count().collect()"
+F00303,src/synthmart/ml_model/build_model_input.py,671,narrow_numeric_type,POSITIVE,ShortType(),"out = out.withColumn(""product_cnt"", F.col(""product_cnt"").cast(ShortType()))"
+F00304,src/synthmart/ml_model/build_model_input.py,680,partition_overwrite,POSITIVE,"mode(""overwrite"") + partitionBy/insertInto","out.coalesce(10).write.mode(""overwrite"").partitionBy(""period"").parquet(path)"
+F00305,src/synthmart/ml_model/build_model_input.py,680,physical_layout_hint,POSITIVE,coalesce(),"out.coalesce(10).write.mode(""overwrite"").partitionBy(""period"").parquet(path)"
+F00306,src/synthmart/ml_model/build_model_input.py,700,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.sources.partitionOverwriteMode"", ""dynamic"")"
+F00307,src/synthmart/ml_model/build_model_input.py,725,cache_persist,POSITIVE,cache(),final = final.cache()
+F00308,src/synthmart/ml_model/build_model_input.py,807,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f""SELECT * FROM {TARGET_TABLE} WHERE period = '{period}'"")"
+F00309,src/synthmart/ml_model/build_model_input.py,809,schema_read_in_loop,POSITIVE,.columns inside loop,"keep = [""cust_id"", ""period""] + [c for c in DELTA_COLS if c in df.columns]"
+F00310,src/synthmart/ml_model/build_model_input.py,817,dynamic_sql,POSITIVE,concatenated SQL,"q = ""SELECT cust_id, period, "" + cols + "" FROM SYNTH_FEATURES.ftr_model_input WHERE period = '"" + prior + ""'"""
+F00311,src/synthmart/ml_model/build_model_input.py,817,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"q = ""SELECT cust_id, period, "" + cols + "" FROM SYNTH_FEATURES.ftr_model_input WHERE period = '"" + prior + ""'"""
+F00312,src/synthmart/ml_model/build_model_input.py,831,schema_read_in_loop,POSITIVE,.columns inside loop,if prior_c not in paired.columns:
+F00313,src/synthmart/ml_model/build_model_input.py,843,schema_read_in_loop,POSITIVE,.columns inside loop,"if (c + ""_abs"") not in deltas.columns:"
+F00314,src/synthmart/ml_model/build_model_input.py,870,temp_view,POSITIVE,createOrReplaceTempView,"curr.select(""cust_id"").createOrReplaceTempView(""delta_curr_keys"")"
+F00315,src/synthmart/ml_model/build_model_input.py,871,temp_view,POSITIVE,createOrReplaceTempView,"prior.select(""cust_id"").createOrReplaceTempView(""delta_prior_keys"")"
+F00316,src/synthmart/ml_model/build_model_input.py,873,dynamic_sql,POSITIVE,f-string SQL,"res = spark.sql(f"""""""
+F00317,src/synthmart/ml_model/build_model_input.py,907,cache_persist,POSITIVE,cache(),curr = curr.cache()
+F00318,src/synthmart/ml_model/build_model_input.py,908,cache_persist,POSITIVE,cache(),prev = prev.cache()
+F00319,src/synthmart/ml_model/config.py,27,hdfs_literal,POSITIVE,hdfs:// string literal,"hdfs_model_root = ""hdfs://synthns/tables/SYNTH_MART/ATTRITION/ModelObj"""
+F00320,src/synthmart/ml_model/config.py,39,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"model_input_table = ""SYNTH_FEATURES.ftr_model_input"""
+F00321,src/synthmart/ml_model/config.py,40,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_delta_features,"delta_table = ""SYNTH_FEATURES.ftr_delta_features"""
+F00322,src/synthmart/ml_model/config.py,41,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,"scores_table = ""SYNTH_MART.mart_attrition_scores"""
+F00323,src/synthmart/ml_model/config.py,42,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_model_metrics,"metrics_table = ""SYNTH_AUDIT.aud_model_metrics"""
+F00324,src/synthmart/ml_model/ml_utils.py,46,session_config,POSITIVE,config(),".config(""spark.executor.memory"", executor_mem)"
+F00325,src/synthmart/ml_model/ml_utils.py,47,session_config,POSITIVE,config(),".config(""spark.kryoserializer.buffer.max"", ""512m"")"
+F00326,src/synthmart/ml_model/monitoring.py,43,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_model_metrics,"METRICS_TABLE = ""SYNTH_AUDIT.aud_model_metrics"""
+F00327,src/synthmart/ml_model/monitoring.py,51,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_psi_csi,"PSI_TABLE = ""SYNTH_AUDIT.aud_psi_csi"""
+F00328,src/synthmart/ml_model/monitoring.py,58,hive_table_ref,POSITIVE,SYNTH_AUDIT.aud_drift_profiles,"DRIFT_TABLE = ""SYNTH_AUDIT.aud_drift_profiles"""
+F00329,src/synthmart/ml_model/monitoring.py,100,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f"""""""
+F00330,src/synthmart/ml_model/monitoring.py,102,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,FROM SYNTH_MART.mart_score_history h
+F00331,src/synthmart/ml_model/monitoring.py,103,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,LEFT JOIN SYNTH_MART.mart_attrition_scores s
+F00332,src/synthmart/ml_model/monitoring.py,117,dynamic_sql,POSITIVE,%-formatted SQL,"query = ""(SELECT cust_id, 1.0 AS contacted_flag FROM dbo.IQ_RetentionCampaign WHERE score_run_date = '%s') q"" % scored_r"
+F00333,src/synthmart/ml_model/monitoring.py,118,jdbc,POSITIVE,"format(""jdbc"")","return (spark.read.format(""jdbc"")"
+F00334,src/synthmart/ml_model/monitoring.py,174,temp_view,POSITIVE,createOrReplaceTempView,"df.createOrReplaceTempView(""monitor_scored"")"
+F00335,src/synthmart/ml_model/monitoring.py,220,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"seg = spark.table(""SYNTH_CORE.core_customer_dim"").select(""cust_id"", ""segment_cd"")"
+F00336,src/synthmart/ml_model/monitoring.py,221,cache_persist,POSITIVE,cache(),"sdf = df.join(seg, ""cust_id"", ""left"").cache()"
+F00337,src/synthmart/ml_model/monitoring.py,271,cache_persist,POSITIVE,cache(),"df = join_actuals(spark, scores, scored_rd).cache()"
+F00338,src/synthmart/ml_model/monitoring.py,294,collect_topandas,POSITIVE,toPandas(),lift_pdf = lift.toPandas()
+F00339,src/synthmart/ml_model/monitoring.py,326,partition_overwrite,POSITIVE,"mode(""overwrite"") + partitionBy/insertInto","final.coalesce(10).write.mode(""overwrite"").partitionBy(""run_date"").parquet(monitor_path(run_date, period))"
+F00340,src/synthmart/ml_model/monitoring.py,326,physical_layout_hint,POSITIVE,coalesce(),"final.coalesce(10).write.mode(""overwrite"").partitionBy(""run_date"").parquet(monitor_path(run_date, period))"
+F00341,src/synthmart/ml_model/monitoring.py,341,dynamic_sql,POSITIVE,concatenated SQL,"spark.sql(""CREATE TEMPORARY FUNCTION psi_term AS 'com.synthcorp.hive.udf.PsiTerm' USING JAR '"" + UDF_JAR + ""'"")"
+F00342,src/synthmart/ml_model/monitoring.py,361,collect_topandas,POSITIVE,collect(),"rows = {int(r[""bin""]): r[""count""] for r in counts.collect()}"
+F00343,src/synthmart/ml_model/monitoring.py,367,dynamic_sql,POSITIVE,f-string SQL,"q = f"""""""
+F00344,src/synthmart/ml_model/monitoring.py,369,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,FROM SYNTH_MART.mart_score_history
+F00345,src/synthmart/ml_model/monitoring.py,372,cache_persist,POSITIVE,cache(),s = spark.sql(q).cache()
+F00346,src/synthmart/ml_model/monitoring.py,405,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00347,src/synthmart/ml_model/monitoring.py,408,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,FROM SYNTH_MART.mart_score_history
+F00348,src/synthmart/ml_model/monitoring.py,413,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,FROM SYNTH_MART.mart_score_history
+F00349,src/synthmart/ml_model/monitoring.py,458,narrow_numeric_type,POSITIVE,"cast(""tinyint"")","out = out.withColumn(""bin_cnt"", F.col(""bin_cnt"").cast(""tinyint""))"
+F00350,src/synthmart/ml_model/monitoring.py,555,dynamic_sql,POSITIVE,concatenated SQL,"q = ""SELECT "" + "", "".join(cols) + "" FROM SYNTH_FEATURES.ftr_model_input WHERE period = '"" + period + ""'"""
+F00351,src/synthmart/ml_model/monitoring.py,555,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"q = ""SELECT "" + "", "".join(cols) + "" FROM SYNTH_FEATURES.ftr_model_input WHERE period = '"" + period + ""'"""
+F00352,src/synthmart/ml_model/monitoring.py,561,collect_topandas,POSITIVE,toPandas(),"pdf = df.select(*features).sample(False, 0.05, seed=config.SEED).toPandas()"
+F00353,src/synthmart/ml_model/monitoring.py,585,collect_topandas,POSITIVE,collect(),partials = df.select(*feats).rdd.mapPartitions(partition_stats(feats)).collect()
+F00354,src/synthmart/ml_model/monitoring.py,585,rdd,POSITIVE,mapPartitions(),partials = df.select(*feats).rdd.mapPartitions(partition_stats(feats)).collect()
+F00355,src/synthmart/ml_model/monitoring.py,585,rdd,POSITIVE,.rdd,partials = df.select(*feats).rdd.mapPartitions(partition_stats(feats)).collect()
+F00356,src/synthmart/ml_model/monitoring.py,587,collect_topandas,NEGATIVE,ProfileCollector.collect() (plain python merge of partial stats) (declared negative),collector.collect(partials)
+F00357,src/synthmart/ml_model/monitoring.py,588,cache_persist,NEGATIVE,ProfileCollector.persist() (writes local json) (declared negative),local = collector.persist(run_date=run_date)
+F00358,src/synthmart/ml_model/monitoring.py,598,collect_topandas,NEGATIVE,ProfileCollector.collect() on combined collector (declared negative),everything.collect(group_stats)
+F00359,src/synthmart/ml_model/monitoring.py,608,dynamic_sql,POSITIVE,f-string SQL,"rows = spark.sql(f"""""""
+F00360,src/synthmart/ml_model/monitoring.py,612,collect_topandas,POSITIVE,collect(),""""""").collect()"
+F00361,src/synthmart/ml_model/score_attrition.py,56,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,"SCORES_TABLE = ""SYNTH_MART.mart_attrition_scores"""
+F00362,src/synthmart/ml_model/score_attrition.py,57,hive_table_ref,POSITIVE,SYNTH_MART.mart_score_history,"HISTORY_TABLE = ""SYNTH_MART.mart_score_history"""
+F00363,src/synthmart/ml_model/score_attrition.py,58,hive_table_ref,POSITIVE,SYNTH_MART.mart_shap_explanations,"SHAP_TABLE = ""SYNTH_MART.mart_shap_explanations"""
+F00364,src/synthmart/ml_model/score_attrition.py,107,spark_ml,POSITIVE,PipelineModel.load,pipe = PipelineModel.load(pipeline_path)
+F00365,src/synthmart/ml_model/score_attrition.py,109,spark_ml,POSITIVE,RandomForestClassificationModel.load,rf = RandomForestClassificationModel.load(model_path)
+F00366,src/synthmart/ml_model/score_attrition.py,123,dynamic_sql,POSITIVE,f-string SQL,"df = spark.sql(f""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE period = '{period}'"")"
+F00367,src/synthmart/ml_model/score_attrition.py,123,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"df = spark.sql(f""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE period = '{period}'"")"
+F00368,src/synthmart/ml_model/score_attrition.py,130,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"act = spark.table(""SYNTH_CORE.core_customer_dim"").where(F.col(""is_active"") == 1).select(""cust_id"")"
+F00369,src/synthmart/ml_model/score_attrition.py,192,narrow_numeric_type,POSITIVE,"cast(""tinyint"")","return scored.withColumn(""score_decile"", F.ntile(10).over(w).cast(""tinyint""))"
+F00370,src/synthmart/ml_model/score_attrition.py,196,temp_view,POSITIVE,createOrReplaceTempView,"scored.createOrReplaceTempView(""scored_attrition"")"
+F00371,src/synthmart/ml_model/score_attrition.py,197,dynamic_sql,POSITIVE,f-string SQL,"banded = spark.sql(f"""""""
+F00372,src/synthmart/ml_model/score_attrition.py,201,narrow_numeric_type,POSITIVE,SQL CAST AS TINYINT,"CAST(score_decile AS TINYINT) AS score_decile,"
+F00373,src/synthmart/ml_model/score_attrition.py,229,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT max(run_date) AS rd FROM "" + HISTORY_TABLE + "" WHERE model_nm = '"" + MODEL_NM + ""' AND run_date < '"" + run_date "
+F00374,src/synthmart/ml_model/score_attrition.py,234,dynamic_sql,POSITIVE,f-string SQL,"prev = spark.sql(f"""""""
+F00375,src/synthmart/ml_model/score_attrition.py,272,physical_layout_hint,POSITIVE,coalesce(),"final.coalesce(10).write.mode(""overwrite"").parquet(path)"
+F00376,src/synthmart/ml_model/score_attrition.py,329,collect_topandas,POSITIVE,toPandas(),pdf = seg.toPandas()
+F00377,src/synthmart/ml_model/score_attrition.py,342,collect_topandas,POSITIVE,toLocalIterator(),rows = bins.toLocalIterator()
+F00378,src/synthmart/ml_model/score_attrition.py,403,hive_table_ref,POSITIVE,SYNTH_CORE.core_customer_dim,"reg = spark.table(""SYNTH_CORE.core_customer_dim"").select(""cust_id"", ""region_cd"")"
+F00379,src/synthmart/ml_model/score_attrition.py,487,cache_persist,POSITIVE,cache(),model_input = model_input.cache()
+F00380,src/synthmart/ml_model/score_attrition.py,494,cache_persist,POSITIVE,cache(),banded = banded.cache()
+F00381,src/synthmart/ml_model/score_attrition.py,551,dynamic_sql,POSITIVE,concatenated SQL,"""SELECT cust_id, score, score_band FROM "" + SCORES_TABLE + "" """
+F00382,src/synthmart/ml_model/score_attrition.py,558,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00383,src/synthmart/ml_model/score_attrition.py,563,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_delta_features,FROM SYNTH_FEATURES.ftr_delta_features
+F00384,src/synthmart/ml_model/score_attrition.py,573,schema_read_in_loop,POSITIVE,.columns inside loop,"sel = [""cust_id"", ""score""] + [F.col(c).cast(""double"").alias(c) for c in feats if c in df.columns]"
+F00385,src/synthmart/ml_model/score_attrition.py,577,cache_persist,POSITIVE,cache(),return df.cache()
+F00386,src/synthmart/ml_model/score_attrition.py,582,collect_topandas,POSITIVE,collect(),rows = df.collect()
+F00387,src/synthmart/ml_model/score_attrition.py,586,schema_read_in_loop,POSITIVE,.columns inside loop,if c not in pdf.columns:
+F00388,src/synthmart/ml_model/score_attrition.py,650,legacy_context,POSITIVE,SparkContext.getOrCreate,sc = SparkContext.getOrCreate()
+F00389,src/synthmart/ml_model/score_attrition.py,651,rdd,POSITIVE,parallelize(),"rdd = sc.parallelize([Row(cust_id=r[0], feature_nm=r[1], shap_value=r[2], feature_rank=r[3]) for r in rows], 200)"
+F00390,src/synthmart/ml_model/score_attrition.py,654,narrow_numeric_type,POSITIVE,"cast(""tinyint"")",".withColumn(""feature_rank"", F.col(""feature_rank"").cast(""tinyint""))"
+F00391,src/synthmart/ml_model/score_attrition.py,659,temp_view,POSITIVE,createOrReplaceTempView,"sdf.createOrReplaceTempView(""shap_rows"")"
+F00392,src/synthmart/ml_model/score_attrition.py,660,dynamic_sql,POSITIVE,f-string SQL,"spark.sql(f"""""""
+F00393,src/synthmart/ml_model/score_attrition.py,661,partition_overwrite,POSITIVE,INSERT OVERWRITE TABLE,INSERT OVERWRITE TABLE {SHAP_TABLE} PARTITION (run_date = '{run_date}')
+F00394,src/synthmart/ml_model/score_attrition.py,886,cache_persist,POSITIVE,cache(),"sdf = rows_to_spark(spark, rows, run_date).cache()"
+F00395,src/synthmart/ml_model/score_attrition.py,910,dynamic_sql,POSITIVE,f-string SQL,"q = f"""""""
+F00396,src/synthmart/ml_model/score_attrition.py,914,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,FROM SYNTH_FEATURES.ftr_model_input m
+F00397,src/synthmart/ml_model/score_attrition.py,920,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_delta_features,FROM SYNTH_FEATURES.ftr_delta_features
+F00398,src/synthmart/ml_model/score_attrition.py,927,collect_topandas,POSITIVE,toPandas(),pdf = sdf.toPandas()
+F00399,src/synthmart/ml_model/score_attrition.py,1021,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in comment,# monthly workflow: spark-submit --py-files synthmart.zip score_attrition.py --job all --run-date <yyyy-mm-dd>
+F00400,src/synthmart/ml_model/train_attrition_model.py,191,schema_read_in_loop,POSITIVE,.dtypes inside loop,"if dict(df.dtypes).get(LABEL) != ""tinyint"":"
+F00401,src/synthmart/ml_model/train_attrition_model.py,192,narrow_numeric_type,POSITIVE,ByteType(),"df = df.withColumn(LABEL, F.col(LABEL).cast(ByteType()))"
+F00402,src/synthmart/ml_model/train_attrition_model.py,233,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00403,src/synthmart/ml_model/train_attrition_model.py,235,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,FROM SYNTH_FEATURES.ftr_model_input
+F00404,src/synthmart/ml_model/train_attrition_model.py,259,physical_layout_hint,POSITIVE,repartition(),"base = base.repartition(200, KEY)"
+F00405,src/synthmart/ml_model/train_attrition_model.py,261,cache_persist,POSITIVE,cache(),base = base.cache()
+F00406,src/synthmart/ml_model/train_attrition_model.py,274,schema_read_in_loop,POSITIVE,.columns inside loop,numeric = [c for c in cfg.feature_cols if c in df.columns and c not in cfg.categorical_cols]
+F00407,src/synthmart/ml_model/train_attrition_model.py,275,schema_read_in_loop,POSITIVE,.columns inside loop,categorical = [c for c in cfg.categorical_cols if c in df.columns]
+F00408,src/synthmart/ml_model/train_attrition_model.py,276,schema_read_in_loop,POSITIVE,.columns inside loop,missing = [c for c in cfg.feature_cols if c not in df.columns]
+F00409,src/synthmart/ml_model/train_attrition_model.py,356,spark_ml,POSITIVE,StringIndexer(),"StringIndexer(inputCol=c, outputCol=c + ""_idx"", handleInvalid=""keep"")"
+F00410,src/synthmart/ml_model/train_attrition_model.py,360,spark_ml,POSITIVE,OneHotEncoderEstimator(),encoder = OneHotEncoderEstimator(
+F00411,src/synthmart/ml_model/train_attrition_model.py,368,spark_ml,POSITIVE,VectorAssembler(),"assembler = VectorAssembler(inputCols=assembler_inputs, outputCol=""features_raw"", handleInvalid=""keep"")"
+F00412,src/synthmart/ml_model/train_attrition_model.py,370,spark_ml,POSITIVE,ChiSqSelector(),selector = ChiSqSelector(
+F00413,src/synthmart/ml_model/train_attrition_model.py,387,spark_ml,POSITIVE,RandomForestClassifier(),rf = RandomForestClassifier(
+F00414,src/synthmart/ml_model/train_attrition_model.py,395,spark_ml,POSITIVE,GBTClassifier(),gbt = GBTClassifier(
+F00415,src/synthmart/ml_model/train_attrition_model.py,410,spark_ml,POSITIVE,BinaryClassificationEvaluator(),"auc_eval = BinaryClassificationEvaluator(labelCol=LABEL, rawPredictionCol=""rawPrediction"", metricName=""areaUnderROC"")"
+F00416,src/synthmart/ml_model/train_attrition_model.py,411,spark_ml,POSITIVE,MulticlassClassificationEvaluator(),"mc_eval = MulticlassClassificationEvaluator(labelCol=LABEL, predictionCol=""prediction"", metricName=""f1"")"
+F00417,src/synthmart/ml_model/train_attrition_model.py,416,spark_ml,POSITIVE,Pipeline(),return Pipeline(stages=list(stages) + [clf])
+F00418,src/synthmart/ml_model/train_attrition_model.py,434,cache_persist,POSITIVE,cache(),pred = pred.cache()
+F00419,src/synthmart/ml_model/train_attrition_model.py,448,collect_topandas,POSITIVE,collect(),"cm = pred.groupBy(LABEL, ""prediction"").count().collect()"
+F00420,src/synthmart/ml_model/train_attrition_model.py,472,collect_topandas,POSITIVE,toPandas(),"pdf = pred.select(F.col(LABEL).alias(""y""), F.col(""p1"").alias(""p"")).sample(False, frac, seed=SEED).toPandas()"
+F00421,src/synthmart/ml_model/train_attrition_model.py,493,schema_read_in_loop,POSITIVE,.columns inside loop,meta = df.schema[c].metadata if c in df.columns else {}
+F00422,src/synthmart/ml_model/train_attrition_model.py,493,schema_read_in_loop,POSITIVE,.schema inside loop,meta = df.schema[c].metadata if c in df.columns else {}
+F00423,src/synthmart/ml_model/train_attrition_model.py,548,temp_view,POSITIVE,createOrReplaceTempView,"metric_df.createOrReplaceTempView(""train_metrics"")"
+F00424,src/synthmart/ml_model/train_attrition_model.py,568,spark_ml,POSITIVE,PipelineModel.load,current = PipelineModel.load(cfg.pipeline_path)
+F00425,src/synthmart/ml_model/train_attrition_model.py,689,cache_persist,POSITIVE,cache(),train = train.cache()
+F00426,src/synthmart/ml_model/train_attrition_model.py,690,cache_persist,POSITIVE,cache(),test = test.cache()
+F00427,src/synthmart/ml_model/train_attrition_model.py,850,dynamic_sql,POSITIVE,f-string SQL,"delta = spark.sql(f"""""""
+F00428,src/synthmart/ml_model/train_attrition_model.py,855,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_delta_features,FROM SYNTH_FEATURES.ftr_delta_features
+F00429,src/synthmart/ml_model/train_attrition_model.py,864,dynamic_sql,POSITIVE,concatenated SQL,"return spark.sql(""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE attrition_flag IS NOT NULL AND period IN ("" + perio"
+F00430,src/synthmart/ml_model/train_attrition_model.py,864,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,"return spark.sql(""SELECT * FROM SYNTH_FEATURES.ftr_model_input WHERE attrition_flag IS NOT NULL AND period IN ("" + perio"
+F00431,src/synthmart/ml_model/train_attrition_model.py,871,narrow_numeric_type,POSITIVE,"cast(""float"")","sel.append(F.col(c).cast(""float"").alias(c) if c in df.columns else F.lit(None).cast(""double"").alias(c))"
+F00432,src/synthmart/ml_model/train_attrition_model.py,871,schema_read_in_loop,POSITIVE,.columns inside loop,"sel.append(F.col(c).cast(""float"").alias(c) if c in df.columns else F.lit(None).cast(""double"").alias(c))"
+F00433,src/synthmart/ml_model/train_attrition_model.py,882,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.execution.arrow.enabled"", ""true"")"
+F00434,src/synthmart/ml_model/train_attrition_model.py,884,collect_topandas,POSITIVE,toPandas(),pdf = df.toPandas()
+F00435,src/synthmart/ml_model/train_attrition_model.py,1079,spark_ml,POSITIVE,ParamGridBuilder(),builder = ParamGridBuilder()
+F00436,src/synthmart/ml_model/train_attrition_model.py,1089,spark_ml,POSITIVE,GBTClassifier(),"return GBTClassifier(labelCol=LABEL, featuresCol=""features"", seed=SEED, maxBins=64, cacheNodeIds=True)"
+F00437,src/synthmart/ml_model/train_attrition_model.py,1096,spark_ml,POSITIVE,CrossValidator(),cv = CrossValidator(
+F00438,src/synthmart/ml_model/train_attrition_model.py,1170,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f"""""""
+F00439,src/synthmart/ml_model/train_attrition_model.py,1172,hive_table_ref,POSITIVE,SYNTH_FEATURES.ftr_model_input,FROM SYNTH_FEATURES.ftr_model_input
+F00440,src/synthmart/ml_model/train_attrition_model.py,1205,cache_persist,POSITIVE,cache(),tune_df = sample_for_tuning(df).cache()
+F00441,src/synthmart/ml_model/train_attrition_model.py,1222,schema_read_in_loop,POSITIVE,.columns inside loop,feats = [c for c in cfg.sklearn_feature_cols if c in tune_df.columns]
+F00442,src/synthmart/ml_model/train_attrition_model.py,1223,collect_topandas,POSITIVE,toPandas(),"pdf = tune_df.select(LABEL, *feats).fillna(0.0).toPandas()"
+F00443,tests/conftest.py,53,session_config,POSITIVE,config(),".config(""spark.sql.shuffle.partitions"", ""1"")"
+F00444,tests/conftest.py,54,session_config,POSITIVE,config(),.config(map={
+F00445,tests/test_helpers.py,13,hive_table_ref,POSITIVE,SYNTH_CORE.core_daily_balances,"DAILY = ""SYNTH_CORE.core_daily_balances"""
+F00446,tests/test_helpers.py,14,hive_table_ref,POSITIVE,SYNTH_STAGE.stg_customer,"STG_CUST = ""SYNTH_STAGE.stg_customer"""
+F00447,tests/test_helpers.py,44,narrow_numeric_type,POSITIVE,ShortType(),"assert by_name[""age_yrs""] == T.ShortType()"
+F00448,tests/test_helpers.py,45,narrow_numeric_type,POSITIVE,IntegerType(),"assert by_name[""tenure_months""] == T.IntegerType()"
+F00449,tests/test_iq_pipelines.py,17,hive_table_ref,POSITIVE,SYNTH_MART.mart_rm_book,"assert sc.MART_RM_BOOK == ""SYNTH_MART.mart_rm_book"""
+F00450,tests/test_iq_pipelines.py,45,jdbc,NEGATIVE,"sqlite3.connect (in-memory, not JDBC)","conn = sqlite3.connect("":memory:"")"
+F00451,tests/test_iq_pipelines.py,142,temp_view,POSITIVE,createOrReplaceTempView,"df.createOrReplaceTempView(""v_test_scores"")"
+F00452,tests/test_iq_pipelines.py,144,collect_topandas,POSITIVE,collect(),"got = dict((r[""cust_id""], r[""band""]) for r in spark.sql(q).collect())"
+F00453,tests/test_ml_model.py,44,hive_table_ref,POSITIVE,SYNTH_MART.mart_attrition_scores,"assert config.scores_table == ""SYNTH_MART.mart_attrition_scores"""
+F00454,tests/test_ml_model.py,121,collect_topandas,NEGATIVE,ProfileCollector.collect() (plain python merge of partition stats) (declared negative),pc.collect(part1 + part2)
+F00455,tests/test_ml_model.py,126,cache_persist,NEGATIVE,ProfileCollector.persist() (writes local json) (declared negative),"path = pc.persist(run_date=""2025-07-27"")"
+F00456,tests/test_ml_model.py,138,collect_topandas,POSITIVE,collect(),assert len(df.collect()) == 4
+F00457,tests/test_pipeline_and_features.py,126,cache_persist,POSITIVE,cache(),out = pl.add_mtd_average(filled).cache()
+F00458,tests/test_pipeline_and_features.py,127,collect_topandas,POSITIVE,collect(),"got = dict(((r[""acct_id""], r[""business_date""]), r) for r in out.collect())"
+F00459,tests/test_pipeline_and_features.py,146,narrow_numeric_type,POSITIVE,"cast(""int"")","ints = fb.to_int_counts(df.withColumn(""n"", df[""x""].cast(""int"")), [""n""])"
+F00460,tests/test_pipeline_and_features.py,155,collect_topandas,POSITIVE,collect(),"got = [r[0] for r in df.select(fb.dpd_bucket_expr().alias(""b"")).collect()]"

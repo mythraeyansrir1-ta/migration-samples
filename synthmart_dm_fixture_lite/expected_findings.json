@@ -1,0 +1,3831 @@
+{
+ "fixture": "synthmart_dm_fixture_lite",
+ "description": "Ground truth for a fully synthetic Cloudera-era PySpark data-mart repo. One finding per construct occurrence; line numbers are exact for single-line constructs and the start line for multi-line strings (match with +/-2 lines tolerance).",
+ "scope": {
+  "include": [
+   "*.py (repo root)",
+   "Makefile",
+   "src/**/*.py",
+   "tests/**/*.py",
+   "dags/**/*.py",
+   "docs/**/*.py",
+   "scripts/**/*.sh (shell_job_launch only)",
+   "legacy/*.py (python2_syntax only)"
+  ],
+  "exclude": [
+   "Jupyter_Notebooks/**",
+   "sql/** (.hql/.sql files are DDL/maintenance, not scanned)",
+   "*.csv/*.md/*.yml"
+  ]
+ },
+ "counting_rules": {
+  "hive_table_ref": "Each SYNTH_<LAYER>.<table> occurrence inside a Python string literal (comments/docstrings excluded; f\"{db}.t\" not counted).",
+  "dynamic_sql": "SQL text built with f-string interpolation, + concatenation, .format() or % formatting (one per expression).",
+  "schema_read_in_loop": ".columns/.dtypes/.schema reads or .printSchema() calls inside a for/while body or comprehension element/condition.",
+  "cache_persist": ".cache(), .persist(), .cacheTable() on Spark objects.",
+  "collect_topandas": ".collect(), .toPandas(), .toLocalIterator() on Spark objects.",
+  "narrow_numeric_type": "IntegerType/ShortType/ByteType/FloatType(), .cast('int'|'smallint'|'tinyint'|'float'...), SQL CAST(.. AS INT|SMALLINT|TINYINT|FLOAT).",
+  "temp_view": "createOrReplaceTempView/createTempView/registerTempTable/createGlobalTempView registrations (later reused in SQL).",
+  "session_config": "spark.conf.set, builder .config(), setConf, SparkConf().set.",
+  "partition_overwrite": "mode('overwrite') with partitionBy/insertInto, insertInto(overwrite=True), INSERT OVERWRITE TABLE .. PARTITION, DROP PARTITION.",
+  "spark_ml": "Calls to pyspark.ml classes (constructors) and <Model>.load().",
+  "physical_layout_hint": "repartition/coalesce(DataFrame)/repartitionByRange/bucketBy/sortWithinPartitions/hint/broadcast, SQL /*+ hints */, DISTRIBUTE BY, CLUSTER BY.",
+  "jdbc": "format('jdbc'), .jdbc(), jaydebeapi/cx_Oracle/pyodbc connect.",
+  "rdd": ".rdd access and RDD API calls (parallelize, textFile, flatMap, mapPartitions, reduceByKey, ...).",
+  "legacy_context": "SparkContext(), SQLContext(), HiveContext(), SparkContext.getOrCreate().",
+  "hdfs_literal": "String literals containing hdfs://.",
+  "python2_syntax": "Python 2-only syntax (legacy/ files listed in python2_only_files.txt). NEGATIVE: '<>' inside SQL strings.",
+  "shell_job_launch": "spark-submit/beeline/impala-shell/hdfs dfs/kinit invocations in scripts/*.sh and Makefile. NEGATIVE: the same words in comments."
+ },
+ "precision_recall": "TP = tool finding matching a POSITIVE (same file, category, line +/-2). FP = tool finding matching a NEGATIVE or matching nothing. FN = POSITIVE with no tool finding. Negatives exist to catch over-eager rules.",
+ "summary": {
+  "cache_persist": {
+   "positive": 36,
+   "negative": 2,
+   "target_positive": null,
+   "files_with_positives": 11
+  },
+  "collect_topandas": {
+   "positive": 35,
+   "negative": 3,
+   "target_positive": null,
+   "files_with_positives": 13
+  },
+  "dynamic_sql": {
+   "positive": 82,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 12
+  },
+  "hdfs_literal": {
+   "positive": 5,
+   "negative": 6,
+   "target_positive": null,
+   "files_with_positives": 4
+  },
+  "hive_table_ref": {
+   "positive": 110,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 16
+  },
+  "jdbc": {
+   "positive": 7,
+   "negative": 1,
+   "target_positive": null,
+   "files_with_positives": 3
+  },
+  "legacy_context": {
+   "positive": 6,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 6
+  },
+  "narrow_numeric_type": {
+   "positive": 30,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 13
+  },
+  "partition_overwrite": {
+   "positive": 10,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 6
+  },
+  "physical_layout_hint": {
+   "positive": 10,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 8
+  },
+  "python2_syntax": {
+   "positive": 12,
+   "negative": 3,
+   "target_positive": null,
+   "files_with_positives": 1
+  },
+  "rdd": {
+   "positive": 6,
+   "negative": 2,
+   "target_positive": null,
+   "files_with_positives": 5
+  },
+  "schema_read_in_loop": {
+   "positive": 42,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 10
+  },
+  "session_config": {
+   "positive": 16,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 9
+  },
+  "shell_job_launch": {
+   "positive": 1,
+   "negative": 2,
+   "target_positive": null,
+   "files_with_positives": 1
+  },
+  "spark_ml": {
+   "positive": 15,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 2
+  },
+  "temp_view": {
+   "positive": 18,
+   "negative": 0,
+   "target_positive": null,
+   "files_with_positives": 10
+  }
+ },
+ "totals": {
+  "positive": 441,
+  "negative": 19
+ },
+ "findings": [
+  {
+   "id": "F00001",
+   "file": "dags/synthmart_livy_dag.py",
+   "line": 25,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00002",
+   "file": "legacy/old_balance_extract.py",
+   "line": 28,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "xrange()"
+  },
+  {
+   "id": "F00003",
+   "file": "legacy/old_balance_extract.py",
+   "line": 37,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "dict.iteritems()"
+  },
+  {
+   "id": "F00004",
+   "file": "legacy/old_balance_extract.py",
+   "line": 45,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00005",
+   "file": "legacy/old_balance_extract.py",
+   "line": 53,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "dict.iteritems()"
+  },
+  {
+   "id": "F00006",
+   "file": "legacy/old_balance_extract.py",
+   "line": 54,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00007",
+   "file": "legacy/old_balance_extract.py",
+   "line": 56,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00008",
+   "file": "legacy/old_balance_extract.py",
+   "line": 58,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00009",
+   "file": "legacy/old_balance_extract.py",
+   "line": 63,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00010",
+   "file": "legacy/old_balance_extract.py",
+   "line": 77,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00011",
+   "file": "legacy/old_balance_extract.py",
+   "line": 79,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "unicode()"
+  },
+  {
+   "id": "F00012",
+   "file": "legacy/old_balance_extract.py",
+   "line": 81,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "except E, e"
+  },
+  {
+   "id": "F00013",
+   "file": "legacy/old_balance_extract.py",
+   "line": 82,
+   "category": "python2_syntax",
+   "outcome": "POSITIVE",
+   "construct": "print statement"
+  },
+  {
+   "id": "F00014",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 15,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in comment"
+  },
+  {
+   "id": "F00015",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 67,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00016",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 299,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00017",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 301,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00018",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 309,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00019",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 309,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00020",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 314,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00021",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 316,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_shap_explanations"
+  },
+  {
+   "id": "F00022",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 332,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"float\")"
+  },
+  {
+   "id": "F00023",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 336,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"int\")"
+  },
+  {
+   "id": "F00024",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 339,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00025",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 504,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".dtypes inside loop"
+  },
+  {
+   "id": "F00026",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 506,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00027",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 517,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00028",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 544,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00029",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 872,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in help string"
+  },
+  {
+   "id": "F00030",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 896,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00031",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 898,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "SQLContext()"
+  },
+  {
+   "id": "F00032",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 917,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00033",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 918,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00034",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 929,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00035",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 952,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "persist()"
+  },
+  {
+   "id": "F00036",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 953,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00037",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 1008,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00038",
+   "file": "r2_style_reasonableness_test.py",
+   "line": 1050,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00039",
+   "file": "scripts/run_job.sh",
+   "line": 2,
+   "category": "shell_job_launch",
+   "outcome": "NEGATIVE",
+   "construct": "spark-submit in comment"
+  },
+  {
+   "id": "F00040",
+   "file": "scripts/spark_submit_job.sh",
+   "line": 5,
+   "category": "shell_job_launch",
+   "outcome": "NEGATIVE",
+   "construct": "spark-submit in comment"
+  },
+  {
+   "id": "F00041",
+   "file": "scripts/spark_submit_job.sh",
+   "line": 28,
+   "category": "shell_job_launch",
+   "outcome": "POSITIVE",
+   "construct": "spark-submit"
+  },
+  {
+   "id": "F00042",
+   "file": "src/lakeio.py",
+   "line": 127,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00043",
+   "file": "src/lakeio.py",
+   "line": 165,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00044",
+   "file": "src/lakeio.py",
+   "line": 166,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00045",
+   "file": "src/lakeio.py",
+   "line": 173,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "%-formatted SQL"
+  },
+  {
+   "id": "F00046",
+   "file": "src/sparkprofile.py",
+   "line": 37,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00047",
+   "file": "src/sparkprofile.py",
+   "line": 38,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00048",
+   "file": "src/sparkprofile.py",
+   "line": 39,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00049",
+   "file": "src/sparkprofile.py",
+   "line": 40,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00050",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in docstring"
+  },
+  {
+   "id": "F00051",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 85,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00052",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 116,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00053",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 117,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00054",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 122,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "SparkContext.getOrCreate"
+  },
+  {
+   "id": "F00055",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 157,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00056",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 161,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_customer_master"
+  },
+  {
+   "id": "F00057",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 169,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00058",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 185,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_customer"
+  },
+  {
+   "id": "F00059",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 191,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00060",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 192,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00061",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 193,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_account"
+  },
+  {
+   "id": "F00062",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 193,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "INSERT OVERWRITE TABLE"
+  },
+  {
+   "id": "F00063",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 200,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS TINYINT"
+  },
+  {
+   "id": "F00064",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 203,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_product_ref"
+  },
+  {
+   "id": "F00065",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 218,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00066",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 224,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00067",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 225,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_daily_balance"
+  },
+  {
+   "id": "F00068",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 225,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "INSERT OVERWRITE TABLE"
+  },
+  {
+   "id": "F00069",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 244,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "SQL hint DISTRIBUTE BY"
+  },
+  {
+   "id": "F00070",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 253,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_deposit_txn"
+  },
+  {
+   "id": "F00071",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 297,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS SMALLINT"
+  },
+  {
+   "id": "F00072",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 325,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00073",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 334,
+   "category": "python2_syntax",
+   "outcome": "NEGATIVE",
+   "construct": "'<>' inside SQL string"
+  },
+  {
+   "id": "F00074",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 346,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00075",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 352,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00076",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 354,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00077",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 355,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_rm_portfolio"
+  },
+  {
+   "id": "F00078",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 355,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "INSERT OVERWRITE TABLE"
+  },
+  {
+   "id": "F00079",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 357,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS TINYINT"
+  },
+  {
+   "id": "F00080",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 375,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_product_holdings"
+  },
+  {
+   "id": "F00081",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 391,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_business_calendar"
+  },
+  {
+   "id": "F00082",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 399,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00083",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 450,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": ".rdd"
+  },
+  {
+   "id": "F00084",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 492,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00085",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 533,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_branch_ref"
+  },
+  {
+   "id": "F00086",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 564,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_household"
+  },
+  {
+   "id": "F00087",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 569,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_customer"
+  },
+  {
+   "id": "F00088",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 586,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00089",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 592,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00090",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 598,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00091",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 603,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_product_ref"
+  },
+  {
+   "id": "F00092",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 607,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_account_dim"
+  },
+  {
+   "id": "F00093",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 615,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00094",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 617,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00095",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 767,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00096",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 850,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "insertInto(overwrite=True)"
+  },
+  {
+   "id": "F00097",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 857,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "str.format SQL"
+  },
+  {
+   "id": "F00098",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 859,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00099",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 966,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00100",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 966,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "repartition()"
+  },
+  {
+   "id": "F00101",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1019,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00102",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1023,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00103",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1048,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_txn_enriched"
+  },
+  {
+   "id": "F00104",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1068,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00105",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1068,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_product_holdings"
+  },
+  {
+   "id": "F00106",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1076,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00107",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1103,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00108",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1106,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_txn_enriched"
+  },
+  {
+   "id": "F00109",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1126,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_channel_events"
+  },
+  {
+   "id": "F00110",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1149,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00111",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1166,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00112",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1167,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00113",
+   "file": "src/synthmart/data_engineering/pipeline_loads.py",
+   "line": 1245,
+   "category": "rdd",
+   "outcome": "NEGATIVE",
+   "construct": "functools.reduce (not RDD)"
+  },
+  {
+   "id": "F00114",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 70,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": ".jdbc()"
+  },
+  {
+   "id": "F00115",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 89,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "%-formatted SQL"
+  },
+  {
+   "id": "F00116",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 93,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "jaydebeapi.connect"
+  },
+  {
+   "id": "F00117",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 117,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "format(\"jdbc\")"
+  },
+  {
+   "id": "F00118",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 144,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": ".jdbc()"
+  },
+  {
+   "id": "F00119",
+   "file": "src/synthmart/data_engineering/utils.py",
+   "line": 159,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_business_calendar"
+  },
+  {
+   "id": "F00120",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 30,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_customer_360"
+  },
+  {
+   "id": "F00121",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 86,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "SQLContext()"
+  },
+  {
+   "id": "F00122",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 98,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00123",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 119,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00124",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 149,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "broadcast()"
+  },
+  {
+   "id": "F00125",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 157,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00126",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 166,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00127",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 210,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00128",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 236,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00129",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 291,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00130",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 357,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00131",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 366,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".printSchema() inside loop"
+  },
+  {
+   "id": "F00132",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 394,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00133",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 394,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00134",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 418,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ByteType()"
+  },
+  {
+   "id": "F00135",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 439,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00136",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 440,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00137",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 449,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00138",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 465,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00139",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 473,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00140",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 548,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in comment"
+  },
+  {
+   "id": "F00141",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 654,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00142",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 701,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00143",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 704,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00144",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 711,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "registerTempTable"
+  },
+  {
+   "id": "F00145",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 739,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "persist()"
+  },
+  {
+   "id": "F00146",
+   "file": "src/synthmart/features/customer_360.py",
+   "line": 820,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_customer_360"
+  },
+  {
+   "id": "F00147",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 188,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".schema inside loop"
+  },
+  {
+   "id": "F00148",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 198,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00149",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 225,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"int\")"
+  },
+  {
+   "id": "F00150",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 242,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "mode(\"overwrite\") + partitionBy/insertInto"
+  },
+  {
+   "id": "F00151",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 242,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "coalesce()"
+  },
+  {
+   "id": "F00152",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 249,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_credit_monthly"
+  },
+  {
+   "id": "F00153",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 279,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00154",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 281,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_business_calendar"
+  },
+  {
+   "id": "F00155",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 294,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00156",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 298,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_credit_bureau"
+  },
+  {
+   "id": "F00157",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 303,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS SMALLINT"
+  },
+  {
+   "id": "F00158",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 341,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00159",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 351,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00160",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 390,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "%-formatted SQL"
+  },
+  {
+   "id": "F00161",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 417,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "FloatType()"
+  },
+  {
+   "id": "F00162",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 483,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00163",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 515,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00164",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 537,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_deposit_monthly"
+  },
+  {
+   "id": "F00165",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 556,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00166",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 575,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00167",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 617,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00168",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 657,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00169",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 672,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00170",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 763,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00171",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 763,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "DROP IF EXISTS"
+  },
+  {
+   "id": "F00172",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 764,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_deposit_monthly"
+  },
+  {
+   "id": "F00173",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 776,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_revenue_monthly"
+  },
+  {
+   "id": "F00174",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 786,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00175",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 824,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00176",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 825,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00177",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 934,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_txn_behavior"
+  },
+  {
+   "id": "F00178",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 943,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "str.format SQL"
+  },
+  {
+   "id": "F00179",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 945,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_txn_enriched"
+  },
+  {
+   "id": "F00180",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 968,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00181",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 971,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_card_txn"
+  },
+  {
+   "id": "F00182",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 974,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_deposit_txn"
+  },
+  {
+   "id": "F00183",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1009,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00184",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1035,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_digital_engagement"
+  },
+  {
+   "id": "F00185",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1054,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "IntegerType()"
+  },
+  {
+   "id": "F00186",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1073,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00187",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1097,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": ".rdd"
+  },
+  {
+   "id": "F00188",
+   "file": "src/synthmart/features/feature_builders.py",
+   "line": 1118,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00189",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 147,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00190",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 160,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00191",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 175,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00192",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 192,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00193",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 198,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_monthly_balances"
+  },
+  {
+   "id": "F00194",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 214,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_revenue_monthly"
+  },
+  {
+   "id": "F00195",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 227,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00196",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 254,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00197",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 256,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_customer_360"
+  },
+  {
+   "id": "F00198",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 285,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00199",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 289,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00200",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 303,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00201",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 319,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_rm_portfolio"
+  },
+  {
+   "id": "F00202",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 335,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00203",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 358,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00204",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 360,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00205",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 362,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "SQL hint /*+ BROADCAST"
+  },
+  {
+   "id": "F00206",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 387,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS SMALLINT"
+  },
+  {
+   "id": "F00207",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 392,
+   "category": "python2_syntax",
+   "outcome": "NEGATIVE",
+   "construct": "'<>' inside SQL string"
+  },
+  {
+   "id": "F00208",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 395,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00209",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 416,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00210",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 433,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00211",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 450,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00212",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 452,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_customer_summary"
+  },
+  {
+   "id": "F00213",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 499,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "insertInto(overwrite=True)"
+  },
+  {
+   "id": "F00214",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 552,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00215",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 675,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00216",
+   "file": "src/synthmart/iq_pipelines/build_customer_summary.py",
+   "line": 849,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00217",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 117,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00218",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 212,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00219",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 221,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00220",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 240,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "HiveContext()"
+  },
+  {
+   "id": "F00221",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 271,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_rm_portfolio"
+  },
+  {
+   "id": "F00222",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 289,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00223",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 291,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00224",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 300,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_revenue_monthly"
+  },
+  {
+   "id": "F00225",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 334,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00226",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 404,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00227",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 408,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "str.format SQL"
+  },
+  {
+   "id": "F00228",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 412,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS TINYINT"
+  },
+  {
+   "id": "F00229",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 417,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00230",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 423,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00231",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 428,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": ".rdd"
+  },
+  {
+   "id": "F00232",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 437,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00233",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 440,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_shap_explanations"
+  },
+  {
+   "id": "F00234",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 442,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "persist()"
+  },
+  {
+   "id": "F00235",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 457,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".schema inside loop"
+  },
+  {
+   "id": "F00236",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 472,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "format(\"jdbc\")"
+  },
+  {
+   "id": "F00237",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 489,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00238",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 510,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_model_metrics"
+  },
+  {
+   "id": "F00239",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 512,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00240",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 538,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00241",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 540,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_business_calendar"
+  },
+  {
+   "id": "F00242",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 560,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00243",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 560,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00244",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 567,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00245",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 572,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".schema inside loop"
+  },
+  {
+   "id": "F00246",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 588,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00247",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 592,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "jaydebeapi.connect"
+  },
+  {
+   "id": "F00248",
+   "file": "src/synthmart/iq_pipelines/run_iq_loads.py",
+   "line": 610,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00249",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 25,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_customer_summary"
+  },
+  {
+   "id": "F00250",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 26,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00251",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 27,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_rm_book"
+  },
+  {
+   "id": "F00252",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 28,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_shap_explanations"
+  },
+  {
+   "id": "F00253",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 29,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00254",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 36,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_job_runs"
+  },
+  {
+   "id": "F00255",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 37,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_model_metrics"
+  },
+  {
+   "id": "F00256",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 38,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_psi_csi"
+  },
+  {
+   "id": "F00257",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 39,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_drift_profiles"
+  },
+  {
+   "id": "F00258",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 100,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ByteType()"
+  },
+  {
+   "id": "F00259",
+   "file": "src/synthmart/iq_pipelines/schema_constants.py",
+   "line": 112,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00260",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 53,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00261",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 54,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_delta_features"
+  },
+  {
+   "id": "F00262",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 55,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_product_holdings"
+  },
+  {
+   "id": "F00263",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 56,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_RAW.raw_credit_bureau"
+  },
+  {
+   "id": "F00264",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 95,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in help string"
+  },
+  {
+   "id": "F00265",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 133,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00266",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 153,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00267",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 155,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_digital_engagement"
+  },
+  {
+   "id": "F00268",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 162,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00269",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 165,
+   "category": "python2_syntax",
+   "outcome": "NEGATIVE",
+   "construct": "'<>' inside SQL string"
+  },
+  {
+   "id": "F00270",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 179,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00271",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 179,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_monthly_balances"
+  },
+  {
+   "id": "F00272",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 184,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_account_dim"
+  },
+  {
+   "id": "F00273",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 190,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00274",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 194,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_channel_usage_monthly"
+  },
+  {
+   "id": "F00275",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 213,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00276",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 231,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00277",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 242,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00278",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 242,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_monthly_balances"
+  },
+  {
+   "id": "F00279",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 273,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"tinyint\")"
+  },
+  {
+   "id": "F00280",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 356,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00281",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 362,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".printSchema() inside loop"
+  },
+  {
+   "id": "F00282",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 364,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00283",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 364,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00284",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 394,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00285",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 411,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00286",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 417,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00287",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 422,
+   "category": "rdd",
+   "outcome": "NEGATIVE",
+   "construct": "functools.reduce (not RDD)"
+  },
+  {
+   "id": "F00288",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 442,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00289",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 472,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"int\")"
+  },
+  {
+   "id": "F00290",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 510,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00291",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 517,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00292",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 519,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_customer"
+  },
+  {
+   "id": "F00293",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 537,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00294",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 537,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_deposit_monthly"
+  },
+  {
+   "id": "F00295",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 602,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "broadcast()"
+  },
+  {
+   "id": "F00296",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 604,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "persist()"
+  },
+  {
+   "id": "F00297",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 616,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ByteType()"
+  },
+  {
+   "id": "F00298",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 625,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00299",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 626,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00300",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 642,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toLocalIterator()"
+  },
+  {
+   "id": "F00301",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 653,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "SparkContext.getOrCreate"
+  },
+  {
+   "id": "F00302",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 654,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00303",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 671,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00304",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 680,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "mode(\"overwrite\") + partitionBy/insertInto"
+  },
+  {
+   "id": "F00305",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 680,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "coalesce()"
+  },
+  {
+   "id": "F00306",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 700,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00307",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 725,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00308",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 807,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00309",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 809,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00310",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 817,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00311",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 817,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00312",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 831,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00313",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 843,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00314",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 870,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00315",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 871,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00316",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 873,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00317",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 907,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00318",
+   "file": "src/synthmart/ml_model/build_model_input.py",
+   "line": 908,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00319",
+   "file": "src/synthmart/ml_model/config.py",
+   "line": 27,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00320",
+   "file": "src/synthmart/ml_model/config.py",
+   "line": 39,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00321",
+   "file": "src/synthmart/ml_model/config.py",
+   "line": 40,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_delta_features"
+  },
+  {
+   "id": "F00322",
+   "file": "src/synthmart/ml_model/config.py",
+   "line": 41,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00323",
+   "file": "src/synthmart/ml_model/config.py",
+   "line": 42,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_model_metrics"
+  },
+  {
+   "id": "F00324",
+   "file": "src/synthmart/ml_model/ml_utils.py",
+   "line": 46,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00325",
+   "file": "src/synthmart/ml_model/ml_utils.py",
+   "line": 47,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00326",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 43,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_model_metrics"
+  },
+  {
+   "id": "F00327",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 51,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_psi_csi"
+  },
+  {
+   "id": "F00328",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 58,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_AUDIT.aud_drift_profiles"
+  },
+  {
+   "id": "F00329",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 100,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00330",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 102,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00331",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 103,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00332",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 117,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "%-formatted SQL"
+  },
+  {
+   "id": "F00333",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 118,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "format(\"jdbc\")"
+  },
+  {
+   "id": "F00334",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 174,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00335",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 220,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00336",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 221,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00337",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 271,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00338",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 294,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00339",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 326,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "mode(\"overwrite\") + partitionBy/insertInto"
+  },
+  {
+   "id": "F00340",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 326,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "coalesce()"
+  },
+  {
+   "id": "F00341",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 341,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00342",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 361,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00343",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 367,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00344",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 369,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00345",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 372,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00346",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 405,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00347",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 408,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00348",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 413,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00349",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 458,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"tinyint\")"
+  },
+  {
+   "id": "F00350",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 555,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00351",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 555,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00352",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 561,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00353",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 585,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00354",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 585,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": "mapPartitions()"
+  },
+  {
+   "id": "F00355",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 585,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": ".rdd"
+  },
+  {
+   "id": "F00356",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 587,
+   "category": "collect_topandas",
+   "outcome": "NEGATIVE",
+   "construct": "ProfileCollector.collect() (plain python merge of partial stats) (declared negative)"
+  },
+  {
+   "id": "F00357",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 588,
+   "category": "cache_persist",
+   "outcome": "NEGATIVE",
+   "construct": "ProfileCollector.persist() (writes local json) (declared negative)"
+  },
+  {
+   "id": "F00358",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 598,
+   "category": "collect_topandas",
+   "outcome": "NEGATIVE",
+   "construct": "ProfileCollector.collect() on combined collector (declared negative)"
+  },
+  {
+   "id": "F00359",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 608,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00360",
+   "file": "src/synthmart/ml_model/monitoring.py",
+   "line": 612,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00361",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 56,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00362",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 57,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_score_history"
+  },
+  {
+   "id": "F00363",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 58,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_shap_explanations"
+  },
+  {
+   "id": "F00364",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 107,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "PipelineModel.load"
+  },
+  {
+   "id": "F00365",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 109,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "RandomForestClassificationModel.load"
+  },
+  {
+   "id": "F00366",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 123,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00367",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 123,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00368",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 130,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00369",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 192,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"tinyint\")"
+  },
+  {
+   "id": "F00370",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 196,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00371",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 197,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00372",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 201,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "SQL CAST AS TINYINT"
+  },
+  {
+   "id": "F00373",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 229,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00374",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 234,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00375",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 272,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "coalesce()"
+  },
+  {
+   "id": "F00376",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 329,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00377",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 342,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toLocalIterator()"
+  },
+  {
+   "id": "F00378",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 403,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_customer_dim"
+  },
+  {
+   "id": "F00379",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 487,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00380",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 494,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00381",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 551,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00382",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 558,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00383",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 563,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_delta_features"
+  },
+  {
+   "id": "F00384",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 573,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00385",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 577,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00386",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 582,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00387",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 586,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00388",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 650,
+   "category": "legacy_context",
+   "outcome": "POSITIVE",
+   "construct": "SparkContext.getOrCreate"
+  },
+  {
+   "id": "F00389",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 651,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": "parallelize()"
+  },
+  {
+   "id": "F00390",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 654,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"tinyint\")"
+  },
+  {
+   "id": "F00391",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 659,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00392",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 660,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00393",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 661,
+   "category": "partition_overwrite",
+   "outcome": "POSITIVE",
+   "construct": "INSERT OVERWRITE TABLE"
+  },
+  {
+   "id": "F00394",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 886,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00395",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 910,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00396",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 914,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00397",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 920,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_delta_features"
+  },
+  {
+   "id": "F00398",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 927,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00399",
+   "file": "src/synthmart/ml_model/score_attrition.py",
+   "line": 1021,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in comment"
+  },
+  {
+   "id": "F00400",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 191,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".dtypes inside loop"
+  },
+  {
+   "id": "F00401",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 192,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ByteType()"
+  },
+  {
+   "id": "F00402",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 233,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00403",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 235,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00404",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 259,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "repartition()"
+  },
+  {
+   "id": "F00405",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 261,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00406",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 274,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00407",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 275,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00408",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 276,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00409",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 356,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "StringIndexer()"
+  },
+  {
+   "id": "F00410",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 360,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "OneHotEncoderEstimator()"
+  },
+  {
+   "id": "F00411",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 368,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "VectorAssembler()"
+  },
+  {
+   "id": "F00412",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 370,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "ChiSqSelector()"
+  },
+  {
+   "id": "F00413",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 387,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "RandomForestClassifier()"
+  },
+  {
+   "id": "F00414",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 395,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "GBTClassifier()"
+  },
+  {
+   "id": "F00415",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 410,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "BinaryClassificationEvaluator()"
+  },
+  {
+   "id": "F00416",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 411,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "MulticlassClassificationEvaluator()"
+  },
+  {
+   "id": "F00417",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 416,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "Pipeline()"
+  },
+  {
+   "id": "F00418",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 434,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00419",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 448,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00420",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 472,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00421",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 493,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00422",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 493,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".schema inside loop"
+  },
+  {
+   "id": "F00423",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 548,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00424",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 568,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "PipelineModel.load"
+  },
+  {
+   "id": "F00425",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 689,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00426",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 690,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00427",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 850,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00428",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 855,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_delta_features"
+  },
+  {
+   "id": "F00429",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 864,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00430",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 864,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00431",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 871,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"float\")"
+  },
+  {
+   "id": "F00432",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 871,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00433",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 882,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00434",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 884,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00435",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1079,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "ParamGridBuilder()"
+  },
+  {
+   "id": "F00436",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1089,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "GBTClassifier()"
+  },
+  {
+   "id": "F00437",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1096,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "CrossValidator()"
+  },
+  {
+   "id": "F00438",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1170,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00439",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1172,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEATURES.ftr_model_input"
+  },
+  {
+   "id": "F00440",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1205,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00441",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1222,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00442",
+   "file": "src/synthmart/ml_model/train_attrition_model.py",
+   "line": 1223,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00443",
+   "file": "tests/conftest.py",
+   "line": 53,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00444",
+   "file": "tests/conftest.py",
+   "line": 54,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00445",
+   "file": "tests/test_helpers.py",
+   "line": 13,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.core_daily_balances"
+  },
+  {
+   "id": "F00446",
+   "file": "tests/test_helpers.py",
+   "line": 14,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_STAGE.stg_customer"
+  },
+  {
+   "id": "F00447",
+   "file": "tests/test_helpers.py",
+   "line": 44,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "ShortType()"
+  },
+  {
+   "id": "F00448",
+   "file": "tests/test_helpers.py",
+   "line": 45,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "IntegerType()"
+  },
+  {
+   "id": "F00449",
+   "file": "tests/test_iq_pipelines.py",
+   "line": 17,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_rm_book"
+  },
+  {
+   "id": "F00450",
+   "file": "tests/test_iq_pipelines.py",
+   "line": 45,
+   "category": "jdbc",
+   "outcome": "NEGATIVE",
+   "construct": "sqlite3.connect (in-memory, not JDBC)"
+  },
+  {
+   "id": "F00451",
+   "file": "tests/test_iq_pipelines.py",
+   "line": 142,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00452",
+   "file": "tests/test_iq_pipelines.py",
+   "line": 144,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00453",
+   "file": "tests/test_ml_model.py",
+   "line": 44,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_MART.mart_attrition_scores"
+  },
+  {
+   "id": "F00454",
+   "file": "tests/test_ml_model.py",
+   "line": 121,
+   "category": "collect_topandas",
+   "outcome": "NEGATIVE",
+   "construct": "ProfileCollector.collect() (plain python merge of partition stats) (declared negative)"
+  },
+  {
+   "id": "F00455",
+   "file": "tests/test_ml_model.py",
+   "line": 126,
+   "category": "cache_persist",
+   "outcome": "NEGATIVE",
+   "construct": "ProfileCollector.persist() (writes local json) (declared negative)"
+  },
+  {
+   "id": "F00456",
+   "file": "tests/test_ml_model.py",
+   "line": 138,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00457",
+   "file": "tests/test_pipeline_and_features.py",
+   "line": 126,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00458",
+   "file": "tests/test_pipeline_and_features.py",
+   "line": 127,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00459",
+   "file": "tests/test_pipeline_and_features.py",
+   "line": 146,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "cast(\"int\")"
+  },
+  {
+   "id": "F00460",
+   "file": "tests/test_pipeline_and_features.py",
+   "line": 155,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  }
+ ]
+}
