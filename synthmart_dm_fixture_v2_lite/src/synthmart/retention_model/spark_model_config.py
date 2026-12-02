@@ -1,0 +1,356 @@
+# Retention model configuration. Class attributes only (lists of strings, dates, paths).
+# Nothing in here is computed at import time; every pipeline does instance = spark_model_config().
+#
+# scoring_columns = 128 names. It must equal what the builders hand to the final select in
+# scoring_dataset.scoring_dataset.feature_scoringset (inner join of the sibling frames on cust_key):
+#   population (bsb_customers)            -> cust_key                     1
+#   customer_snapshotattribute            -> cust_type                    1
+#   withColumn period                                                     1
+#   customer_attribute                    -> tenure / product counts      8
+#   customer_dpst_trans  (deposit_txn)    -> 12 measures x 6 months      72
+#   customer_revenue     (account_fact_profit) -> rev / nii / fee x 6    18
+#   customer_txn_revenue_mix (dpst_trans x revenue siblings)             12
+#   customer_snapshotattribute            -> flags                       12
+#   customer_snapshotattribute            -> segments                     3
+#   TOTAL                                                               128
+# Carried by the builders but NOT selected: cust_seq, tax_id, web_banking_nbr, cust_id, cust_name, count (population),
+# cust_tiebreaker (snapshot), window_date / arr_bck / avg_bck (revenue).
+#
+# The two sources behind the 72 + 18 + 12 columns are the largest tables on the cluster:
+#   synth_feat.deposit_txn          ~48 billion rows (~1 TB compressed), partitioned by txn_month
+#   synth_core.account_fact_profit  ~31 billion rows (every account, every month-end), not partitioned
+# A full scoring run takes 6-9 hours on 300 GB / 50 vcpu; see RETENTION_RUNBOOK in the README.
+
+
+class spark_model_config:
+    import os
+
+    memory = 300
+    vcpu = 50
+
+    # score_date = ["2025-06-30"]
+    score_date = ["2025-07-31"]
+    model_path = "/tables/SYNTH_MART/RETAIN/ModelObj/model_rfc2025-07-27"
+    # model_path = "/tables/SYNTH_MART/RETAIN/ModelObj/model_gbt2025-07-27"
+    shap_text_path = "/tables/SYNTH_MART/RETAIN_V2/shap_column_text_mapping.csv"
+
+    # stage parquet written between the two big scans and the join (a SHAP failure must not redo 5 hours of scans)
+    txn_stage_path = "/tables/SYNTH_MART/RETAIN/STAGE/FD_RET_TXN_"
+    rev_stage_path = "/tables/SYNTH_MART/RETAIN/STAGE/FD_RET_REV_"
+
+    # environment = os.getenv("SQL_ENVIRONMENT", "dev")
+    # home_path = "/home/workbench"
+    data_mart_name = "SYNTH_MART"
+
+    scoring_columns = [
+        # population
+        "cust_key",
+        # snapshot cust_type
+        "cust_type",
+        # period
+        "period",
+        # customer_attribute
+        "relationship_age",
+        "no_of_products_1",
+        "no_of_products_2",
+        "no_of_products_3",
+        "no_of_products_4",
+        "no_of_products_5",
+        "no_of_products_6",
+        "last_acct_open_dt",
+        # customer_dpst_trans: <measure><month>, month 0 = oldest ... 5 = most recent
+        "ods_tramt0",
+        "ods_trcnt0",
+        "card_pin_debit0",
+        "card_credit0",
+        "ach_credit0",
+        "ach_debit0",
+        "zelle_credit0",
+        "zelle_debit0",
+        "wire_credit0",
+        "wire_debit0",
+        "atm_credit0",
+        "atm_debit0",
+        "ods_tramt1",
+        "ods_trcnt1",
+        "card_pin_debit1",
+        "card_credit1",
+        "ach_credit1",
+        "ach_debit1",
+        "zelle_credit1",
+        "zelle_debit1",
+        "wire_credit1",
+        "wire_debit1",
+        "atm_credit1",
+        "atm_debit1",
+        "ods_tramt2",
+        "ods_trcnt2",
+        "card_pin_debit2",
+        "card_credit2",
+        "ach_credit2",
+        "ach_debit2",
+        "zelle_credit2",
+        "zelle_debit2",
+        "wire_credit2",
+        "wire_debit2",
+        "atm_credit2",
+        "atm_debit2",
+        "ods_tramt3",
+        "ods_trcnt3",
+        "card_pin_debit3",
+        "card_credit3",
+        "ach_credit3",
+        "ach_debit3",
+        "zelle_credit3",
+        "zelle_debit3",
+        "wire_credit3",
+        "wire_debit3",
+        "atm_credit3",
+        "atm_debit3",
+        "ods_tramt4",
+        "ods_trcnt4",
+        "card_pin_debit4",
+        "card_credit4",
+        "ach_credit4",
+        "ach_debit4",
+        "zelle_credit4",
+        "zelle_debit4",
+        "wire_credit4",
+        "wire_debit4",
+        "atm_credit4",
+        "atm_debit4",
+        "ods_tramt5",
+        "ods_trcnt5",
+        "card_pin_debit5",
+        "card_credit5",
+        "ach_credit5",
+        "ach_debit5",
+        "zelle_credit5",
+        "zelle_debit5",
+        "wire_credit5",
+        "wire_debit5",
+        "atm_credit5",
+        "atm_debit5",
+        # customer_revenue (scoring): rev_1 = oldest month-end ... rev_6 = most recent
+        "rev_1",
+        "rev_2",
+        "rev_3",
+        "rev_4",
+        "rev_5",
+        "rev_6",
+        "nii_1",
+        "nii_2",
+        "nii_3",
+        "nii_4",
+        "nii_5",
+        "nii_6",
+        "fee_1",
+        "fee_2",
+        "fee_3",
+        "fee_4",
+        "fee_5",
+        "fee_6",
+        # customer_txn_revenue_mix
+        "rev_per_tramt_1",
+        "rev_per_tramt_2",
+        "rev_per_tramt_3",
+        "rev_per_tramt_4",
+        "rev_per_tramt_5",
+        "rev_per_tramt_6",
+        "debit_credit_ratio0",
+        "debit_credit_ratio1",
+        "debit_credit_ratio2",
+        "debit_credit_ratio3",
+        "debit_credit_ratio4",
+        "debit_credit_ratio5",
+        # customer_snapshotattribute flags
+        "priority_bnk_ind",
+        "wlth_mgmt_ind",
+        "vcc_active_ind",
+        "quality_checking_ind",
+        "mob_active_ind",
+        "olb_active_ind",
+        "bill_pay_active_ind",
+        "direct_deposit_ind",
+        "od_protection_ind",
+        "single_svc_ind",
+        "priority_banking_bus_ind",
+        "rdc_active_ind",
+        # customer_snapshotattribute segments
+        "lifestyle_segment",
+        "value_segment",
+        "income",
+    ]
+
+    # added by delta_features.create_delta_features (85 names, see delta_column_names)
+    delta_columns = [
+        "ods_tramtC0_avg",
+        "ods_tramtC1_avg",
+        "ods_tramtM0_M1_diff",
+        "ods_tramtC0_C1_diff",
+        "ods_tramtC0_C1_perc",
+        "ods_trcntC0_avg",
+        "ods_trcntC1_avg",
+        "ods_trcntM0_M1_diff",
+        "ods_trcntC0_C1_diff",
+        "ods_trcntC0_C1_perc",
+        "card_pin_debitC0_avg",
+        "card_pin_debitC1_avg",
+        "card_pin_debitM0_M1_diff",
+        "card_pin_debitC0_C1_diff",
+        "card_pin_debitC0_C1_perc",
+        "card_creditC0_avg",
+        "card_creditC1_avg",
+        "card_creditM0_M1_diff",
+        "card_creditC0_C1_diff",
+        "card_creditC0_C1_perc",
+        "ach_creditC0_avg",
+        "ach_creditC1_avg",
+        "ach_creditM0_M1_diff",
+        "ach_creditC0_C1_diff",
+        "ach_creditC0_C1_perc",
+        "ach_debitC0_avg",
+        "ach_debitC1_avg",
+        "ach_debitM0_M1_diff",
+        "ach_debitC0_C1_diff",
+        "ach_debitC0_C1_perc",
+        "zelle_creditC0_avg",
+        "zelle_creditC1_avg",
+        "zelle_creditM0_M1_diff",
+        "zelle_creditC0_C1_diff",
+        "zelle_creditC0_C1_perc",
+        "zelle_debitC0_avg",
+        "zelle_debitC1_avg",
+        "zelle_debitM0_M1_diff",
+        "zelle_debitC0_C1_diff",
+        "zelle_debitC0_C1_perc",
+        "wire_creditC0_avg",
+        "wire_creditC1_avg",
+        "wire_creditM0_M1_diff",
+        "wire_creditC0_C1_diff",
+        "wire_creditC0_C1_perc",
+        "wire_debitC0_avg",
+        "wire_debitC1_avg",
+        "wire_debitM0_M1_diff",
+        "wire_debitC0_C1_diff",
+        "wire_debitC0_C1_perc",
+        "atm_creditC0_avg",
+        "atm_creditC1_avg",
+        "atm_creditM0_M1_diff",
+        "atm_creditC0_C1_diff",
+        "atm_creditC0_C1_perc",
+        "atm_debitC0_avg",
+        "atm_debitC1_avg",
+        "atm_debitM0_M1_diff",
+        "atm_debitC0_C1_diff",
+        "atm_debitC0_C1_perc",
+        "debit_credit_ratioC0_avg",
+        "debit_credit_ratioC1_avg",
+        "debit_credit_ratioM0_M1_diff",
+        "debit_credit_ratioC0_C1_diff",
+        "debit_credit_ratioC0_C1_perc",
+        "no_of_products_C0_avg",
+        "no_of_products_C1_avg",
+        "no_of_products_C0_C1_diff",
+        "no_of_products_C0_C1_perc",
+        "rev_C0_avg",
+        "rev_C1_avg",
+        "rev_C0_C1_diff",
+        "rev_C0_C1_perc",
+        "nii_C0_avg",
+        "nii_C1_avg",
+        "nii_C0_C1_diff",
+        "nii_C0_C1_perc",
+        "fee_C0_avg",
+        "fee_C1_avg",
+        "fee_C0_C1_diff",
+        "fee_C0_C1_perc",
+        "rev_per_tramt_C0_avg",
+        "rev_per_tramt_C1_avg",
+        "rev_per_tramt_C0_C1_diff",
+        "rev_per_tramt_C0_C1_perc",
+    ]
+
+    # deployed model: cust_key + 5 categorical + 25 numeric + label
+    columns = [
+        "cust_key",
+        "single_svc_ind",
+        "mob_active_ind",
+        "olb_active_ind",
+        "bill_pay_active_ind",
+        "priority_banking_bus_ind",
+        "rev_1",
+        "rev_2",
+        "rev_3",
+        "rev_4",
+        "rev_5",
+        "rev_6",
+        "ods_tramt0",
+        "ods_tramt1",
+        "ods_tramt2",
+        "ods_tramt3",
+        "ods_tramt4",
+        "ods_tramt5",
+        "ods_trcntC0_avg",
+        "ods_trcntC1_avg",
+        "ods_trcntC0_C1_perc",
+        "no_of_products_C0_avg",
+        "no_of_products_C1_avg",
+        "rev_C0_avg",
+        "rev_C1_avg",
+        "rev_C0_C1_diff",
+        "nii_C0_C1_diff",
+        "fee_C0_C1_perc",
+        "rev_per_tramt_C0_avg",
+        "debit_credit_ratioC0_C1_diff",
+        "relationship_age",
+        "label",
+    ]
+
+    ccols = [
+        "single_svc_ind",
+        "mob_active_ind",
+        "olb_active_ind",
+        "bill_pay_active_ind",
+        "priority_banking_bus_ind",
+    ]
+
+    ncols = [
+        "rev_1",
+        "rev_2",
+        "rev_3",
+        "rev_4",
+        "rev_5",
+        "rev_6",
+        "ods_tramt0",
+        "ods_tramt1",
+        "ods_tramt2",
+        "ods_tramt3",
+        "ods_tramt4",
+        "ods_tramt5",
+        "ods_trcntC0_avg",
+        "ods_trcntC1_avg",
+        "ods_trcntC0_C1_perc",
+        "no_of_products_C0_avg",
+        "no_of_products_C1_avg",
+        "rev_C0_avg",
+        "rev_C1_avg",
+        "rev_C0_C1_diff",
+        "nii_C0_C1_diff",
+        "fee_C0_C1_perc",
+        "rev_per_tramt_C0_avg",
+        "debit_credit_ratioC0_C1_diff",
+        "relationship_age",
+    ]
+
+    score_output_columns = ["cust_key",	"rawprediction", "probability",  "prediction",
+			"prob0","prob1",
+                "single_svc_ind",   "mob_active_ind",	"olb_active_ind",
+        "bill_pay_active_ind", "priority_banking_bus_ind",
+	"rev_1", "rev_2", "rev_3",	"rev_4", "rev_5", "rev_6",
+                "ods_tramt0", "ods_tramt1","ods_tramt2", "ods_tramt3", "ods_tramt4", "ods_tramt5",  
+		"ods_trcntC0_avg", "ods_trcntC1_avg", "ods_trcntC0_C1_perc",
+    "no_of_products_C0_avg",   "no_of_products_C1_avg",
+        "rev_C0_avg", "rev_C1_avg",	"rev_C0_C1_diff", "nii_C0_C1_diff",  "fee_C0_C1_perc",
+	"rev_per_tramt_C0_avg", "debit_credit_ratioC0_C1_diff",   "relationship_age",
+	"risk_flag", "business_date"]

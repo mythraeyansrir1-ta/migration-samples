@@ -1,0 +1,31 @@
+Feature,TEXT
+single_svc_ind_shap,SINGLE SERVICE RELATIONSHIP
+mob_active_ind_shap,MOBILE BANKING USE
+olb_active_ind_shap,ONLINE BANKING USE
+bill_pay_active_ind_shap,BILL PAY USE
+priority_banking_bus_ind_shap,PRIORITY BANKING
+rev_1_shap,REVENUE TREND
+rev_2_shap,REVENUE TREND
+rev_3_shap,REVENUE TREND
+rev_4_shap,REVENUE TREND
+rev_5_shap,REVENUE TREND
+rev_6_shap,REVENUE TREND
+ods_tramt0_shap,TRANSACTION VOLUME
+ods_tramt1_shap,TRANSACTION VOLUME
+ods_tramt2_shap,TRANSACTION VOLUME
+ods_tramt3_shap,TRANSACTION VOLUME
+ods_tramt4_shap,TRANSACTION VOLUME
+ods_tramt5_shap,TRANSACTION VOLUME
+ods_trcntC0_avg_shap,TRANSACTION COUNT
+ods_trcntC1_avg_shap,TRANSACTION COUNT
+ods_trcntC0_C1_perc_shap,TRANSACTION COUNT
+no_of_products_C0_avg_shap,PRODUCTS HELD
+no_of_products_C1_avg_shap,PRODUCTS HELD
+rev_C0_avg_shap,REVENUE TREND
+rev_C1_avg_shap,REVENUE TREND
+rev_C0_C1_diff_shap,REVENUE TREND
+nii_C0_C1_diff_shap,NET INTEREST INCOME
+fee_C0_C1_perc_shap,FEES CHARGED
+rev_per_tramt_C0_avg_shap,REVENUE PER TRANSACTION DOLLAR
+debit_credit_ratioC0_C1_diff_shap,MONEY MOVING OUT
+relationship_age_shap,RELATIONSHIP TENURE

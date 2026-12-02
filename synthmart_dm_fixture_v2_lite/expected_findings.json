@@ -1,0 +1,950 @@
+{
+ "fixture": "synthmart_dm_fixture_v2_lite",
+ "description": "Ground truth for a fully synthetic, very lite Cloudera-era PySpark repo: the retention scoring chain whose 3 destination tables (synth_mart.cust_retention_scoring, cust_retention_score_shap, cust_retention_score) are built from 2 very large sources, synth_feat.deposit_txn (~48 bn rows) and synth_core.account_fact_profit (~31 bn rows), joined through sibling dimension / reference tables. One finding per construct occurrence; match with +/-2 lines tolerance.",
+ "sources": [
+  "SYNTH_FEAT.deposit_txn",
+  "SYNTH_CORE.account_fact_profit"
+ ],
+ "destinations": [
+  "SYNTH_MART.cust_retention_scoring",
+  "SYNTH_MART.cust_retention_score_shap",
+  "SYNTH_MART.cust_retention_score"
+ ],
+ "scope": {
+  "include": [
+   "*.py (repo root)",
+   "Makefile",
+   "src/**/*.py",
+   "tests/**/*.py",
+   "dags/**/*.py",
+   "scripts/**/*.sh (shell_job_launch only)"
+  ],
+  "exclude": [
+   "notebooks/**",
+   "sql/** (.sql/.hql)",
+   "*.yml/*.yaml/*.csv/*.md/*.json"
+  ]
+ },
+ "counting_rules": {
+  "hive_table_ref": "Each <schema>.<table> occurrence (SYNTH_* Hive schemas, any case) inside a Python string literal; comments/docstrings, warehouse paths (.db) and impala:: Kudu names excluded.",
+  "dynamic_sql": "SQL text built with f-string interpolation, + concatenation, .format() or % formatting (one per expression).",
+  "schema_read_in_loop": ".columns/.dtypes/.schema reads or .printSchema() calls inside a for/while body or comprehension element/condition.",
+  "cache_persist": ".cache(), .persist(), .cacheTable() on Spark objects.",
+  "collect_topandas": ".collect(), .toPandas(), .toLocalIterator() on Spark objects.",
+  "narrow_numeric_type": "IntegerType/ShortType/ByteType/FloatType(), .cast('int'|'smallint'|'tinyint'|'float'...), SQL CAST(.. AS INT|SMALLINT|TINYINT|FLOAT).",
+  "temp_view": "createOrReplaceTempView/createTempView/registerTempTable/createGlobalTempView registrations.",
+  "session_config": "spark.conf.set, builder .config(), setConf, SparkConf().set.",
+  "partition_overwrite": "mode('overwrite') with partitionBy/insertInto, insertInto(overwrite=True), INSERT OVERWRITE TABLE .. PARTITION, DROP PARTITION.",
+  "spark_ml": "Calls to pyspark.ml classes (constructors) and <Model>.load().",
+  "physical_layout_hint": "repartition/coalesce(DataFrame)/repartitionByRange/bucketBy/sortWithinPartitions/hint/broadcast, SQL hints, DISTRIBUTE BY, CLUSTER BY.",
+  "jdbc": "format('jdbc'), .jdbc(), jaydebeapi/cx_Oracle/pyodbc connect (SQL Server and Oracle).",
+  "rdd": ".rdd access and RDD API calls (parallelize, textFile, flatMap, mapPartitions, reduceByKey, ...).",
+  "legacy_context": "SparkContext(), SQLContext(), HiveContext(), SparkContext.getOrCreate().",
+  "hdfs_literal": "String literals containing hdfs://.",
+  "hdfs_path_literal": "String literals (or + concatenation pieces) starting with /tables/, /user/, /data/ or /warehouse/.",
+  "python_udf": "Python UDFs: F.udf(...)/udf(...)/pandas_udf(...), @udf decorators, spark.udf.register.",
+  "hive_udf_call": "Hive UDF use inside SQL/selectExpr strings: default.<fn>(...) and CREATE [TEMPORARY] FUNCTION.",
+  "kudu_read": "spark.read.format('org.apache.kudu.spark.kudu').",
+  "enable_hive_support": ".enableHiveSupport() on a SparkSession builder.",
+  "workbench_path": "String literals containing /home/workbench.",
+  "python2_syntax": "Python 2-only syntax (legacy/ files in python2_only_files.txt). NEGATIVE: '<>' inside SQL strings.",
+  "shell_job_launch": "spark-submit/beeline/impala-shell/hdfs dfs/kinit invocations in scripts/*.sh and Makefile. NEGATIVE: the same words in comments."
+ },
+ "precision_recall": "TP = tool finding matching a POSITIVE (same file, category, line +/-2). FP = tool finding matching a NEGATIVE or matching nothing. FN = POSITIVE with no tool finding.",
+ "summary": {
+  "cache_persist": {
+   "positive": 11,
+   "negative": 0
+  },
+  "collect_topandas": {
+   "positive": 17,
+   "negative": 1
+  },
+  "dynamic_sql": {
+   "positive": 14,
+   "negative": 0
+  },
+  "enable_hive_support": {
+   "positive": 1,
+   "negative": 0
+  },
+  "hdfs_literal": {
+   "positive": 1,
+   "negative": 1
+  },
+  "hdfs_path_literal": {
+   "positive": 5,
+   "negative": 0
+  },
+  "hive_table_ref": {
+   "positive": 19,
+   "negative": 0
+  },
+  "hive_udf_call": {
+   "positive": 1,
+   "negative": 0
+  },
+  "jdbc": {
+   "positive": 1,
+   "negative": 0
+  },
+  "kudu_read": {
+   "positive": 1,
+   "negative": 0
+  },
+  "narrow_numeric_type": {
+   "positive": 2,
+   "negative": 0
+  },
+  "physical_layout_hint": {
+   "positive": 3,
+   "negative": 0
+  },
+  "python_udf": {
+   "positive": 2,
+   "negative": 0
+  },
+  "rdd": {
+   "positive": 1,
+   "negative": 2
+  },
+  "schema_read_in_loop": {
+   "positive": 1,
+   "negative": 0
+  },
+  "session_config": {
+   "positive": 8,
+   "negative": 0
+  },
+  "shell_job_launch": {
+   "positive": 1,
+   "negative": 0
+  },
+  "spark_ml": {
+   "positive": 5,
+   "negative": 0
+  },
+  "temp_view": {
+   "positive": 2,
+   "negative": 0
+  },
+  "workbench_path": {
+   "positive": 1,
+   "negative": 0
+  }
+ },
+ "totals": {
+  "positive": 97,
+  "negative": 4
+ },
+ "findings": [
+  {
+   "id": "F00001",
+   "file": "dags/retention_scoring_dag.py",
+   "line": 25,
+   "category": "hdfs_literal",
+   "outcome": "POSITIVE",
+   "construct": "hdfs:// string literal"
+  },
+  {
+   "id": "F00002",
+   "file": "retention_score_reasonableness.py",
+   "line": 26,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_mart.cust_retention_scoring"
+  },
+  {
+   "id": "F00003",
+   "file": "retention_score_reasonableness.py",
+   "line": 27,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_mart.cust_retention_score_shap"
+  },
+  {
+   "id": "F00004",
+   "file": "retention_score_reasonableness.py",
+   "line": 34,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00005",
+   "file": "retention_score_reasonableness.py",
+   "line": 34,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "concatenated SQL"
+  },
+  {
+   "id": "F00006",
+   "file": "retention_score_reasonableness.py",
+   "line": 39,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00007",
+   "file": "retention_score_reasonableness.py",
+   "line": 44,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00008",
+   "file": "retention_score_reasonableness.py",
+   "line": 51,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00009",
+   "file": "retention_score_reasonableness.py",
+   "line": 70,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00010",
+   "file": "scripts/run_retention_scoring.sh",
+   "line": 5,
+   "category": "shell_job_launch",
+   "outcome": "POSITIVE",
+   "construct": "spark-submit"
+  },
+  {
+   "id": "F00011",
+   "file": "src/lakeio/IO.py",
+   "line": 28,
+   "category": "hdfs_path_literal",
+   "outcome": "POSITIVE",
+   "construct": "HDFS path literal /tables/%s/%s"
+  },
+  {
+   "id": "F00012",
+   "file": "src/lakeio/IO.py",
+   "line": 50,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00013",
+   "file": "src/lakeio/IO.py",
+   "line": 50,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "%-formatted SQL"
+  },
+  {
+   "id": "F00014",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 38,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00015",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 39,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00016",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 40,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00017",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 41,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00018",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 42,
+   "category": "enable_hive_support",
+   "outcome": "POSITIVE",
+   "construct": "enableHiveSupport()"
+  },
+  {
+   "id": "F00019",
+   "file": "src/sparkprofile/create_spark_instance.py",
+   "line": 46,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "conf.set"
+  },
+  {
+   "id": "F00020",
+   "file": "src/synthmart/retention_model/createtables.py",
+   "line": 23,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_mart.cust_retention_scoring"
+  },
+  {
+   "id": "F00021",
+   "file": "src/synthmart/retention_model/createtables.py",
+   "line": 30,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_mart.cust_retention_score"
+  },
+  {
+   "id": "F00022",
+   "file": "src/synthmart/retention_model/createtables.py",
+   "line": 30,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_mart.cust_retention_scoring"
+  },
+  {
+   "id": "F00023",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 86,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "broadcast()"
+  },
+  {
+   "id": "F00024",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 112,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00025",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 125,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00026",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 143,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00027",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 175,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_retail_cust_h"
+  },
+  {
+   "id": "F00028",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 175,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_acct_bridge_h"
+  },
+  {
+   "id": "F00029",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 175,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_acct_h"
+  },
+  {
+   "id": "F00030",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 197,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00031",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 201,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00032",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 240,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00033",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 242,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00034",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 253,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00035",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 331,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00036",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 382,
+   "category": "rdd",
+   "outcome": "NEGATIVE",
+   "construct": "functools.reduce (not RDD)"
+  },
+  {
+   "id": "F00037",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 384,
+   "category": "rdd",
+   "outcome": "NEGATIVE",
+   "construct": "functools.reduce (not RDD)"
+  },
+  {
+   "id": "F00038",
+   "file": "src/synthmart/retention_model/features.py",
+   "line": 410,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "cache()"
+  },
+  {
+   "id": "F00039",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 55,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "StringIndexer()"
+  },
+  {
+   "id": "F00040",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 61,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "Pipeline()"
+  },
+  {
+   "id": "F00041",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 67,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "IntegerType()"
+  },
+  {
+   "id": "F00042",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 70,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "VectorAssembler()"
+  },
+  {
+   "id": "F00043",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 109,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "RandomForestClassificationModel.load"
+  },
+  {
+   "id": "F00044",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 112,
+   "category": "narrow_numeric_type",
+   "outcome": "POSITIVE",
+   "construct": "FloatType()"
+  },
+  {
+   "id": "F00045",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 112,
+   "category": "python_udf",
+   "outcome": "POSITIVE",
+   "construct": "udf()"
+  },
+  {
+   "id": "F00046",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 119,
+   "category": "spark_ml",
+   "outcome": "POSITIVE",
+   "construct": "Bucketizer()"
+  },
+  {
+   "id": "F00047",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 124,
+   "category": "python_udf",
+   "outcome": "POSITIVE",
+   "construct": "udf()"
+  },
+  {
+   "id": "F00048",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 148,
+   "category": "rdd",
+   "outcome": "POSITIVE",
+   "construct": ".rdd"
+  },
+  {
+   "id": "F00049",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 149,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00050",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 155,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00051",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 175,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "toPandas()"
+  },
+  {
+   "id": "F00052",
+   "file": "src/synthmart/retention_model/model_scoring_rfc_shap.py",
+   "line": 209,
+   "category": "cache_persist",
+   "outcome": "POSITIVE",
+   "construct": "persist()"
+  },
+  {
+   "id": "F00053",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 18,
+   "category": "workbench_path",
+   "outcome": "POSITIVE",
+   "construct": "/home/workbench literal"
+  },
+  {
+   "id": "F00054",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 79,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00055",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 93,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_core.customer"
+  },
+  {
+   "id": "F00056",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 119,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00057",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 125,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_core.customer_account"
+  },
+  {
+   "id": "F00058",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 146,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_core.account"
+  },
+  {
+   "id": "F00059",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 163,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_core.product_hier"
+  },
+  {
+   "id": "F00060",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 175,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00061",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 209,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00062",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 217,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_retail_cust_h"
+  },
+  {
+   "id": "F00063",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 226,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00064",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 235,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_acct_bridge_h"
+  },
+  {
+   "id": "F00065",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 245,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00066",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 250,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_raw_ref.ref_acct_h"
+  },
+  {
+   "id": "F00067",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 279,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00068",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 294,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00069",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 295,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "SQL hint /*+ BROADCAST"
+  },
+  {
+   "id": "F00070",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 302,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_feat.deposit_txn"
+  },
+  {
+   "id": "F00071",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 351,
+   "category": "temp_view",
+   "outcome": "POSITIVE",
+   "construct": "createOrReplaceTempView"
+  },
+  {
+   "id": "F00072",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 354,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00073",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 360,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "synth_core.account_fact_profit"
+  },
+  {
+   "id": "F00074",
+   "file": "src/synthmart/retention_model/preprocess.py",
+   "line": 383,
+   "category": "kudu_read",
+   "outcome": "POSITIVE",
+   "construct": "format(\"org.apache.kudu.spark.kudu\")"
+  },
+  {
+   "id": "F00075",
+   "file": "src/synthmart/retention_model/scoring_dataset.py",
+   "line": 56,
+   "category": "physical_layout_hint",
+   "outcome": "POSITIVE",
+   "construct": "repartition()"
+  },
+  {
+   "id": "F00076",
+   "file": "src/synthmart/retention_model/scoring_dataset.py",
+   "line": 108,
+   "category": "schema_read_in_loop",
+   "outcome": "POSITIVE",
+   "construct": ".columns inside loop"
+  },
+  {
+   "id": "F00077",
+   "file": "src/synthmart/retention_model/scoring_dataset.py",
+   "line": 121,
+   "category": "collect_topandas",
+   "outcome": "NEGATIVE",
+   "construct": "_StageTimer.collect() - plain Python list, not Spark (declared negative)"
+  },
+  {
+   "id": "F00078",
+   "file": "src/synthmart/retention_model/spark_model_config.py",
+   "line": 33,
+   "category": "hdfs_path_literal",
+   "outcome": "POSITIVE",
+   "construct": "HDFS path literal /tables/SYNTH_MART/RETAIN/ModelObj/model"
+  },
+  {
+   "id": "F00079",
+   "file": "src/synthmart/retention_model/spark_model_config.py",
+   "line": 35,
+   "category": "hdfs_path_literal",
+   "outcome": "POSITIVE",
+   "construct": "HDFS path literal /tables/SYNTH_MART/RETAIN_V2/shap_column"
+  },
+  {
+   "id": "F00080",
+   "file": "src/synthmart/retention_model/spark_model_config.py",
+   "line": 38,
+   "category": "hdfs_path_literal",
+   "outcome": "POSITIVE",
+   "construct": "HDFS path literal /tables/SYNTH_MART/RETAIN/STAGE/FD_RET_T"
+  },
+  {
+   "id": "F00081",
+   "file": "src/synthmart/retention_model/spark_model_config.py",
+   "line": 39,
+   "category": "hdfs_path_literal",
+   "outcome": "POSITIVE",
+   "construct": "HDFS path literal /tables/SYNTH_MART/RETAIN/STAGE/FD_RET_R"
+  },
+  {
+   "id": "F00082",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 104,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00083",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 119,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00084",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 132,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00085",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 132,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00086",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 137,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00087",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 137,
+   "category": "dynamic_sql",
+   "outcome": "POSITIVE",
+   "construct": "f-string SQL"
+  },
+  {
+   "id": "F00088",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 148,
+   "category": "hdfs_literal",
+   "outcome": "NEGATIVE",
+   "construct": "hdfs/spark-submit mention in comment"
+  },
+  {
+   "id": "F00089",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 163,
+   "category": "hive_udf_call",
+   "outcome": "POSITIVE",
+   "construct": "Hive UDF default.decrypt("
+  },
+  {
+   "id": "F00090",
+   "file": "src/synthmart/retention_model/utils.py",
+   "line": 238,
+   "category": "jdbc",
+   "outcome": "POSITIVE",
+   "construct": "format(\"jdbc\")"
+  },
+  {
+   "id": "F00091",
+   "file": "tests/conftest.py",
+   "line": 36,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00092",
+   "file": "tests/conftest.py",
+   "line": 37,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00093",
+   "file": "tests/conftest.py",
+   "line": 38,
+   "category": "session_config",
+   "outcome": "POSITIVE",
+   "construct": "config()"
+  },
+  {
+   "id": "F00094",
+   "file": "tests/test_builders_local.py",
+   "line": 69,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00095",
+   "file": "tests/test_builders_local.py",
+   "line": 83,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00096",
+   "file": "tests/test_builders_local.py",
+   "line": 94,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00097",
+   "file": "tests/test_builders_local.py",
+   "line": 99,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00098",
+   "file": "tests/test_builders_local.py",
+   "line": 111,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00099",
+   "file": "tests/test_builders_local.py",
+   "line": 131,
+   "category": "collect_topandas",
+   "outcome": "POSITIVE",
+   "construct": "collect()"
+  },
+  {
+   "id": "F00100",
+   "file": "tests/test_config_contract.py",
+   "line": 115,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_CORE.account_fact_profit"
+  },
+  {
+   "id": "F00101",
+   "file": "tests/test_config_contract.py",
+   "line": 115,
+   "category": "hive_table_ref",
+   "outcome": "POSITIVE",
+   "construct": "SYNTH_FEAT.deposit_txn"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+# runtime requirements (pyspark comes from the cluster parcel)
+pyspark==2.4.8
+pandas==1.1.5
+numpy==1.19.5
+PyYAML==5.4.1
+shap==0.39.0

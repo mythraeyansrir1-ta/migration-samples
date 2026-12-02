@@ -1,0 +1,102 @@
+id,file,line,category,outcome,construct,snippet
+F00001,dags/retention_scoring_dag.py,25,hdfs_literal,POSITIVE,hdfs:// string literal,"APP_ROOT = ""hdfs://synthns/user/svc_synthmart/apps/synthmart/"""
+F00002,retention_score_reasonableness.py,26,hive_table_ref,POSITIVE,synth_mart.cust_retention_scoring,"SCORE_TABLE = ""synth_mart.cust_retention_scoring"""
+F00003,retention_score_reasonableness.py,27,hive_table_ref,POSITIVE,synth_mart.cust_retention_score_shap,"SHAP_TABLE = ""synth_mart.cust_retention_score_shap"""
+F00004,retention_score_reasonableness.py,34,collect_topandas,POSITIVE,collect(),"rows = spark.sql(""show partitions "" + table).collect()"
+F00005,retention_score_reasonableness.py,34,dynamic_sql,POSITIVE,concatenated SQL,"rows = spark.sql(""show partitions "" + table).collect()"
+F00006,retention_score_reasonableness.py,39,dynamic_sql,POSITIVE,f-string SQL,"rows = spark.sql(f"""""""
+F00007,retention_score_reasonableness.py,44,collect_topandas,POSITIVE,collect(),""""""").collect()"
+F00008,retention_score_reasonableness.py,51,collect_topandas,POSITIVE,collect(),"counts = {r[""bucket""]: r[""count""] for r in df.groupBy(""bucket"").count().collect()}"
+F00009,retention_score_reasonableness.py,70,collect_topandas,POSITIVE,toPandas(),return df.agg(*aggs).toPandas().iloc[0].to_dict()
+F00010,scripts/run_retention_scoring.sh,5,shell_job_launch,POSITIVE,spark-submit,"CMD=""spark-submit --master yarn --deploy-mode cluster --py-files retention.zip src/synthmart/retention_model/model_scori"
+F00011,src/lakeio/IO.py,28,hdfs_path_literal,POSITIVE,HDFS path literal /tables/%s/%s,"location = location or ""/tables/%s/%s"" % (database.upper(), table)"
+F00012,src/lakeio/IO.py,50,collect_topandas,POSITIVE,collect(),"return [r[0] for r in spark.sql(""SHOW PARTITIONS %s"" % get_table_name(source)).collect()]"
+F00013,src/lakeio/IO.py,50,dynamic_sql,POSITIVE,%-formatted SQL,"return [r[0] for r in spark.sql(""SHOW PARTITIONS %s"" % get_table_name(source)).collect()]"
+F00014,src/sparkprofile/create_spark_instance.py,38,session_config,POSITIVE,config(),".config(""spark.executor.instances"", str(executors))"
+F00015,src/sparkprofile/create_spark_instance.py,39,session_config,POSITIVE,config(),".config(""spark.executor.cores"", str(cores))"
+F00016,src/sparkprofile/create_spark_instance.py,40,session_config,POSITIVE,config(),".config(""spark.executor.memory"", ""%sg"" % mem)"
+F00017,src/sparkprofile/create_spark_instance.py,41,session_config,POSITIVE,config(),".config(""spark.sql.sources.partitionOverwriteMode"", ""dynamic"")"
+F00018,src/sparkprofile/create_spark_instance.py,42,enable_hive_support,POSITIVE,enableHiveSupport(),.enableHiveSupport()
+F00019,src/sparkprofile/create_spark_instance.py,46,session_config,POSITIVE,conf.set,"spark.conf.set(""spark.sql.execution.arrow.pyspark.enabled"", ""true"")"
+F00020,src/synthmart/retention_model/createtables.py,23,hive_table_ref,POSITIVE,synth_mart.cust_retention_scoring,"df = spark.sql(""select * from synth_mart.cust_retention_scoring"")"
+F00021,src/synthmart/retention_model/createtables.py,30,hive_table_ref,POSITIVE,synth_mart.cust_retention_score,"print(""synth_mart.cust_retention_score refreshed from synth_mart.cust_retention_scoring for"","
+F00022,src/synthmart/retention_model/createtables.py,30,hive_table_ref,POSITIVE,synth_mart.cust_retention_scoring,"print(""synth_mart.cust_retention_score refreshed from synth_mart.cust_retention_scoring for"","
+F00023,src/synthmart/retention_model/features.py,86,physical_layout_hint,POSITIVE,broadcast(),".join(F.broadcast(df4), df3.product_cd == df4.product_cd, ""inner"") \"
+F00024,src/synthmart/retention_model/features.py,112,cache_persist,POSITIVE,cache(),.cache()
+F00025,src/synthmart/retention_model/features.py,125,cache_persist,POSITIVE,cache(),"df = df.select([c for c in df.columns if ""cnt"" not in c]).cache()"
+F00026,src/synthmart/retention_model/features.py,143,cache_persist,POSITIVE,cache(),.cache()
+F00027,src/synthmart/retention_model/features.py,175,hive_table_ref,POSITIVE,synth_raw_ref.ref_retail_cust_h,"tables = [""synth_raw_ref.ref_retail_cust_h"", ""synth_raw_ref.ref_acct_bridge_h"", ""synth_raw_ref.ref_acct_h""]"
+F00028,src/synthmart/retention_model/features.py,175,hive_table_ref,POSITIVE,synth_raw_ref.ref_acct_bridge_h,"tables = [""synth_raw_ref.ref_retail_cust_h"", ""synth_raw_ref.ref_acct_bridge_h"", ""synth_raw_ref.ref_acct_h""]"
+F00029,src/synthmart/retention_model/features.py,175,hive_table_ref,POSITIVE,synth_raw_ref.ref_acct_h,"tables = [""synth_raw_ref.ref_retail_cust_h"", ""synth_raw_ref.ref_acct_bridge_h"", ""synth_raw_ref.ref_acct_h""]"
+F00030,src/synthmart/retention_model/features.py,197,cache_persist,POSITIVE,cache(),"decrypted = decrypt(distinct_ids, [""ar_unq_id_in_src_sys""]).cache()"
+F00031,src/synthmart/retention_model/features.py,201,cache_persist,POSITIVE,cache(),.cache()
+F00032,src/synthmart/retention_model/features.py,240,cache_persist,POSITIVE,cache(),df1 = self.cust_account_no(var).cache()
+F00033,src/synthmart/retention_model/features.py,242,cache_persist,POSITIVE,cache(),"df_all = self.preprocess.deposit_trans_full_range(tw_mon, df1).cache()"
+F00034,src/synthmart/retention_model/features.py,253,cache_persist,POSITIVE,cache(),).cache()
+F00035,src/synthmart/retention_model/features.py,331,cache_persist,POSITIVE,cache(),return df.na.fill(0).cache()
+F00036,src/synthmart/retention_model/features.py,382,rdd,NEGATIVE,functools.reduce (not RDD),"debit = reduce(lambda a, b: a + b, [F.coalesce(F.col(ch + ""_debit"" + str(i)), F.lit(0))"
+F00037,src/synthmart/retention_model/features.py,384,rdd,NEGATIVE,functools.reduce (not RDD),"credit = reduce(lambda a, b: a + b, [F.coalesce(F.col(ch + ""_credit"" + str(i)), F.lit(0))"
+F00038,src/synthmart/retention_model/features.py,410,cache_persist,POSITIVE,cache(),"+ [df1.cust_key, df2.cust_type]).cache()"
+F00039,src/synthmart/retention_model/model_scoring_rfc_shap.py,55,spark_ml,POSITIVE,StringIndexer(),"stringIndexer = StringIndexer(inputCol=categoricalCol, outputCol=categoricalCol + ""Index"","
+F00040,src/synthmart/retention_model/model_scoring_rfc_shap.py,61,spark_ml,POSITIVE,Pipeline(),pipeline = Pipeline(stages=stages)
+F00041,src/synthmart/retention_model/model_scoring_rfc_shap.py,67,narrow_numeric_type,POSITIVE,IntegerType(),"df1 = df1.withColumn(c, F.col(c).cast(IntegerType()))"
+F00042,src/synthmart/retention_model/model_scoring_rfc_shap.py,70,spark_ml,POSITIVE,VectorAssembler(),"assembler = VectorAssembler(inputCols=assemblerInputs, outputCol=""features"", handleInvalid=""keep"")"
+F00043,src/synthmart/retention_model/model_scoring_rfc_shap.py,109,spark_ml,POSITIVE,RandomForestClassificationModel.load,Model = RandomForestClassificationModel.load(self.instance.model_path)
+F00044,src/synthmart/retention_model/model_scoring_rfc_shap.py,112,narrow_numeric_type,POSITIVE,FloatType(),"to_array = F.udf(lambda v: v.toArray().tolist(), ArrayType(FloatType()))"
+F00045,src/synthmart/retention_model/model_scoring_rfc_shap.py,112,python_udf,POSITIVE,udf(),"to_array = F.udf(lambda v: v.toArray().tolist(), ArrayType(FloatType()))"
+F00046,src/synthmart/retention_model/model_scoring_rfc_shap.py,119,spark_ml,POSITIVE,Bucketizer(),"bucketizer = Bucketizer(splits=[0, 0.5, 0.8, float('Inf')], inputCol=""prob1"", outputCol=""Risk"")"
+F00047,src/synthmart/retention_model/model_scoring_rfc_shap.py,124,python_udf,POSITIVE,udf(),"risk_map = F.udf(lambda x: risk_dict[x], StringType())"
+F00048,src/synthmart/retention_model/model_scoring_rfc_shap.py,148,rdd,POSITIVE,.rdd,data2 = data.rdd.map(lambda x: [float(y) for y in x['features']]).toDF(shapcols)
+F00049,src/synthmart/retention_model/model_scoring_rfc_shap.py,149,collect_topandas,POSITIVE,toPandas(),data1 = data2.toPandas()
+F00050,src/synthmart/retention_model/model_scoring_rfc_shap.py,155,collect_topandas,POSITIVE,toPandas(),"y_nall = score_v.select(self.score_output_columns).drop(""rawprediction"", ""probability"").toPandas()"
+F00051,src/synthmart/retention_model/model_scoring_rfc_shap.py,175,collect_topandas,POSITIVE,toPandas(),text_mapping = self.spark.read.options(header=True).csv(self.instance.shap_text_path).toPandas()
+F00052,src/synthmart/retention_model/model_scoring_rfc_shap.py,209,cache_persist,POSITIVE,persist(),score_v = self.preprocess(Score).persist()
+F00053,src/synthmart/retention_model/preprocess.py,18,workbench_path,POSITIVE,/home/workbench literal,"HOME_PATH = ""/home/workbench"""
+F00054,src/synthmart/retention_model/preprocess.py,79,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00055,src/synthmart/retention_model/preprocess.py,93,hive_table_ref,POSITIVE,synth_core.customer,from synth_core.customer
+F00056,src/synthmart/retention_model/preprocess.py,119,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00057,src/synthmart/retention_model/preprocess.py,125,hive_table_ref,POSITIVE,synth_core.customer_account,from synth_core.customer_account
+F00058,src/synthmart/retention_model/preprocess.py,146,hive_table_ref,POSITIVE,synth_core.account,from synth_core.account
+F00059,src/synthmart/retention_model/preprocess.py,163,hive_table_ref,POSITIVE,synth_core.product_hier,from synth_core.product_hier
+F00060,src/synthmart/retention_model/preprocess.py,175,dynamic_sql,POSITIVE,f-string SQL,"query = f""""""( SELECT CUST_KEY,"
+F00061,src/synthmart/retention_model/preprocess.py,209,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00062,src/synthmart/retention_model/preprocess.py,217,hive_table_ref,POSITIVE,synth_raw_ref.ref_retail_cust_h,from synth_raw_ref.ref_retail_cust_h
+F00063,src/synthmart/retention_model/preprocess.py,226,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00064,src/synthmart/retention_model/preprocess.py,235,hive_table_ref,POSITIVE,synth_raw_ref.ref_acct_bridge_h,from synth_raw_ref.ref_acct_bridge_h
+F00065,src/synthmart/retention_model/preprocess.py,245,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00066,src/synthmart/retention_model/preprocess.py,250,hive_table_ref,POSITIVE,synth_raw_ref.ref_acct_h,from synth_raw_ref.ref_acct_h
+F00067,src/synthmart/retention_model/preprocess.py,279,temp_view,POSITIVE,createOrReplaceTempView,"df1.select(""ar_unq_id_in_src_sys"").distinct().createOrReplaceTempView(""_acct_ids"")"
+F00068,src/synthmart/retention_model/preprocess.py,294,dynamic_sql,POSITIVE,f-string SQL,"query = f"""""""
+F00069,src/synthmart/retention_model/preprocess.py,295,physical_layout_hint,POSITIVE,SQL hint /*+ BROADCAST,"select /*+ BROADCAST(_acct_ids) */ unq_id_in_src_sys,"
+F00070,src/synthmart/retention_model/preprocess.py,302,hive_table_ref,POSITIVE,synth_feat.deposit_txn,from synth_feat.deposit_txn
+F00071,src/synthmart/retention_model/preprocess.py,351,temp_view,POSITIVE,createOrReplaceTempView,"ar_ids.select(""ar_id"").distinct().createOrReplaceTempView(""_ar_ids"")"
+F00072,src/synthmart/retention_model/preprocess.py,354,dynamic_sql,POSITIVE,f-string SQL,"df = self.spark.sql(f"""""""
+F00073,src/synthmart/retention_model/preprocess.py,360,hive_table_ref,POSITIVE,synth_core.account_fact_profit,from synth_core.account_fact_profit
+F00074,src/synthmart/retention_model/preprocess.py,383,kudu_read,POSITIVE,"format(""org.apache.kudu.spark.kudu"")","df = self.spark.read.format(""org.apache.kudu.spark.kudu"") \"
+F00075,src/synthmart/retention_model/scoring_dataset.py,56,physical_layout_hint,POSITIVE,repartition(),"df.repartition(400, ""cust_key"").write.mode(""overwrite"").parquet(path)"
+F00076,src/synthmart/retention_model/scoring_dataset.py,108,schema_read_in_loop,POSITIVE,.columns inside loop,missing = [c for c in self.columns if c not in final.columns]
+F00077,src/synthmart/retention_model/scoring_dataset.py,121,collect_topandas,NEGATIVE,"_StageTimer.collect() - plain Python list, not Spark (declared negative)","self.logger.info(""feature_scoringset steps %s"", timer.collect())"
+F00078,src/synthmart/retention_model/spark_model_config.py,33,hdfs_path_literal,POSITIVE,HDFS path literal /tables/SYNTH_MART/RETAIN/ModelObj/model,"model_path = ""/tables/SYNTH_MART/RETAIN/ModelObj/model_rfc2025-07-27"""
+F00079,src/synthmart/retention_model/spark_model_config.py,35,hdfs_path_literal,POSITIVE,HDFS path literal /tables/SYNTH_MART/RETAIN_V2/shap_column,"shap_text_path = ""/tables/SYNTH_MART/RETAIN_V2/shap_column_text_mapping.csv"""
+F00080,src/synthmart/retention_model/spark_model_config.py,38,hdfs_path_literal,POSITIVE,HDFS path literal /tables/SYNTH_MART/RETAIN/STAGE/FD_RET_T,"txn_stage_path = ""/tables/SYNTH_MART/RETAIN/STAGE/FD_RET_TXN_"""
+F00081,src/synthmart/retention_model/spark_model_config.py,39,hdfs_path_literal,POSITIVE,HDFS path literal /tables/SYNTH_MART/RETAIN/STAGE/FD_RET_R,"rev_stage_path = ""/tables/SYNTH_MART/RETAIN/STAGE/FD_RET_REV_"""
+F00082,src/synthmart/retention_model/utils.py,104,collect_topandas,POSITIVE,collect(),return spark.sql(query).collect()[0][0]
+F00083,src/synthmart/retention_model/utils.py,119,dynamic_sql,POSITIVE,f-string SQL,"query = f""""""select max(ods_business_dt) as max_dt from (select max(ods_business_dt) as ods_business_dt from {table}"
+F00084,src/synthmart/retention_model/utils.py,132,collect_topandas,POSITIVE,collect(),"return spark.sql(f""select max(ods_business_dt) from {table}"").collect()[0][0]"
+F00085,src/synthmart/retention_model/utils.py,132,dynamic_sql,POSITIVE,f-string SQL,"return spark.sql(f""select max(ods_business_dt) from {table}"").collect()[0][0]"
+F00086,src/synthmart/retention_model/utils.py,137,collect_topandas,POSITIVE,collect(),"parts = spark.sql(f""show partitions {table}"").collect()"
+F00087,src/synthmart/retention_model/utils.py,137,dynamic_sql,POSITIVE,f-string SQL,"parts = spark.sql(f""show partitions {table}"").collect()"
+F00088,src/synthmart/retention_model/utils.py,148,hdfs_literal,NEGATIVE,hdfs/spark-submit mention in comment,# create function default.decrypt as 'com.synthcorp.hive.udf.Decrypt' using jar 'hdfs://synthns/user/hive/udfs/synth-cry
+F00089,src/synthmart/retention_model/utils.py,163,hive_udf_call,POSITIVE,Hive UDF default.decrypt(,"exprs.append(""default.decrypt("" + c + "") as "" + c)"
+F00090,src/synthmart/retention_model/utils.py,238,jdbc,POSITIVE,"format(""jdbc"")","reader = spark.read.format(""jdbc"") \"
+F00091,tests/conftest.py,36,session_config,POSITIVE,config(),".config(""spark.sql.shuffle.partitions"", ""1"")"
+F00092,tests/conftest.py,37,session_config,POSITIVE,config(),".config(""spark.ui.enabled"", ""false"")"
+F00093,tests/conftest.py,38,session_config,POSITIVE,config(),".config(""spark.sql.warehouse.dir"", tempfile.mkdtemp(prefix=""retention-wh-""))"
+F00094,tests/test_builders_local.py,69,collect_topandas,POSITIVE,collect(),"row = {r[""cust_key""]: r for r in df.collect()}"
+F00095,tests/test_builders_local.py,83,collect_topandas,POSITIVE,collect(),"row = {r[""cust_key""]: r for r in mix.collect()}"
+F00096,tests/test_builders_local.py,94,collect_topandas,POSITIVE,collect(),"row = builder.customer_txn_revenue_mix(DATE, txn=txn, rev=rev).collect()[0]"
+F00097,tests/test_builders_local.py,99,collect_topandas,POSITIVE,collect(),"row = {r[""cust_key""]: r for r in builder.customer_attribute(DATE).collect()}"
+F00098,tests/test_builders_local.py,111,collect_topandas,POSITIVE,collect(),"out = create_delta_features(spark.createDataFrame([vals], cols), DATE).collect()[0]"
+F00099,tests/test_builders_local.py,131,collect_topandas,POSITIVE,collect(),"rows = sorted(impute(df).collect(), key=lambda r: r[""a""])"
+F00100,tests/test_config_contract.py,115,hive_table_ref,POSITIVE,SYNTH_CORE.account_fact_profit,"assert big == [""SYNTH_CORE.account_fact_profit"", ""SYNTH_FEAT.deposit_txn""]"
+F00101,tests/test_config_contract.py,115,hive_table_ref,POSITIVE,SYNTH_FEAT.deposit_txn,"assert big == [""SYNTH_CORE.account_fact_profit"", ""SYNTH_FEAT.deposit_txn""]"
