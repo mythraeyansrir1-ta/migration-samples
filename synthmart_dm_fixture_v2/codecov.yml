@@ -1,0 +1,14 @@
+coverage:
+  precision: 1
+  status:
+    project:
+      default:
+        target: 35%
+        threshold: 2%
+    patch: off
+ignore:
+  - "legacy"
+  - "Jupyter_Notebooks"
+  - "src/synthmart/exploratory_Files"
+comment:
+  layout: "diff, files"

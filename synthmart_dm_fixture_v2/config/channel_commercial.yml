@@ -1,0 +1,15 @@
+model: channel_pref_commercial
+segments: [SBB, CMB]
+label: pref_channel
+classes: [BRANCH, ONLINE, RM]
+features:
+  - branch_visits
+  - online_sessions
+  - rm_contacts
+  - wire_cnt
+  - ach_cnt
+gbt:
+  maxIter: 80
+  maxDepth: 5
+model_path: /tables/SYNTH_MART/CHANNEL_COMM/ModelObj/model_gbt_comm2025-07-27
+min_class_share: 0.02

@@ -1,0 +1,16 @@
+model: channel_pref_consumer
+segments: [RET, WLT, PRV]
+label: pref_channel
+classes: [MOBILE, WEB, ATM, BRANCH, CALL]
+features:
+  - mobile_sessions
+  - web_sessions
+  - atm_txn_cnt
+  - branch_txn_cnt
+  - call_cnt
+one_vs_rest:
+  base: logistic_regression
+  maxIter: 50
+  regParam: 0.01
+model_path: /tables/SYNTH_MART/CHANNEL_CONS/ModelObj/model_ovr_cons2025-07-27
+sklearn_pickle: models/channel_consumer_rf.pkl

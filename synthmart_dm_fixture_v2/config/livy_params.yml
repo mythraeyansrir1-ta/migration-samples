@@ -1,0 +1,12 @@
+# params passed by the Livy DAG per task
+defaults:
+  total_memory: 200
+  total_vcpu: 10
+  queue: root.synthmart
+tasks:
+  train_model: {model_name: attrition, submodule: train_attrition_model, total_memory: 300, total_vcpu: 20}
+  score_model: {model_name: attrition, submodule: score_attrition}
+  score_shap: {model_name: attrition, submodule: score_shap, total_memory: 400}
+  load_iq: {env: dev}
+livy_url: http://livy-dev.synthcorp.invalid:8998
+proxy_user: svc_synthmart_CHANGE_ME

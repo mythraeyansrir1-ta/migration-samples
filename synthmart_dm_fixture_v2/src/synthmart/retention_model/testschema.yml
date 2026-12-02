@@ -1,0 +1,1715 @@
+# generated from test.parquet (same columns as train.parquet)
+databases:
+- name: synth_mart
+  comment: retention model test set
+tables:
+- name: cust_retention_testdata
+  database: synth_mart
+  comment: retention model test set (not registered)
+  location: /tables/SYNTH_MART/cust_retention_testdata
+  stored_as: parquet
+  external: 'true'
+  partitions: []
+  fields:
+  - name: cust_key
+    type: string
+  - name: cust_type
+    type: string
+  - name: period
+    type: string
+  - name: addresschange1
+    type: double
+  - name: addresschange2
+    type: double
+  - name: addresschange3
+    type: double
+  - name: addresschange4
+    type: double
+  - name: addresschange5
+    type: double
+  - name: addresschange6
+    type: double
+  - name: callcount
+    type: double
+  - name: callcategory
+    type: string
+  - name: callreason
+    type: string
+  - name: dd_dpm_balcur
+    type: double
+  - name: dd_dpm_nsfitems
+    type: double
+  - name: dd_dpm_nsfretck
+    type: double
+  - name: dd_dpm_odcount
+    type: double
+  - name: dd_ls_dpm_balavg_1
+    type: double
+  - name: dd_ls_dpm_balavg_2
+    type: double
+  - name: dd_ls_dpm_balavg_3
+    type: double
+  - name: dd_ls_dpm_balavg_4
+    type: double
+  - name: dd_ls_dpm_balavg_5
+    type: double
+  - name: dd_ls_dpm_balavg_6
+    type: double
+  - name: dd_ls_dpm_balavg_7
+    type: double
+  - name: dd_ls_dpm_balavg_8
+    type: double
+  - name: dd_ls_dpm_balavg_9
+    type: double
+  - name: dd_ls_dpm_balavg_10
+    type: double
+  - name: dd_ls_dpm_balavg_11
+    type: double
+  - name: dd_ls_dpm_balavg_12
+    type: double
+  - name: dd_ls_dpm_ody_1
+    type: double
+  - name: dd_ls_dpm_ody_2
+    type: double
+  - name: dd_ls_dpm_ody_3
+    type: double
+  - name: dd_ls_dpm_ody_4
+    type: double
+  - name: dd_ls_dpm_ody_5
+    type: double
+  - name: dd_ls_dpm_ody_6
+    type: double
+  - name: dd_ls_dpm_ody_7
+    type: double
+  - name: dd_ls_dpm_ody_8
+    type: double
+  - name: dd_ls_dpm_ody_9
+    type: double
+  - name: dd_ls_dpm_ody_10
+    type: double
+  - name: dd_ls_dpm_ody_11
+    type: double
+  - name: dd_ls_dpm_ody_12
+    type: double
+  - name: dd_ls_dpm_nsfretcky_1
+    type: double
+  - name: dd_ls_dpm_nsfretcky_2
+    type: double
+  - name: dd_ls_dpm_nsfretcky_3
+    type: double
+  - name: dd_ls_dpm_nsfretcky_4
+    type: double
+  - name: dd_ls_dpm_nsfretcky_5
+    type: double
+  - name: dd_ls_dpm_nsfretcky_6
+    type: double
+  - name: dd_ls_dpm_nsfretcky_7
+    type: double
+  - name: dd_ls_dpm_nsfretcky_8
+    type: double
+  - name: dd_ls_dpm_nsfretcky_9
+    type: double
+  - name: dd_ls_dpm_nsfretcky_10
+    type: double
+  - name: dd_ls_dpm_nsfretcky_11
+    type: double
+  - name: dd_ls_dpm_nsfretcky_12
+    type: double
+  - name: dd_ls_dpm_nsfy_1
+    type: double
+  - name: dd_ls_dpm_nsfy_2
+    type: double
+  - name: dd_ls_dpm_nsfy_3
+    type: double
+  - name: dd_ls_dpm_nsfy_4
+    type: double
+  - name: dd_ls_dpm_nsfy_5
+    type: double
+  - name: dd_ls_dpm_nsfy_6
+    type: double
+  - name: dd_ls_dpm_nsfy_7
+    type: double
+  - name: dd_ls_dpm_nsfy_8
+    type: double
+  - name: dd_ls_dpm_nsfy_9
+    type: double
+  - name: dd_ls_dpm_nsfy_10
+    type: double
+  - name: dd_ls_dpm_nsfy_11
+    type: double
+  - name: dd_ls_dpm_nsfy_12
+    type: double
+  - name: td_dpm_balcur
+    type: double
+  - name: td_dpm_nsfitems
+    type: double
+  - name: td_dpm_nsfretck
+    type: double
+  - name: td_dpm_odcount
+    type: double
+  - name: td_ls_dpm_balavg_1
+    type: double
+  - name: td_ls_dpm_balavg_2
+    type: double
+  - name: td_ls_dpm_balavg_3
+    type: double
+  - name: td_ls_dpm_balavg_4
+    type: double
+  - name: td_ls_dpm_balavg_5
+    type: double
+  - name: td_ls_dpm_balavg_6
+    type: double
+  - name: td_ls_dpm_balavg_7
+    type: double
+  - name: td_ls_dpm_balavg_8
+    type: double
+  - name: td_ls_dpm_balavg_9
+    type: double
+  - name: td_ls_dpm_balavg_10
+    type: double
+  - name: td_ls_dpm_balavg_11
+    type: double
+  - name: td_ls_dpm_balavg_12
+    type: double
+  - name: td_ls_dpm_ody_1
+    type: double
+  - name: td_ls_dpm_ody_2
+    type: double
+  - name: td_ls_dpm_ody_3
+    type: double
+  - name: td_ls_dpm_ody_4
+    type: double
+  - name: td_ls_dpm_ody_5
+    type: double
+  - name: td_ls_dpm_ody_6
+    type: double
+  - name: td_ls_dpm_ody_7
+    type: double
+  - name: td_ls_dpm_ody_8
+    type: double
+  - name: td_ls_dpm_ody_9
+    type: double
+  - name: td_ls_dpm_ody_10
+    type: double
+  - name: td_ls_dpm_ody_11
+    type: double
+  - name: td_ls_dpm_ody_12
+    type: double
+  - name: td_ls_dpm_nsfretcky_1
+    type: double
+  - name: td_ls_dpm_nsfretcky_2
+    type: double
+  - name: td_ls_dpm_nsfretcky_3
+    type: double
+  - name: td_ls_dpm_nsfretcky_4
+    type: double
+  - name: td_ls_dpm_nsfretcky_5
+    type: double
+  - name: td_ls_dpm_nsfretcky_6
+    type: double
+  - name: td_ls_dpm_nsfretcky_7
+    type: double
+  - name: td_ls_dpm_nsfretcky_8
+    type: double
+  - name: td_ls_dpm_nsfretcky_9
+    type: double
+  - name: td_ls_dpm_nsfretcky_10
+    type: double
+  - name: td_ls_dpm_nsfretcky_11
+    type: double
+  - name: td_ls_dpm_nsfretcky_12
+    type: double
+  - name: td_ls_dpm_nsfy_1
+    type: double
+  - name: td_ls_dpm_nsfy_2
+    type: double
+  - name: td_ls_dpm_nsfy_3
+    type: double
+  - name: td_ls_dpm_nsfy_4
+    type: double
+  - name: td_ls_dpm_nsfy_5
+    type: double
+  - name: td_ls_dpm_nsfy_6
+    type: double
+  - name: td_ls_dpm_nsfy_7
+    type: double
+  - name: td_ls_dpm_nsfy_8
+    type: double
+  - name: td_ls_dpm_nsfy_9
+    type: double
+  - name: td_ls_dpm_nsfy_10
+    type: double
+  - name: td_ls_dpm_nsfy_11
+    type: double
+  - name: td_ls_dpm_nsfy_12
+    type: double
+  - name: ti_dpm_balcur
+    type: double
+  - name: ti_dpm_nsfitems
+    type: double
+  - name: ti_dpm_nsfretck
+    type: double
+  - name: ti_dpm_odcount
+    type: double
+  - name: ti_ls_dpm_balavg_1
+    type: double
+  - name: ti_ls_dpm_balavg_2
+    type: double
+  - name: ti_ls_dpm_balavg_3
+    type: double
+  - name: ti_ls_dpm_balavg_4
+    type: double
+  - name: ti_ls_dpm_balavg_5
+    type: double
+  - name: ti_ls_dpm_balavg_6
+    type: double
+  - name: ti_ls_dpm_balavg_7
+    type: double
+  - name: ti_ls_dpm_balavg_8
+    type: double
+  - name: ti_ls_dpm_balavg_9
+    type: double
+  - name: ti_ls_dpm_balavg_10
+    type: double
+  - name: ti_ls_dpm_balavg_11
+    type: double
+  - name: ti_ls_dpm_balavg_12
+    type: double
+  - name: ti_ls_dpm_ody_1
+    type: double
+  - name: ti_ls_dpm_ody_2
+    type: double
+  - name: ti_ls_dpm_ody_3
+    type: double
+  - name: ti_ls_dpm_ody_4
+    type: double
+  - name: ti_ls_dpm_ody_5
+    type: double
+  - name: ti_ls_dpm_ody_6
+    type: double
+  - name: ti_ls_dpm_ody_7
+    type: double
+  - name: ti_ls_dpm_ody_8
+    type: double
+  - name: ti_ls_dpm_ody_9
+    type: double
+  - name: ti_ls_dpm_ody_10
+    type: double
+  - name: ti_ls_dpm_ody_11
+    type: double
+  - name: ti_ls_dpm_ody_12
+    type: double
+  - name: ti_ls_dpm_nsfretcky_1
+    type: double
+  - name: ti_ls_dpm_nsfretcky_2
+    type: double
+  - name: ti_ls_dpm_nsfretcky_3
+    type: double
+  - name: ti_ls_dpm_nsfretcky_4
+    type: double
+  - name: ti_ls_dpm_nsfretcky_5
+    type: double
+  - name: ti_ls_dpm_nsfretcky_6
+    type: double
+  - name: ti_ls_dpm_nsfretcky_7
+    type: double
+  - name: ti_ls_dpm_nsfretcky_8
+    type: double
+  - name: ti_ls_dpm_nsfretcky_9
+    type: double
+  - name: ti_ls_dpm_nsfretcky_10
+    type: double
+  - name: ti_ls_dpm_nsfretcky_11
+    type: double
+  - name: ti_ls_dpm_nsfretcky_12
+    type: double
+  - name: ti_ls_dpm_nsfy_1
+    type: double
+  - name: ti_ls_dpm_nsfy_2
+    type: double
+  - name: ti_ls_dpm_nsfy_3
+    type: double
+  - name: ti_ls_dpm_nsfy_4
+    type: double
+  - name: ti_ls_dpm_nsfy_5
+    type: double
+  - name: ti_ls_dpm_nsfy_6
+    type: double
+  - name: ti_ls_dpm_nsfy_7
+    type: double
+  - name: ti_ls_dpm_nsfy_8
+    type: double
+  - name: ti_ls_dpm_nsfy_9
+    type: double
+  - name: ti_ls_dpm_nsfy_10
+    type: double
+  - name: ti_ls_dpm_nsfy_11
+    type: double
+  - name: ti_ls_dpm_nsfy_12
+    type: double
+  - name: curr_bal_ln
+    type: double
+  - name: ls_out_prn_bal_1
+    type: double
+  - name: ls_out_prn_bal_2
+    type: double
+  - name: ls_out_prn_bal_3
+    type: double
+  - name: ls_out_prn_bal_4
+    type: double
+  - name: ls_out_prn_bal_5
+    type: double
+  - name: ls_out_prn_bal_6
+    type: double
+  - name: ls_out_prn_bal_7
+    type: double
+  - name: ls_out_prn_bal_8
+    type: double
+  - name: ls_out_prn_bal_9
+    type: double
+  - name: ls_out_prn_bal_10
+    type: double
+  - name: ls_out_prn_bal_11
+    type: double
+  - name: ls_out_prn_bal_12
+    type: double
+  - name: dig_mth_cnt_logins_olb
+    type: double
+  - name: dig_mth_cnt_logins_mob
+    type: double
+  - name: dig_mth_cnt_pymts_olb
+    type: double
+  - name: dig_mth_cnt_pymts_mob
+    type: double
+  - name: dig_mth_cnt_tfrs_olb
+    type: double
+  - name: dig_mth_cnt_tfrs_mob
+    type: double
+  - name: dig_mth_cnt_zashpay_tfrs
+    type: double
+  - name: dig_mth_cnt_wu_tfrs
+    type: double
+  - name: dig_mth_cnt_wu_pymts
+    type: double
+  - name: dig_mth_amt_pymts_olb
+    type: double
+  - name: dig_mth_amt_pymts_mob
+    type: double
+  - name: dig_mth_amt_tfrs_olb
+    type: double
+  - name: dig_mth_amt_tfrs_mob
+    type: double
+  - name: dig_mth_amt_zashpay_tfrs
+    type: double
+  - name: dig_mth_amt_wu_tfrs
+    type: double
+  - name: dig_mth_amt_wu_pymts
+    type: double
+  - name: dig_mth30_cnt_logins_olb
+    type: double
+  - name: dig_mth30_cnt_logins_mob
+    type: double
+  - name: dig_mth30_cnt_pymts_olb
+    type: double
+  - name: dig_mth30_cnt_pymts_mob
+    type: double
+  - name: dig_mth30_cnt_tfrs_olb
+    type: double
+  - name: dig_mth30_cnt_tfrs_mob
+    type: double
+  - name: dig_mth30_cnt_zashpay_tfrs
+    type: double
+  - name: dig_mth30_cnt_wu_tfrs
+    type: double
+  - name: dig_mth30_cnt_wu_pymts
+    type: double
+  - name: dig_mth30_amt_pymts_olb
+    type: double
+  - name: dig_mth30_amt_pymts_mob
+    type: double
+  - name: dig_mth30_amt_tfrs_olb
+    type: double
+  - name: dig_mth30_amt_tfrs_mob
+    type: double
+  - name: dig_mth30_amt_zashpay_tfrs
+    type: double
+  - name: dig_mth30_amt_wu_tfrs
+    type: double
+  - name: dig_mth30_amt_wu_pymts
+    type: double
+  - name: dig_lst_dt_login_olb
+    type: double
+  - name: dig_lst_dt_login_mob
+    type: double
+  - name: dig_lst_dt_pymt_olb
+    type: double
+  - name: dig_lst_dt_pymt_mob
+    type: double
+  - name: dig_lst_dt_trfr_olb
+    type: double
+  - name: dig_lst_dt_trfr_mob
+    type: double
+  - name: dig_lst_dt_pfm
+    type: double
+  - name: ods_tramt0
+    type: double
+  - name: ods_trcnt0
+    type: double
+  - name: card_pin_debit0
+    type: double
+  - name: card_credit0
+    type: double
+  - name: card_pin_debit_count0
+    type: double
+  - name: card_credit_count0
+    type: double
+  - name: ach_credit0
+    type: double
+  - name: teller_credit0
+    type: double
+  - name: zelle_credit0
+    type: double
+  - name: atm_credit0
+    type: double
+  - name: ach_trfr_credit0
+    type: double
+  - name: inte_trfr_credit0
+    type: double
+  - name: wire_credit0
+    type: double
+  - name: elec_credit0
+    type: double
+  - name: ach_debit0
+    type: double
+  - name: teller_debit0
+    type: double
+  - name: zelle_debit0
+    type: double
+  - name: atm_debit0
+    type: double
+  - name: ach_trfr_debit0
+    type: double
+  - name: inte_trfr_debit0
+    type: double
+  - name: wire_debit0
+    type: double
+  - name: elec_debit0
+    type: double
+  - name: ach_credit_count0
+    type: double
+  - name: teller_credit_count0
+    type: double
+  - name: zelle_credit_count0
+    type: double
+  - name: atm_credit_count0
+    type: double
+  - name: ach_trfr_credit_count0
+    type: double
+  - name: inte_trfr_credit_count0
+    type: double
+  - name: wire_credit_count0
+    type: double
+  - name: elec_credit_count0
+    type: double
+  - name: ach_debit_count0
+    type: double
+  - name: teller_debit_count0
+    type: double
+  - name: zelle_debit_count0
+    type: double
+  - name: atm_debit_count0
+    type: double
+  - name: ach_trfr_debit_count0
+    type: double
+  - name: inte_trfr_debit_count0
+    type: double
+  - name: wire_debit_count0
+    type: double
+  - name: elec_debit_count0
+    type: double
+  - name: ods_tramt1
+    type: double
+  - name: ods_trcnt1
+    type: double
+  - name: card_pin_debit1
+    type: double
+  - name: card_credit1
+    type: double
+  - name: card_pin_debit_count1
+    type: double
+  - name: card_credit_count1
+    type: double
+  - name: ach_credit1
+    type: double
+  - name: teller_credit1
+    type: double
+  - name: zelle_credit1
+    type: double
+  - name: atm_credit1
+    type: double
+  - name: ach_trfr_credit1
+    type: double
+  - name: inte_trfr_credit1
+    type: double
+  - name: wire_credit1
+    type: double
+  - name: elec_credit1
+    type: double
+  - name: ach_debit1
+    type: double
+  - name: teller_debit1
+    type: double
+  - name: zelle_debit1
+    type: double
+  - name: atm_debit1
+    type: double
+  - name: ach_trfr_debit1
+    type: double
+  - name: inte_trfr_debit1
+    type: double
+  - name: wire_debit1
+    type: double
+  - name: elec_debit1
+    type: double
+  - name: ach_credit_count1
+    type: double
+  - name: teller_credit_count1
+    type: double
+  - name: zelle_credit_count1
+    type: double
+  - name: atm_credit_count1
+    type: double
+  - name: ach_trfr_credit_count1
+    type: double
+  - name: inte_trfr_credit_count1
+    type: double
+  - name: wire_credit_count1
+    type: double
+  - name: elec_credit_count1
+    type: double
+  - name: ach_debit_count1
+    type: double
+  - name: teller_debit_count1
+    type: double
+  - name: zelle_debit_count1
+    type: double
+  - name: atm_debit_count1
+    type: double
+  - name: ach_trfr_debit_count1
+    type: double
+  - name: inte_trfr_debit_count1
+    type: double
+  - name: wire_debit_count1
+    type: double
+  - name: elec_debit_count1
+    type: double
+  - name: ods_tramt2
+    type: double
+  - name: ods_trcnt2
+    type: double
+  - name: card_pin_debit2
+    type: double
+  - name: card_credit2
+    type: double
+  - name: card_pin_debit_count2
+    type: double
+  - name: card_credit_count2
+    type: double
+  - name: ach_credit2
+    type: double
+  - name: teller_credit2
+    type: double
+  - name: zelle_credit2
+    type: double
+  - name: atm_credit2
+    type: double
+  - name: ach_trfr_credit2
+    type: double
+  - name: inte_trfr_credit2
+    type: double
+  - name: wire_credit2
+    type: double
+  - name: elec_credit2
+    type: double
+  - name: ach_debit2
+    type: double
+  - name: teller_debit2
+    type: double
+  - name: zelle_debit2
+    type: double
+  - name: atm_debit2
+    type: double
+  - name: ach_trfr_debit2
+    type: double
+  - name: inte_trfr_debit2
+    type: double
+  - name: wire_debit2
+    type: double
+  - name: elec_debit2
+    type: double
+  - name: ach_credit_count2
+    type: double
+  - name: teller_credit_count2
+    type: double
+  - name: zelle_credit_count2
+    type: double
+  - name: atm_credit_count2
+    type: double
+  - name: ach_trfr_credit_count2
+    type: double
+  - name: inte_trfr_credit_count2
+    type: double
+  - name: wire_credit_count2
+    type: double
+  - name: elec_credit_count2
+    type: double
+  - name: ach_debit_count2
+    type: double
+  - name: teller_debit_count2
+    type: double
+  - name: zelle_debit_count2
+    type: double
+  - name: atm_debit_count2
+    type: double
+  - name: ach_trfr_debit_count2
+    type: double
+  - name: inte_trfr_debit_count2
+    type: double
+  - name: wire_debit_count2
+    type: double
+  - name: elec_debit_count2
+    type: double
+  - name: ods_tramt3
+    type: double
+  - name: ods_trcnt3
+    type: double
+  - name: card_pin_debit3
+    type: double
+  - name: card_credit3
+    type: double
+  - name: card_pin_debit_count3
+    type: double
+  - name: card_credit_count3
+    type: double
+  - name: ach_credit3
+    type: double
+  - name: teller_credit3
+    type: double
+  - name: zelle_credit3
+    type: double
+  - name: atm_credit3
+    type: double
+  - name: ach_trfr_credit3
+    type: double
+  - name: inte_trfr_credit3
+    type: double
+  - name: wire_credit3
+    type: double
+  - name: elec_credit3
+    type: double
+  - name: ach_debit3
+    type: double
+  - name: teller_debit3
+    type: double
+  - name: zelle_debit3
+    type: double
+  - name: atm_debit3
+    type: double
+  - name: ach_trfr_debit3
+    type: double
+  - name: inte_trfr_debit3
+    type: double
+  - name: wire_debit3
+    type: double
+  - name: elec_debit3
+    type: double
+  - name: ach_credit_count3
+    type: double
+  - name: teller_credit_count3
+    type: double
+  - name: zelle_credit_count3
+    type: double
+  - name: atm_credit_count3
+    type: double
+  - name: ach_trfr_credit_count3
+    type: double
+  - name: inte_trfr_credit_count3
+    type: double
+  - name: wire_credit_count3
+    type: double
+  - name: elec_credit_count3
+    type: double
+  - name: ach_debit_count3
+    type: double
+  - name: teller_debit_count3
+    type: double
+  - name: zelle_debit_count3
+    type: double
+  - name: atm_debit_count3
+    type: double
+  - name: ach_trfr_debit_count3
+    type: double
+  - name: inte_trfr_debit_count3
+    type: double
+  - name: wire_debit_count3
+    type: double
+  - name: elec_debit_count3
+    type: double
+  - name: ods_tramt4
+    type: double
+  - name: ods_trcnt4
+    type: double
+  - name: card_pin_debit4
+    type: double
+  - name: card_credit4
+    type: double
+  - name: card_pin_debit_count4
+    type: double
+  - name: card_credit_count4
+    type: double
+  - name: ach_credit4
+    type: double
+  - name: teller_credit4
+    type: double
+  - name: zelle_credit4
+    type: double
+  - name: atm_credit4
+    type: double
+  - name: ach_trfr_credit4
+    type: double
+  - name: inte_trfr_credit4
+    type: double
+  - name: wire_credit4
+    type: double
+  - name: elec_credit4
+    type: double
+  - name: ach_debit4
+    type: double
+  - name: teller_debit4
+    type: double
+  - name: zelle_debit4
+    type: double
+  - name: atm_debit4
+    type: double
+  - name: ach_trfr_debit4
+    type: double
+  - name: inte_trfr_debit4
+    type: double
+  - name: wire_debit4
+    type: double
+  - name: elec_debit4
+    type: double
+  - name: ach_credit_count4
+    type: double
+  - name: teller_credit_count4
+    type: double
+  - name: zelle_credit_count4
+    type: double
+  - name: atm_credit_count4
+    type: double
+  - name: ach_trfr_credit_count4
+    type: double
+  - name: inte_trfr_credit_count4
+    type: double
+  - name: wire_credit_count4
+    type: double
+  - name: elec_credit_count4
+    type: double
+  - name: ach_debit_count4
+    type: double
+  - name: teller_debit_count4
+    type: double
+  - name: zelle_debit_count4
+    type: double
+  - name: atm_debit_count4
+    type: double
+  - name: ach_trfr_debit_count4
+    type: double
+  - name: inte_trfr_debit_count4
+    type: double
+  - name: wire_debit_count4
+    type: double
+  - name: elec_debit_count4
+    type: double
+  - name: ods_tramt5
+    type: double
+  - name: ods_trcnt5
+    type: double
+  - name: card_pin_debit5
+    type: double
+  - name: card_credit5
+    type: double
+  - name: card_pin_debit_count5
+    type: double
+  - name: card_credit_count5
+    type: double
+  - name: ach_credit5
+    type: double
+  - name: teller_credit5
+    type: double
+  - name: zelle_credit5
+    type: double
+  - name: atm_credit5
+    type: double
+  - name: ach_trfr_credit5
+    type: double
+  - name: inte_trfr_credit5
+    type: double
+  - name: wire_credit5
+    type: double
+  - name: elec_credit5
+    type: double
+  - name: ach_debit5
+    type: double
+  - name: teller_debit5
+    type: double
+  - name: zelle_debit5
+    type: double
+  - name: atm_debit5
+    type: double
+  - name: ach_trfr_debit5
+    type: double
+  - name: inte_trfr_debit5
+    type: double
+  - name: wire_debit5
+    type: double
+  - name: elec_debit5
+    type: double
+  - name: ach_credit_count5
+    type: double
+  - name: teller_credit_count5
+    type: double
+  - name: zelle_credit_count5
+    type: double
+  - name: atm_credit_count5
+    type: double
+  - name: ach_trfr_credit_count5
+    type: double
+  - name: inte_trfr_credit_count5
+    type: double
+  - name: wire_credit_count5
+    type: double
+  - name: elec_credit_count5
+    type: double
+  - name: ach_debit_count5
+    type: double
+  - name: teller_debit_count5
+    type: double
+  - name: zelle_debit_count5
+    type: double
+  - name: atm_debit_count5
+    type: double
+  - name: ach_trfr_debit_count5
+    type: double
+  - name: inte_trfr_debit_count5
+    type: double
+  - name: wire_debit_count5
+    type: double
+  - name: elec_debit_count5
+    type: double
+  - name: merchant_accounts
+    type: double
+  - name: merchant_services
+    type: double
+  - name: lifestage
+    type: string
+  - name: affluence
+    type: string
+  - name: spending_velocity
+    type: double
+  - name: window_date
+    type: string
+  - name: rev_1
+    type: double
+  - name: rev_2
+    type: double
+  - name: rev_3
+    type: double
+  - name: rev_4
+    type: double
+  - name: rev_5
+    type: double
+  - name: rev_6
+    type: double
+  - name: rev_7
+    type: double
+  - name: rev_8
+    type: double
+  - name: rev_9
+    type: double
+  - name: rev_10
+    type: double
+  - name: priority_bnk_ind
+    type: string
+  - name: wlth_mgmt_ind
+    type: string
+  - name: pcs_pwm_cust_ind
+    type: string
+  - name: vcc_active_ind
+    type: string
+  - name: quality_checking_ind
+    type: string
+  - name: private_wlth_mgmt_ind
+    type: string
+  - name: managed_cust_ind
+    type: string
+  - name: rrr_elig_ind
+    type: string
+  - name: rrr_activated_ind
+    type: string
+  - name: email_contactability_ind
+    type: string
+  - name: phone_contactability_ind
+    type: string
+  - name: mail_contactability_ind
+    type: string
+  - name: footprint_ind
+    type: string
+  - name: vcc_pix_ind
+    type: string
+  - name: cc_pix_ind
+    type: string
+  - name: mob_active_ind
+    type: string
+  - name: olb_active_ind
+    type: string
+  - name: bill_pay_active_ind
+    type: string
+  - name: pfm_active_ind
+    type: string
+  - name: direct_deposit_ind
+    type: string
+  - name: od_protection_ind
+    type: string
+  - name: estmt_ind
+    type: string
+  - name: insurance_ind
+    type: string
+  - name: single_svc_ind
+    type: string
+  - name: sd_acct_ind
+    type: string
+  - name: psycle_ne_ind
+    type: string
+  - name: priority_banking_bus_ind
+    type: string
+  - name: rdc_active_ind
+    type: string
+  - name: lockit_active_ind
+    type: string
+  - name: lifestyle_segment
+    type: string
+  - name: value_segment
+    type: string
+  - name: income
+    type: double
+  - name: relationship_age
+    type: double
+  - name: no_of_products_1
+    type: double
+  - name: no_of_products_2
+    type: double
+  - name: no_of_products_3
+    type: double
+  - name: no_of_products_4
+    type: double
+  - name: no_of_products_5
+    type: double
+  - name: no_of_products_6
+    type: double
+  - name: last_acct_open_dt
+    type: double
+  - name: avg_bck
+    type: double
+  - name: avg_fwd
+    type: double
+  - name: per_dec
+    type: double
+  - name: label
+    type: int
+  - name: load_date
+    type: string
+  - name: dd_ls_dpm_balavg_q3_avg
+    type: double
+  - name: dd_ls_dpm_balavg_q2_avg
+    type: double
+  - name: dd_ls_dpm_balavg_q1_avg
+    type: double
+  - name: dd_ls_dpm_balavg_q0_avg
+    type: double
+  - name: dd_ls_dpm_balavg_m0_m1_diff
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q1_diff
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q2_diff
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q3_diff
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q1_perc
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q2_perc
+    type: double
+  - name: dd_ls_dpm_balavg_q0_q3_perc
+    type: double
+  - name: dd_ls_dpm_ody_q3_avg
+    type: double
+  - name: dd_ls_dpm_ody_q2_avg
+    type: double
+  - name: dd_ls_dpm_ody_q1_avg
+    type: double
+  - name: dd_ls_dpm_ody_q0_avg
+    type: double
+  - name: dd_ls_dpm_ody_m0_m1_diff
+    type: double
+  - name: dd_ls_dpm_ody_q0_q1_diff
+    type: double
+  - name: dd_ls_dpm_ody_q0_q2_diff
+    type: double
+  - name: dd_ls_dpm_ody_q0_q3_diff
+    type: double
+  - name: dd_ls_dpm_ody_q0_q1_perc
+    type: double
+  - name: dd_ls_dpm_ody_q0_q2_perc
+    type: double
+  - name: dd_ls_dpm_ody_q0_q3_perc
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q3_avg
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q2_avg
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q1_avg
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_avg
+    type: double
+  - name: dd_ls_dpm_nsfretcky_m0_m1_diff
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q1_diff
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q2_diff
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q3_diff
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q1_perc
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q2_perc
+    type: double
+  - name: dd_ls_dpm_nsfretcky_q0_q3_perc
+    type: double
+  - name: dd_ls_dpm_nsfy_q3_avg
+    type: double
+  - name: dd_ls_dpm_nsfy_q2_avg
+    type: double
+  - name: dd_ls_dpm_nsfy_q1_avg
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_avg
+    type: double
+  - name: dd_ls_dpm_nsfy_m0_m1_diff
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q1_diff
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q2_diff
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q3_diff
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q1_perc
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q2_perc
+    type: double
+  - name: dd_ls_dpm_nsfy_q0_q3_perc
+    type: double
+  - name: td_ls_dpm_balavg_q3_avg
+    type: double
+  - name: td_ls_dpm_balavg_q2_avg
+    type: double
+  - name: td_ls_dpm_balavg_q1_avg
+    type: double
+  - name: td_ls_dpm_balavg_q0_avg
+    type: double
+  - name: td_ls_dpm_balavg_m0_m1_diff
+    type: double
+  - name: td_ls_dpm_balavg_q0_q1_diff
+    type: double
+  - name: td_ls_dpm_balavg_q0_q2_diff
+    type: double
+  - name: td_ls_dpm_balavg_q0_q3_diff
+    type: double
+  - name: td_ls_dpm_balavg_q0_q1_perc
+    type: double
+  - name: td_ls_dpm_balavg_q0_q2_perc
+    type: double
+  - name: td_ls_dpm_balavg_q0_q3_perc
+    type: double
+  - name: td_ls_dpm_ody_q3_avg
+    type: double
+  - name: td_ls_dpm_ody_q2_avg
+    type: double
+  - name: td_ls_dpm_ody_q1_avg
+    type: double
+  - name: td_ls_dpm_ody_q0_avg
+    type: double
+  - name: td_ls_dpm_ody_m0_m1_diff
+    type: double
+  - name: td_ls_dpm_ody_q0_q1_diff
+    type: double
+  - name: td_ls_dpm_ody_q0_q2_diff
+    type: double
+  - name: td_ls_dpm_ody_q0_q3_diff
+    type: double
+  - name: td_ls_dpm_ody_q0_q1_perc
+    type: double
+  - name: td_ls_dpm_ody_q0_q2_perc
+    type: double
+  - name: td_ls_dpm_ody_q0_q3_perc
+    type: double
+  - name: td_ls_dpm_nsfretcky_q3_avg
+    type: double
+  - name: td_ls_dpm_nsfretcky_q2_avg
+    type: double
+  - name: td_ls_dpm_nsfretcky_q1_avg
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_avg
+    type: double
+  - name: td_ls_dpm_nsfretcky_m0_m1_diff
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q1_diff
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q2_diff
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q3_diff
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q1_perc
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q2_perc
+    type: double
+  - name: td_ls_dpm_nsfretcky_q0_q3_perc
+    type: double
+  - name: td_ls_dpm_nsfy_q3_avg
+    type: double
+  - name: td_ls_dpm_nsfy_q2_avg
+    type: double
+  - name: td_ls_dpm_nsfy_q1_avg
+    type: double
+  - name: td_ls_dpm_nsfy_q0_avg
+    type: double
+  - name: td_ls_dpm_nsfy_m0_m1_diff
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q1_diff
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q2_diff
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q3_diff
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q1_perc
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q2_perc
+    type: double
+  - name: td_ls_dpm_nsfy_q0_q3_perc
+    type: double
+  - name: ti_ls_dpm_balavg_q3_avg
+    type: double
+  - name: ti_ls_dpm_balavg_q2_avg
+    type: double
+  - name: ti_ls_dpm_balavg_q1_avg
+    type: double
+  - name: ti_ls_dpm_balavg_q0_avg
+    type: double
+  - name: ti_ls_dpm_balavg_m0_m1_diff
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q1_diff
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q2_diff
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q3_diff
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q1_perc
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q2_perc
+    type: double
+  - name: ti_ls_dpm_balavg_q0_q3_perc
+    type: double
+  - name: ti_ls_dpm_ody_q3_avg
+    type: double
+  - name: ti_ls_dpm_ody_q2_avg
+    type: double
+  - name: ti_ls_dpm_ody_q1_avg
+    type: double
+  - name: ti_ls_dpm_ody_q0_avg
+    type: double
+  - name: ti_ls_dpm_ody_m0_m1_diff
+    type: double
+  - name: ti_ls_dpm_ody_q0_q1_diff
+    type: double
+  - name: ti_ls_dpm_ody_q0_q2_diff
+    type: double
+  - name: ti_ls_dpm_ody_q0_q3_diff
+    type: double
+  - name: ti_ls_dpm_ody_q0_q1_perc
+    type: double
+  - name: ti_ls_dpm_ody_q0_q2_perc
+    type: double
+  - name: ti_ls_dpm_ody_q0_q3_perc
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q3_avg
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q2_avg
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q1_avg
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_avg
+    type: double
+  - name: ti_ls_dpm_nsfretcky_m0_m1_diff
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q1_diff
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q2_diff
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q3_diff
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q1_perc
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q2_perc
+    type: double
+  - name: ti_ls_dpm_nsfretcky_q0_q3_perc
+    type: double
+  - name: ti_ls_dpm_nsfy_q3_avg
+    type: double
+  - name: ti_ls_dpm_nsfy_q2_avg
+    type: double
+  - name: ti_ls_dpm_nsfy_q1_avg
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_avg
+    type: double
+  - name: ti_ls_dpm_nsfy_m0_m1_diff
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q1_diff
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q2_diff
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q3_diff
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q1_perc
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q2_perc
+    type: double
+  - name: ti_ls_dpm_nsfy_q0_q3_perc
+    type: double
+  - name: ls_out_prn_bal_q3_avg
+    type: double
+  - name: ls_out_prn_bal_q2_avg
+    type: double
+  - name: ls_out_prn_bal_q1_avg
+    type: double
+  - name: ls_out_prn_bal_q0_avg
+    type: double
+  - name: ls_out_prn_bal_m0_m1_diff
+    type: double
+  - name: ls_out_prn_bal_q0_q1_diff
+    type: double
+  - name: ls_out_prn_bal_q0_q2_diff
+    type: double
+  - name: ls_out_prn_bal_q0_q3_diff
+    type: double
+  - name: ls_out_prn_bal_q0_q1_perc
+    type: double
+  - name: ls_out_prn_bal_q0_q2_perc
+    type: double
+  - name: ls_out_prn_bal_q0_q3_perc
+    type: double
+  - name: ods_tramtc0_avg
+    type: double
+  - name: ods_tramtc1_avg
+    type: double
+  - name: ods_tramtm0_m1_diff
+    type: double
+  - name: ods_tramtc0_c1_diff
+    type: double
+  - name: ods_tramtc0_c1_perc
+    type: double
+  - name: ods_trcntc0_avg
+    type: double
+  - name: ods_trcntc1_avg
+    type: double
+  - name: ods_trcntm0_m1_diff
+    type: double
+  - name: ods_trcntc0_c1_diff
+    type: double
+  - name: ods_trcntc0_c1_perc
+    type: double
+  - name: card_pin_debitc0_avg
+    type: double
+  - name: card_pin_debitc1_avg
+    type: double
+  - name: card_pin_debitm0_m1_diff
+    type: double
+  - name: card_pin_debitc0_c1_diff
+    type: double
+  - name: card_pin_debitc0_c1_perc
+    type: double
+  - name: card_creditc0_avg
+    type: double
+  - name: card_creditc1_avg
+    type: double
+  - name: card_creditm0_m1_diff
+    type: double
+  - name: card_creditc0_c1_diff
+    type: double
+  - name: card_creditc0_c1_perc
+    type: double
+  - name: card_pin_debit_countc0_avg
+    type: double
+  - name: card_pin_debit_countc1_avg
+    type: double
+  - name: card_pin_debit_countm0_m1_diff
+    type: double
+  - name: card_pin_debit_countc0_c1_diff
+    type: double
+  - name: card_pin_debit_countc0_c1_perc
+    type: double
+  - name: card_credit_countc0_avg
+    type: double
+  - name: card_credit_countc1_avg
+    type: double
+  - name: card_credit_countm0_m1_diff
+    type: double
+  - name: card_credit_countc0_c1_diff
+    type: double
+  - name: card_credit_countc0_c1_perc
+    type: double
+  - name: ach_creditc0_avg
+    type: double
+  - name: ach_creditc1_avg
+    type: double
+  - name: ach_creditm0_m1_diff
+    type: double
+  - name: ach_creditc0_c1_diff
+    type: double
+  - name: ach_creditc0_c1_perc
+    type: double
+  - name: teller_creditc0_avg
+    type: double
+  - name: teller_creditc1_avg
+    type: double
+  - name: teller_creditm0_m1_diff
+    type: double
+  - name: teller_creditc0_c1_diff
+    type: double
+  - name: teller_creditc0_c1_perc
+    type: double
+  - name: zelle_creditc0_avg
+    type: double
+  - name: zelle_creditc1_avg
+    type: double
+  - name: zelle_creditm0_m1_diff
+    type: double
+  - name: zelle_creditc0_c1_diff
+    type: double
+  - name: zelle_creditc0_c1_perc
+    type: double
+  - name: atm_creditc0_avg
+    type: double
+  - name: atm_creditc1_avg
+    type: double
+  - name: atm_creditm0_m1_diff
+    type: double
+  - name: atm_creditc0_c1_diff
+    type: double
+  - name: atm_creditc0_c1_perc
+    type: double
+  - name: ach_trfr_creditc0_avg
+    type: double
+  - name: ach_trfr_creditc1_avg
+    type: double
+  - name: ach_trfr_creditm0_m1_diff
+    type: double
+  - name: ach_trfr_creditc0_c1_diff
+    type: double
+  - name: ach_trfr_creditc0_c1_perc
+    type: double
+  - name: inte_trfr_creditc0_avg
+    type: double
+  - name: inte_trfr_creditc1_avg
+    type: double
+  - name: inte_trfr_creditm0_m1_diff
+    type: double
+  - name: inte_trfr_creditc0_c1_diff
+    type: double
+  - name: inte_trfr_creditc0_c1_perc
+    type: double
+  - name: wire_creditc0_avg
+    type: double
+  - name: wire_creditc1_avg
+    type: double
+  - name: wire_creditm0_m1_diff
+    type: double
+  - name: wire_creditc0_c1_diff
+    type: double
+  - name: wire_creditc0_c1_perc
+    type: double
+  - name: elec_creditc0_avg
+    type: double
+  - name: elec_creditc1_avg
+    type: double
+  - name: elec_creditm0_m1_diff
+    type: double
+  - name: elec_creditc0_c1_diff
+    type: double
+  - name: elec_creditc0_c1_perc
+    type: double
+  - name: ach_debitc0_avg
+    type: double
+  - name: ach_debitc1_avg
+    type: double
+  - name: ach_debitm0_m1_diff
+    type: double
+  - name: ach_debitc0_c1_diff
+    type: double
+  - name: ach_debitc0_c1_perc
+    type: double
+  - name: teller_debitc0_avg
+    type: double
+  - name: teller_debitc1_avg
+    type: double
+  - name: teller_debitm0_m1_diff
+    type: double
+  - name: teller_debitc0_c1_diff
+    type: double
+  - name: teller_debitc0_c1_perc
+    type: double
+  - name: zelle_debitc0_avg
+    type: double
+  - name: zelle_debitc1_avg
+    type: double
+  - name: zelle_debitm0_m1_diff
+    type: double
+  - name: zelle_debitc0_c1_diff
+    type: double
+  - name: zelle_debitc0_c1_perc
+    type: double
+  - name: atm_debitc0_avg
+    type: double
+  - name: atm_debitc1_avg
+    type: double
+  - name: atm_debitm0_m1_diff
+    type: double
+  - name: atm_debitc0_c1_diff
+    type: double
+  - name: atm_debitc0_c1_perc
+    type: double
+  - name: ach_trfr_debitc0_avg
+    type: double
+  - name: ach_trfr_debitc1_avg
+    type: double
+  - name: ach_trfr_debitm0_m1_diff
+    type: double
+  - name: ach_trfr_debitc0_c1_diff
+    type: double
+  - name: ach_trfr_debitc0_c1_perc
+    type: double
+  - name: inte_trfr_debitc0_avg
+    type: double
+  - name: inte_trfr_debitc1_avg
+    type: double
+  - name: inte_trfr_debitm0_m1_diff
+    type: double
+  - name: inte_trfr_debitc0_c1_diff
+    type: double
+  - name: inte_trfr_debitc0_c1_perc
+    type: double
+  - name: wire_debitc0_avg
+    type: double
+  - name: wire_debitc1_avg
+    type: double
+  - name: wire_debitm0_m1_diff
+    type: double
+  - name: wire_debitc0_c1_diff
+    type: double
+  - name: wire_debitc0_c1_perc
+    type: double
+  - name: elec_debitc0_avg
+    type: double
+  - name: elec_debitc1_avg
+    type: double
+  - name: elec_debitm0_m1_diff
+    type: double
+  - name: elec_debitc0_c1_diff
+    type: double
+  - name: elec_debitc0_c1_perc
+    type: double
+  - name: ach_credit_countc0_avg
+    type: double
+  - name: ach_credit_countc1_avg
+    type: double
+  - name: ach_credit_countm0_m1_diff
+    type: double
+  - name: ach_credit_countc0_c1_diff
+    type: double
+  - name: ach_credit_countc0_c1_perc
+    type: double
+  - name: teller_credit_countc0_avg
+    type: double
+  - name: teller_credit_countc1_avg
+    type: double
+  - name: teller_credit_countm0_m1_diff
+    type: double
+  - name: teller_credit_countc0_c1_diff
+    type: double
+  - name: teller_credit_countc0_c1_perc
+    type: double
+  - name: zelle_credit_countc0_avg
+    type: double
+  - name: zelle_credit_countc1_avg
+    type: double
+  - name: zelle_credit_countm0_m1_diff
+    type: double
+  - name: zelle_credit_countc0_c1_diff
+    type: double
+  - name: zelle_credit_countc0_c1_perc
+    type: double
+  - name: atm_credit_countc0_avg
+    type: double
+  - name: atm_credit_countc1_avg
+    type: double
+  - name: atm_credit_countm0_m1_diff
+    type: double
+  - name: atm_credit_countc0_c1_diff
+    type: double
+  - name: atm_credit_countc0_c1_perc
+    type: double
+  - name: ach_trfr_credit_countc0_avg
+    type: double
+  - name: ach_trfr_credit_countc1_avg
+    type: double
+  - name: ach_trfr_credit_countm0_m1_diff
+    type: double
+  - name: ach_trfr_credit_countc0_c1_diff
+    type: double
+  - name: ach_trfr_credit_countc0_c1_perc
+    type: double
+  - name: inte_trfr_credit_countc0_avg
+    type: double
+  - name: inte_trfr_credit_countc1_avg
+    type: double
+  - name: inte_trfr_credit_countm0_m1_diff
+    type: double
+  - name: inte_trfr_credit_countc0_c1_diff
+    type: double
+  - name: inte_trfr_credit_countc0_c1_perc
+    type: double
+  - name: wire_credit_countc0_avg
+    type: double
+  - name: wire_credit_countc1_avg
+    type: double
+  - name: wire_credit_countm0_m1_diff
+    type: double
+  - name: wire_credit_countc0_c1_diff
+    type: double
+  - name: wire_credit_countc0_c1_perc
+    type: double
+  - name: elec_credit_countc0_avg
+    type: double
+  - name: elec_credit_countc1_avg
+    type: double
+  - name: elec_credit_countm0_m1_diff
+    type: double
+  - name: elec_credit_countc0_c1_diff
+    type: double
+  - name: elec_credit_countc0_c1_perc
+    type: double
+  - name: ach_debit_countc0_avg
+    type: double
+  - name: ach_debit_countc1_avg
+    type: double
+  - name: ach_debit_countm0_m1_diff
+    type: double
+  - name: ach_debit_countc0_c1_diff
+    type: double
+  - name: ach_debit_countc0_c1_perc
+    type: double
+  - name: teller_debit_countc0_avg
+    type: double
+  - name: teller_debit_countc1_avg
+    type: double
+  - name: teller_debit_countm0_m1_diff
+    type: double
+  - name: teller_debit_countc0_c1_diff
+    type: double
+  - name: teller_debit_countc0_c1_perc
+    type: double
+  - name: zelle_debit_countc0_avg
+    type: double
+  - name: zelle_debit_countc1_avg
+    type: double
+  - name: zelle_debit_countm0_m1_diff
+    type: double
+  - name: zelle_debit_countc0_c1_diff
+    type: double
+  - name: zelle_debit_countc0_c1_perc
+    type: double
+  - name: atm_debit_countc0_avg
+    type: double
+  - name: atm_debit_countc1_avg
+    type: double
+  - name: atm_debit_countm0_m1_diff
+    type: double
+  - name: atm_debit_countc0_c1_diff
+    type: double
+  - name: atm_debit_countc0_c1_perc
+    type: double
+  - name: ach_trfr_debit_countc0_avg
+    type: double
+  - name: ach_trfr_debit_countc1_avg
+    type: double
+  - name: ach_trfr_debit_countm0_m1_diff
+    type: double
+  - name: ach_trfr_debit_countc0_c1_diff
+    type: double
+  - name: ach_trfr_debit_countc0_c1_perc
+    type: double
+  - name: inte_trfr_debit_countc0_avg
+    type: double
+  - name: inte_trfr_debit_countc1_avg
+    type: double
+  - name: inte_trfr_debit_countm0_m1_diff
+    type: double
+  - name: inte_trfr_debit_countc0_c1_diff
+    type: double
+  - name: inte_trfr_debit_countc0_c1_perc
+    type: double
+  - name: wire_debit_countc0_avg
+    type: double
+  - name: wire_debit_countc1_avg
+    type: double
+  - name: wire_debit_countm0_m1_diff
+    type: double
+  - name: wire_debit_countc0_c1_diff
+    type: double
+  - name: wire_debit_countc0_c1_perc
+    type: double
+  - name: elec_debit_countc0_avg
+    type: double
+  - name: elec_debit_countc1_avg
+    type: double
+  - name: elec_debit_countm0_m1_diff
+    type: double
+  - name: elec_debit_countc0_c1_diff
+    type: double
+  - name: elec_debit_countc0_c1_perc
+    type: double
+  - name: no_of_products_c0_avg
+    type: double
+  - name: no_of_products_c1_avg
+    type: double
+  - name: no_of_products_m0_m1_diff
+    type: double
+  - name: no_of_products_c0_c1_diff
+    type: double
+  - name: no_of_products_c0_c1_perc
+    type: double
+  - name: rev_c0_avg
+    type: double
+  - name: rev_c1_avg
+    type: double
+  - name: rev_c0_c1_diff
+    type: double
+  - name: rev_c0_c1_perc
+    type: double

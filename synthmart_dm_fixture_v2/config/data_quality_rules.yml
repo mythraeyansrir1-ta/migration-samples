@@ -1,0 +1,17 @@
+# rules used by missing_data_assessment / monitoring.row_count_checks
+not_null:
+  - {table: SYNTH_CORE.core_customer_dim, columns: [cust_id, segment_cd, branch_id]}
+  - {table: SYNTH_CORE.core_account_dim, columns: [acct_id, cust_id, product_cd]}
+  - {table: SYNTH_MART.mart_rm_book, columns: [a_user_id, cust_id, rm_role_cd]}
+unique:
+  - {table: SYNTH_CORE.core_customer_dim, key: [cust_id]}
+  - {table: SYNTH_MART.mart_customer_summary, key: [cust_id, business_date]}
+accepted_values:
+  - {table: SYNTH_STAGE.stg_rm_portfolio, column: rm_role_cd, values: [PRI, TM, SPEC]}
+  - {table: SYNTH_MART.mart_attrition_scores, column: score_band, values: [HIGH, MEDIUM, LOW]}
+ranges:
+  - {table: SYNTH_MART.mart_attrition_scores, column: score, min: 0.0, max: 1.0}
+  - {table: SYNTH_RAW.raw_credit_bureau, column: bureau_score, min: 300, max: 850}
+sentinels:
+  birth_dt: ["1900-01-01", "9999-12-31"]
+  zip5: ["00000", "99999"]

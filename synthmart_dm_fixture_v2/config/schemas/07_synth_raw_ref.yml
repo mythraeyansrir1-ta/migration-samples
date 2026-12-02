@@ -1,0 +1,69 @@
+# Table definitions for SYNTH_RAW_REF. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw_ref
+    location: /data/landing/synth_raw_ref
+tables:
+  - name: ref_retail_cust_h
+    database: synth_raw_ref
+    comment: "Mainframe retail customer reference snapshot"
+    location: /data/landing/synth_raw_ref/ref_retail_cust_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: rr_tax_id, type: "string"}
+      - {name: rr_cust_no, type: "string"}
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: rr_city, type: "string"}
+      - {name: rr_alpha, type: "string"}
+      - {name: rr_accum, type: "string"}
+      - {name: rr_tiebrkr, type: "string"}
+  - name: ref_nonretail_cust_h
+    database: synth_raw_ref
+    comment: "Mainframe non-retail customer reference snapshot"
+    location: /data/landing/synth_raw_ref/ref_nonretail_cust_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: rn_tax_id, type: "string"}
+      - {name: rn_cust_no, type: "string"}
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: rn_city, type: "string"}
+      - {name: rn_alpha, type: "string"}
+      - {name: rn_accum, type: "string"}
+      - {name: rn_tiebrkr, type: "string"}
+  - name: ref_acct_bridge_h
+    database: synth_raw_ref
+    comment: "Mainframe customer-account bridge snapshot"
+    location: /data/landing/synth_raw_ref/ref_acct_bridge_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: rb_prodcode, type: "string"}
+      - {name: rb_acct, type: "string"}
+      - {name: rb_prim_flag, type: "string"}
+      - {name: rb_rel_nbr, type: "string"}
+      - {name: rb_alpha, type: "string"}
+      - {name: rb_accum, type: "string"}
+      - {name: rb_tiebrkr, type: "string"}
+  - name: ref_acct_h
+    database: synth_raw_ref
+    comment: "Mainframe account reference snapshot (ar_unq_id_in_src_sys encrypted)"
+    location: /data/landing/synth_raw_ref/ref_acct_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: ra_acct, type: "string"}
+      - {name: ra_prodcode, type: "string"}
+      - {name: ar_unq_id_in_src_sys, type: "string"}
+      - {name: ra_dt_closed, type: "string"}
+      - {name: ra_type, type: "string"}

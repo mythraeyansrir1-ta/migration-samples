@@ -1,0 +1,70 @@
+# Table definitions for SYNTH_RAW_TM. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw_tm
+    location: /data/landing/synth_raw_tm
+tables:
+  - name: td_master_h
+    database: synth_raw_tm
+    comment: "Time deposit master; month columns are by CALENDAR month"
+    location: /data/landing/synth_raw_tm/td_master_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: tdm_mtype, type: "string"}
+      - {name: tdm_account, type: "string"}
+      - {name: tdm_balcur, type: "decimal(18,2)"}
+      - {name: tdm_nsfitems, type: "decimal(18,2)"}
+      - {name: tdm_nsfretck, type: "decimal(18,2)"}
+      - {name: tdm_odcount, type: "decimal(18,2)"}
+      - {name: tdm_balavg_1, type: "decimal(18,2)"}
+      - {name: tdm_ody_1, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_1, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_1, type: "decimal(18,2)"}
+      - {name: tdm_balavg_2, type: "decimal(18,2)"}
+      - {name: tdm_ody_2, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_2, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_2, type: "decimal(18,2)"}
+      - {name: tdm_balavg_3, type: "decimal(18,2)"}
+      - {name: tdm_ody_3, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_3, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_3, type: "decimal(18,2)"}
+      - {name: tdm_balavg_4, type: "decimal(18,2)"}
+      - {name: tdm_ody_4, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_4, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_4, type: "decimal(18,2)"}
+      - {name: tdm_balavg_5, type: "decimal(18,2)"}
+      - {name: tdm_ody_5, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_5, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_5, type: "decimal(18,2)"}
+      - {name: tdm_balavg_6, type: "decimal(18,2)"}
+      - {name: tdm_ody_6, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_6, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_6, type: "decimal(18,2)"}
+      - {name: tdm_balavg_7, type: "decimal(18,2)"}
+      - {name: tdm_ody_7, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_7, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_7, type: "decimal(18,2)"}
+      - {name: tdm_balavg_8, type: "decimal(18,2)"}
+      - {name: tdm_ody_8, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_8, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_8, type: "decimal(18,2)"}
+      - {name: tdm_balavg_9, type: "decimal(18,2)"}
+      - {name: tdm_ody_9, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_9, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_9, type: "decimal(18,2)"}
+      - {name: tdm_balavg_10, type: "decimal(18,2)"}
+      - {name: tdm_ody_10, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_10, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_10, type: "decimal(18,2)"}
+      - {name: tdm_balavg_11, type: "decimal(18,2)"}
+      - {name: tdm_ody_11, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_11, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_11, type: "decimal(18,2)"}
+      - {name: tdm_balavg_12, type: "decimal(18,2)"}
+      - {name: tdm_ody_12, type: "decimal(18,2)"}
+      - {name: tdm_nsfretcky_12, type: "decimal(18,2)"}
+      - {name: tdm_nsfy_12, type: "decimal(18,2)"}

@@ -1,0 +1,8 @@
+# system integration test, shares the dev cluster but has its own SQL Server database
+data_mart_name: SYNTH_MART
+sql_server_host: sqlsrv-mart-sit.synthcorp.invalid
+sql_server_db: SynthIQ_Sit
+oracle_host: ora-ledger-dev.synthcorp.invalid
+impala_host: impala-dev.synthcorp.invalid
+vault_folder: synthmart/sit
+service_user: svc_synthmart_sit

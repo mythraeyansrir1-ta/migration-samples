@@ -1,0 +1,8 @@
+# partitions to keep per table (used by data_engineering.delete_partitions)
+default_months: 25
+tables:
+  SYNTH_STAGE.stg_daily_balance: {keep_days: 120}
+  SYNTH_STAGE.stg_txn_enriched: {keep_months: 13}
+  SYNTH_CORE.core_daily_balances: {keep_days: 400}
+  SYNTH_MART.mart_shap_explanations: {keep_months: 6}
+  SYNTH_MART.mart_score_history: {keep_months: 36}

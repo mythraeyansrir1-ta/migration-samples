@@ -1,0 +1,12 @@
+# runtime requirements (pyspark comes from the cluster parcel)
+pyspark==2.4.8
+pandas==1.1.5
+numpy==1.19.5
+scipy==1.5.4
+scikit-learn==0.24.2
+joblib==1.0.1
+matplotlib==3.3.4
+PyYAML==5.4.1
+JayDeBeApi==1.2.3
+shap==0.39.0
+whylogs==0.6.2

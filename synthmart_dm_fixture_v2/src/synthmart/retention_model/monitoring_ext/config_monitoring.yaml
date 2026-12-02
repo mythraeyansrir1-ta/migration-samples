@@ -1,0 +1,22 @@
+# External model-monitoring (profiling service) settings for the retention model
+org_id: org-CHANGE_ME
+model_id: model-retention-CHANGE_ME
+reference_model_id: ref-retention-CHANGE_ME
+vault_folder: model_monitor
+api_key_env_variable: WORKBENCH_VAULT_KEY
+endpoint: https://profiling-api.synthcorp.invalid
+group_by_columns: [risk_flag]
+time_column: business_date
+drop_columns: [cust_key, prob0, rawprediction]
+backfill_start: "2025-01-31"
+backfill_end: "2025-06-30"
+upload_batch_rows: 500000
+sources:
+  score:
+    table: synth_mart.cust_retention_scoring
+    type: hive
+    partition_col: business_date
+  reference:
+    table: synth_mart.cust_retention_traindata
+    type: hive
+  # shap: {table: synth_mart.cust_retention_score_shap, type: hive, partition_col: business_date}

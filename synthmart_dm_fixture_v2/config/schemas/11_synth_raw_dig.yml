@@ -1,0 +1,56 @@
+# Table definitions for SYNTH_RAW_DIG. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw_dig
+    location: /data/landing/synth_raw_dig
+tables:
+  - name: digital_daily_h
+    database: synth_raw_dig
+    comment: "Daily digital banking activity per relationship (tin+tb)"
+    location: /data/landing/synth_raw_dig/digital_daily_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: dig_relt_tin, type: "string"}
+      - {name: dig_relt_tb, type: "string"}
+      - {name: dig_mth_cnt_logins_olb, type: "int"}
+      - {name: dig_mth_cnt_logins_mob, type: "int"}
+      - {name: dig_mth_cnt_pymts_olb, type: "int"}
+      - {name: dig_mth_cnt_pymts_mob, type: "int"}
+      - {name: dig_mth_cnt_tfrs_olb, type: "int"}
+      - {name: dig_mth_cnt_tfrs_mob, type: "int"}
+      - {name: dig_mth_cnt_zashpay_tfrs, type: "int"}
+      - {name: dig_mth_cnt_wu_tfrs, type: "int"}
+      - {name: dig_mth_cnt_wu_pymts, type: "int"}
+      - {name: dig_mth_amt_pymts_olb, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_pymts_mob, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_tfrs_olb, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_tfrs_mob, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_zashpay_tfrs, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_wu_tfrs, type: "decimal(18,2)"}
+      - {name: dig_mth_amt_wu_pymts, type: "decimal(18,2)"}
+      - {name: dig_mth30_cnt_logins_olb, type: "int"}
+      - {name: dig_mth30_cnt_logins_mob, type: "int"}
+      - {name: dig_mth30_cnt_pymts_olb, type: "int"}
+      - {name: dig_mth30_cnt_pymts_mob, type: "int"}
+      - {name: dig_mth30_cnt_tfrs_olb, type: "int"}
+      - {name: dig_mth30_cnt_tfrs_mob, type: "int"}
+      - {name: dig_mth30_cnt_zashpay_tfrs, type: "int"}
+      - {name: dig_mth30_cnt_wu_tfrs, type: "int"}
+      - {name: dig_mth30_cnt_wu_pymts, type: "int"}
+      - {name: dig_mth30_amt_pymts_olb, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_pymts_mob, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_tfrs_olb, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_tfrs_mob, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_zashpay_tfrs, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_wu_tfrs, type: "decimal(18,2)"}
+      - {name: dig_mth30_amt_wu_pymts, type: "decimal(18,2)"}
+      - {name: dig_lst_dt_login_olb, type: "timestamp"}
+      - {name: dig_lst_dt_login_mob, type: "timestamp"}
+      - {name: dig_lst_dt_pymt_olb, type: "timestamp"}
+      - {name: dig_lst_dt_pymt_mob, type: "timestamp"}
+      - {name: dig_lst_dt_trfr_olb, type: "timestamp"}
+      - {name: dig_lst_dt_trfr_mob, type: "timestamp"}
+      - {name: dig_lst_dt_pfm, type: "timestamp"}

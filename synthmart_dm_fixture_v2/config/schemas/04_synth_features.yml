@@ -1,0 +1,164 @@
+# Table definitions for SYNTH_FEATURES. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_features
+    location: /warehouse/tablespace/external/hive/synth_features.db
+tables:
+  - name: ftr_credit_monthly
+    database: synth_features
+    comment: "Credit features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_credit_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: bureau_score, type: "smallint"}
+      - {name: utilization_pct, type: "float"}
+      - {name: dpd_max, type: "smallint"}
+      - {name: loan_bal, type: "decimal(18,2)"}
+      - {name: card_bal, type: "decimal(18,2)"}
+      - {name: credit_limit, type: "decimal(18,2)"}
+  - name: ftr_deposit_monthly
+    database: synth_features
+    comment: "Deposit features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_deposit_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: dda_avg_bal, type: "decimal(18,2)"}
+      - {name: sav_avg_bal, type: "decimal(18,2)"}
+      - {name: cd_avg_bal, type: "decimal(18,2)"}
+      - {name: bal_trend_3m, type: "double"}
+      - {name: deposit_cnt, type: "int"}
+      - {name: withdrawal_cnt, type: "int"}
+  - name: ftr_revenue_monthly
+    database: synth_features
+    comment: "Revenue features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_revenue_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: nii_3m, type: "decimal(18,2)"}
+      - {name: fee_3m, type: "decimal(18,2)"}
+      - {name: total_rev_12m, type: "decimal(18,2)"}
+      - {name: rev_rank, type: "int"}
+  - name: ftr_customer_360
+    database: synth_features
+    comment: "Customer 360 wide feature set"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_customer_360
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: segment_cd, type: "string"}
+      - {name: age_yrs, type: "smallint"}
+      - {name: tenure_months, type: "int"}
+      - {name: product_cnt, type: "smallint"}
+      - {name: total_bal, type: "decimal(18,2)"}
+      - {name: total_rev_12m, type: "decimal(18,2)"}
+      - {name: digital_flag, type: "tinyint"}
+      - {name: region_cd, type: "string"}
+  - name: ftr_channel_commercial
+    database: synth_features
+    comment: "Commercial channel features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_channel_commercial
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: branch_visits, type: "int"}
+      - {name: online_sessions, type: "int"}
+      - {name: rm_contacts, type: "int"}
+      - {name: wire_cnt, type: "int"}
+      - {name: ach_cnt, type: "int"}
+      - {name: pref_channel, type: "string"}
+  - name: ftr_channel_consumer
+    database: synth_features
+    comment: "Consumer channel features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_channel_consumer
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: mobile_sessions, type: "int"}
+      - {name: web_sessions, type: "int"}
+      - {name: atm_txn_cnt, type: "int"}
+      - {name: branch_txn_cnt, type: "int"}
+      - {name: call_cnt, type: "int"}
+      - {name: pref_channel, type: "string"}
+  - name: ftr_delta_features
+    database: synth_features
+    comment: "Period-over-period deltas"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_delta_features
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: feature_nm, type: "string"}
+      - {name: curr_val, type: "double"}
+      - {name: prior_val, type: "double"}
+      - {name: delta_abs, type: "double"}
+      - {name: delta_pct, type: "double"}
+  - name: ftr_model_input
+    database: synth_features
+    comment: "Attrition model input"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_model_input
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: segment_cd, type: "string"}
+      - {name: total_bal, type: "decimal(18,2)"}
+      - {name: product_cnt, type: "smallint"}
+      - {name: bureau_score, type: "smallint"}
+      - {name: utilization_pct, type: "float"}
+      - {name: bal_trend_3m, type: "double"}
+      - {name: total_rev_12m, type: "decimal(18,2)"}
+      - {name: digital_flag, type: "tinyint"}
+      - {name: attrition_flag, type: "tinyint"}
+  - name: ftr_txn_behavior
+    database: synth_features
+    comment: "Transaction behaviour features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_txn_behavior
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: avg_txn_amt, type: "double"}
+      - {name: txn_cnt_3m, type: "int"}
+      - {name: max_txn_amt, type: "decimal(18,2)"}
+      - {name: merchant_div_idx, type: "float"}
+  - name: ftr_digital_engagement
+    database: synth_features
+    comment: "Digital engagement features"
+    location: /warehouse/tablespace/external/hive/synth_features.db/ftr_digital_engagement
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: login_days, type: "int"}
+      - {name: mobile_share, type: "float"}
+      - {name: last_login_dt, type: "date"}
+      - {name: engagement_band, type: "string"}

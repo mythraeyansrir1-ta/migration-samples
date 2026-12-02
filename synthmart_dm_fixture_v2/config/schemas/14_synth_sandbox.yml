@@ -1,0 +1,69 @@
+# Table definitions for SYNTH_SANDBOX. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_sandbox
+    location: /tables/SYNTH_SANDBOX
+tables:
+  - name: cust_retention_scoring
+    database: synth_sandbox
+    comment: "FINAL TABLE: monthly customer retention (attrition) scores with model inputs"
+    location: /tables/SYNTH_SANDBOX/cust_retention_scoring
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: cust_key, type: "string"}
+      - {name: rawprediction, type: "string"}
+      - {name: probability, type: "string"}
+      - {name: prediction, type: "double"}
+      - {name: prob0, type: "double"}
+      - {name: prob1, type: "double"}
+      - {name: single_svc_ind, type: "string"}
+      - {name: mob_active_ind, type: "string"}
+      - {name: olb_active_ind, type: "string"}
+      - {name: bill_pay_active_ind, type: "string"}
+      - {name: priority_banking_bus_ind, type: "string"}
+      - {name: dd_dpm_balcur, type: "double"}
+      - {name: rev_1, type: "double"}
+      - {name: rev_2, type: "double"}
+      - {name: rev_3, type: "double"}
+      - {name: rev_4, type: "double"}
+      - {name: rev_5, type: "double"}
+      - {name: rev_6, type: "double"}
+      - {name: ods_tramt0, type: "double"}
+      - {name: ods_tramt1, type: "double"}
+      - {name: ods_tramt2, type: "double"}
+      - {name: ods_tramt3, type: "double"}
+      - {name: ods_tramt4, type: "double"}
+      - {name: ods_tramt5, type: "double"}
+      - {name: dd_ls_dpm_balavg_q3_avg, type: "double"}
+      - {name: dd_ls_dpm_balavg_q2_avg, type: "double"}
+      - {name: dd_ls_dpm_balavg_q1_avg, type: "double"}
+      - {name: dd_ls_dpm_balavg_q0_avg, type: "double"}
+      - {name: ods_trcntc0_avg, type: "double"}
+      - {name: ods_trcntc1_avg, type: "double"}
+      - {name: ods_trcntc0_c1_perc, type: "double"}
+      - {name: no_of_products_c0_avg, type: "double"}
+      - {name: no_of_products_c1_avg, type: "double"}
+      - {name: rev_c0_avg, type: "double"}
+      - {name: rev_c1_avg, type: "double"}
+      - {name: rev_c0_c1_diff, type: "double"}
+      - {name: risk_flag, type: "string"}
+  - name: cust_retention_score_shap
+    database: synth_sandbox
+    comment: "Top-3 SHAP reason codes per scored customer"
+    location: /tables/SYNTH_SANDBOX/cust_retention_score_shap
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: cust_key, type: "string"}
+      - {name: prediction, type: "double"}
+      - {name: probability, type: "double"}
+      - {name: risk_flag, type: "string"}
+      - {name: reason1, type: "string"}
+      - {name: reason2, type: "string"}
+      - {name: reason3, type: "string"}
+      - {name: friendly_reason, type: "string"}

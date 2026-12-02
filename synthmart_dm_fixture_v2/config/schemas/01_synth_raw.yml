@@ -1,0 +1,185 @@
+# Table definitions for SYNTH_RAW. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw
+    location: /data/landing/synth_raw
+tables:
+  - name: raw_customer_master
+    database: synth_raw
+    comment: "Daily customer master extract"
+    location: /data/landing/synth_raw/raw_customer_master
+    stored_as: textfile
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: first_nm, type: "string"}
+      - {name: last_nm, type: "string"}
+      - {name: birth_dt, type: "date"}
+      - {name: segment_cd, type: "string"}
+      - {name: branch_id, type: "string"}
+      - {name: open_dt, type: "date"}
+      - {name: status_cd, type: "string"}
+      - {name: zip5, type: "string"}
+  - name: raw_account_master
+    database: synth_raw
+    comment: "Daily account master extract"
+    location: /data/landing/synth_raw/raw_account_master
+    stored_as: textfile
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: product_cd, type: "string"}
+      - {name: open_dt, type: "date"}
+      - {name: close_dt, type: "date"}
+      - {name: acct_status, type: "string"}
+      - {name: branch_id, type: "string"}
+      - {name: currency_cd, type: "string"}
+  - name: raw_deposit_txn
+    database: synth_raw
+    comment: "Deposit transactions"
+    location: /data/landing/synth_raw/raw_deposit_txn
+    stored_as: avro
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: txn_id, type: "string"}
+      - {name: acct_id, type: "string"}
+      - {name: txn_ts, type: "timestamp"}
+      - {name: txn_amt, type: "decimal(18,2)"}
+      - {name: txn_type_cd, type: "string"}
+      - {name: channel_cd, type: "string"}
+      - {name: merchant_cat, type: "string"}
+  - name: raw_loan_txn
+    database: synth_raw
+    comment: "Loan transactions"
+    location: /data/landing/synth_raw/raw_loan_txn
+    stored_as: avro
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: txn_id, type: "string"}
+      - {name: acct_id, type: "string"}
+      - {name: txn_ts, type: "timestamp"}
+      - {name: principal_amt, type: "decimal(18,2)"}
+      - {name: interest_amt, type: "decimal(18,2)"}
+      - {name: txn_type_cd, type: "string"}
+  - name: raw_card_txn
+    database: synth_raw
+    comment: "Card transactions"
+    location: /data/landing/synth_raw/raw_card_txn
+    stored_as: avro
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: txn_id, type: "string"}
+      - {name: acct_id, type: "string"}
+      - {name: txn_ts, type: "timestamp"}
+      - {name: txn_amt, type: "decimal(18,2)"}
+      - {name: mcc_cd, type: "string"}
+      - {name: channel_cd, type: "string"}
+  - name: raw_branch_ref
+    database: synth_raw
+    comment: "Branch reference"
+    location: /data/landing/synth_raw/raw_branch_ref
+    stored_as: textfile
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: branch_id, type: "string"}
+      - {name: branch_nm, type: "string"}
+      - {name: region_cd, type: "string"}
+      - {name: market_cd, type: "string"}
+      - {name: open_dt, type: "date"}
+      - {name: sq_ft, type: "int"}
+  - name: raw_product_ref
+    database: synth_raw
+    comment: "Product reference"
+    location: /data/landing/synth_raw/raw_product_ref
+    stored_as: textfile
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: product_cd, type: "string"}
+      - {name: product_nm, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: line_of_business, type: "string"}
+      - {name: is_active, type: "tinyint"}
+  - name: raw_channel_events
+    database: synth_raw
+    comment: "Digital and branch channel events"
+    location: /data/landing/synth_raw/raw_channel_events
+    stored_as: json
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: event_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: event_ts, type: "timestamp"}
+      - {name: channel_cd, type: "string"}
+      - {name: event_type, type: "string"}
+      - {name: device_type, type: "string"}
+      - {name: session_id, type: "string"}
+  - name: raw_rm_assignment
+    database: synth_raw
+    comment: "Relationship manager assignment"
+    location: /data/landing/synth_raw/raw_rm_assignment
+    stored_as: textfile
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: a_user_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: rm_role_cd, type: "string"}
+      - {name: assign_start_dt, type: "date"}
+      - {name: assign_end_dt, type: "date"}
+  - name: raw_credit_bureau
+    database: synth_raw
+    comment: "Monthly bureau attributes"
+    location: /data/landing/synth_raw/raw_credit_bureau
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: bureau_score, type: "smallint"}
+      - {name: score_dt, type: "date"}
+      - {name: delinquency_cnt, type: "tinyint"}
+      - {name: utilization_pct, type: "float"}
+      - {name: inquiries_6m, type: "tinyint"}
+  - name: raw_gl_balances
+    database: synth_raw
+    comment: "General ledger balances"
+    location: /data/landing/synth_raw/raw_gl_balances
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: gl_acct_cd, type: "string"}
+      - {name: branch_id, type: "string"}
+      - {name: business_date, type: "date"}
+      - {name: gl_balance, type: "decimal(20,2)"}
+      - {name: currency_cd, type: "string"}
+  - name: raw_business_calendar
+    database: synth_raw
+    comment: "Business calendar"
+    location: /data/landing/synth_raw/raw_business_calendar
+    stored_as: textfile
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: cal_date, type: "date"}
+      - {name: is_business_day, type: "tinyint"}
+      - {name: fiscal_month, type: "string"}
+      - {name: fiscal_qtr, type: "string"}

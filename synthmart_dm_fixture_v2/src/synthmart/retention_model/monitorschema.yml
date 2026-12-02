@@ -1,0 +1,30 @@
+# Sources for model_monitoring.py (lakeio.IO.set_data_config)
+sources:
+  new_data:
+    table: synth_mart.cust_retention_scoring
+    type: hive
+    partition_col: business_date
+    columns: [single_svc_ind, mob_active_ind, olb_active_ind, bill_pay_active_ind, priority_banking_bus_ind,
+              dd_dpm_balcur, rev_1, rev_2, rev_3, rev_4, rev_5, rev_6,
+              ods_tramt0, ods_tramt1, ods_tramt2, ods_tramt3, ods_tramt4, ods_tramt5,
+              dd_ls_dpm_balavg_q3_avg, dd_ls_dpm_balavg_q2_avg, dd_ls_dpm_balavg_q1_avg, dd_ls_dpm_balavg_q0_avg,
+              ods_trcntc0_avg, ods_trcntc1_avg, ods_trcntc0_c1_perc, no_of_products_c0_avg, no_of_products_c1_avg,
+              rev_c0_avg, rev_c1_avg, rev_c0_c1_diff, business_date]
+  ref_data:
+    table: synth_mart. cust_retention_traindata
+    type: hive
+    columns: [single_svc_ind, mob_active_ind, olb_active_ind, bill_pay_active_ind, priority_banking_bus_ind,
+              dd_dpm_balcur, rev_1, rev_2, rev_3, rev_4, rev_5, rev_6,
+              ods_tramt0, ods_tramt1, ods_tramt2, ods_tramt3, ods_tramt4, ods_tramt5,
+              dd_ls_dpm_balavg_q3_avg, dd_ls_dpm_balavg_q2_avg, dd_ls_dpm_balavg_q1_avg, dd_ls_dpm_balavg_q0_avg,
+              ods_trcntc0_avg, ods_trcntc1_avg, ods_trcntc0_c1_perc, no_of_products_c0_avg, no_of_products_c1_avg,
+              rev_c0_avg, rev_c1_avg, rev_c0_c1_diff]
+email:
+  smtp_host: smtp-relay.synthcorp.invalid
+  smtp_port: 25
+  sender: retention-model-monitor@synthcorp.invalid
+  primary_recipient: retention-analytics@synthcorp.invalid
+  bcc_recipients: [model-risk@synthcorp.invalid, data-science-oncall@synthcorp.invalid]
+thresholds:
+  ks_pvalue: 0.05
+  psi: 0.25

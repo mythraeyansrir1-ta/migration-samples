@@ -1,0 +1,87 @@
+# Table definitions for SYNTH_AUDIT. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_audit
+    location: /warehouse/tablespace/managed/hive/synth_audit.db
+tables:
+  - name: aud_job_runs
+    database: synth_audit
+    comment: "Job run log"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_job_runs
+    stored_as: parquet
+    external: 'false'
+    partitions: []
+    fields:
+      - {name: job_nm, type: "string"}
+      - {name: run_id, type: "string"}
+      - {name: start_ts, type: "timestamp"}
+      - {name: end_ts, type: "timestamp"}
+      - {name: status_cd, type: "string"}
+      - {name: row_cnt, type: "bigint"}
+      - {name: business_date, type: "string"}
+  - name: aud_row_counts
+    database: synth_audit
+    comment: "Row counts per table and date"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_row_counts
+    stored_as: parquet
+    external: 'false'
+    partitions: []
+    fields:
+      - {name: table_nm, type: "string"}
+      - {name: business_date, type: "string"}
+      - {name: row_cnt, type: "bigint"}
+      - {name: check_ts, type: "timestamp"}
+  - name: aud_model_metrics
+    database: synth_audit
+    comment: "Model performance metrics"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_model_metrics
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: run_date, type: string}
+    fields:
+      - {name: model_nm, type: "string"}
+      - {name: model_version, type: "string"}
+      - {name: metric_nm, type: "string"}
+      - {name: metric_val, type: "double"}
+  - name: aud_psi_csi
+    database: synth_audit
+    comment: "PSI and CSI"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_psi_csi
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: model_nm, type: "string"}
+      - {name: feature_nm, type: "string"}
+      - {name: psi_val, type: "double"}
+      - {name: csi_val, type: "double"}
+      - {name: bin_cnt, type: "tinyint"}
+  - name: aud_reconciliation
+    database: synth_audit
+    comment: "Source/target reconciliation"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_reconciliation
+    stored_as: parquet
+    external: 'false'
+    partitions: []
+    fields:
+      - {name: table_nm, type: "string"}
+      - {name: business_date, type: "string"}
+      - {name: src_cnt, type: "bigint"}
+      - {name: tgt_cnt, type: "bigint"}
+      - {name: src_sum, type: "decimal(22,2)"}
+      - {name: tgt_sum, type: "decimal(22,2)"}
+      - {name: is_match, type: "tinyint"}
+  - name: aud_drift_profiles
+    database: synth_audit
+    comment: "whylogs-style drift profiles"
+    location: /warehouse/tablespace/managed/hive/synth_audit.db/aud_drift_profiles
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: run_date, type: string}
+    fields:
+      - {name: model_nm, type: "string"}
+      - {name: feature_nm, type: "string"}
+      - {name: profile_json, type: "string"}

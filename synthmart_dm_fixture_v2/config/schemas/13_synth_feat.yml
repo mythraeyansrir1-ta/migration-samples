@@ -1,0 +1,106 @@
+# Table definitions for SYNTH_FEAT. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_feat
+    location: /warehouse/tablespace/external/hive/synth_feat.db
+tables:
+  - name: call_reason_lookup
+    database: synth_feat
+    comment: "Call reason lookup"
+    location: /warehouse/tablespace/external/hive/synth_feat.db/call_reason_lookup
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: description, type: "string"}
+      - {name: id, type: "bigint"}
+  - name: deposit_txn
+    database: synth_feat
+    comment: "Deposit transactions. VERY LARGE: ~48 billion rows (~1 TB compressed), partitioned by txn_month"
+    location: /warehouse/tablespace/external/hive/synth_feat.db/deposit_txn
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: txn_month, type: string}
+    fields:
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: ods_trdatetime, type: "timestamp"}
+      - {name: ods_tramt, type: "decimal(18,2)"}
+      - {name: ods_trcnt, type: "int"}
+      - {name: card_purchase_debit, type: "decimal(18,2)"}
+      - {name: pin_purchase_debit, type: "decimal(18,2)"}
+      - {name: card_credit, type: "decimal(18,2)"}
+      - {name: card_purchase_debit_count, type: "int"}
+      - {name: pin_purchase_debit_count, type: "int"}
+      - {name: card_credit_count, type: "int"}
+      - {name: ach_credit, type: "decimal(18,2)"}
+      - {name: ach_debit, type: "decimal(18,2)"}
+      - {name: ach_credit_count, type: "int"}
+      - {name: ach_debit_count, type: "int"}
+      - {name: teller_credit, type: "decimal(18,2)"}
+      - {name: teller_debit, type: "decimal(18,2)"}
+      - {name: teller_credit_count, type: "int"}
+      - {name: teller_debit_count, type: "int"}
+      - {name: zelle_credit, type: "decimal(18,2)"}
+      - {name: zelle_debit, type: "decimal(18,2)"}
+      - {name: zelle_credit_count, type: "int"}
+      - {name: zelle_debit_count, type: "int"}
+      - {name: atm_credit, type: "decimal(18,2)"}
+      - {name: atm_debit, type: "decimal(18,2)"}
+      - {name: atm_credit_count, type: "int"}
+      - {name: atm_debit_count, type: "int"}
+      - {name: ach_trfr_credit, type: "decimal(18,2)"}
+      - {name: ach_trfr_debit, type: "decimal(18,2)"}
+      - {name: ach_trfr_credit_count, type: "int"}
+      - {name: ach_trfr_debit_count, type: "int"}
+      - {name: inte_trfr_credit, type: "decimal(18,2)"}
+      - {name: inte_trfr_debit, type: "decimal(18,2)"}
+      - {name: inte_trfr_credit_count, type: "int"}
+      - {name: inte_trfr_debit_count, type: "int"}
+      - {name: wire_credit, type: "decimal(18,2)"}
+      - {name: wire_debit, type: "decimal(18,2)"}
+      - {name: wire_credit_count, type: "int"}
+      - {name: wire_debit_count, type: "int"}
+      - {name: elec_credit, type: "decimal(18,2)"}
+      - {name: elec_debit, type: "decimal(18,2)"}
+      - {name: elec_credit_count, type: "int"}
+      - {name: elec_debit_count, type: "int"}
+  - name: account_revenue
+    database: synth_feat
+    comment: "Hive copy of SYNTH_MDM.account_fact_profit for the requested dates"
+    location: /warehouse/tablespace/external/hive/synth_feat.db/account_revenue
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: ar_id, type: "string"}
+      - {name: revenue_amount, type: "decimal(18,2)"}
+      - {name: deposit_fee_amount, type: "decimal(18,2)"}
+      - {name: loan_fee_amount, type: "decimal(18,2)"}
+      - {name: card_fee_amount, type: "decimal(18,2)"}
+      - {name: service_charge_amount, type: "decimal(18,2)"}
+      - {name: overdraft_fee_amount, type: "decimal(18,2)"}
+      - {name: nsf_fee_amount, type: "decimal(18,2)"}
+      - {name: wire_fee_amount, type: "decimal(18,2)"}
+      - {name: atm_fee_amount, type: "decimal(18,2)"}
+      - {name: interchange_amount, type: "decimal(18,2)"}
+      - {name: net_interest_income_amount, type: "decimal(18,2)"}
+      - {name: interest_income_amount, type: "decimal(18,2)"}
+      - {name: interest_expense_amount, type: "decimal(18,2)"}
+      - {name: ftp_credit_amount, type: "decimal(18,2)"}
+      - {name: ftp_charge_amount, type: "decimal(18,2)"}
+      - {name: provision_amount, type: "decimal(18,2)"}
+      - {name: charge_off_amount, type: "decimal(18,2)"}
+      - {name: recovery_amount, type: "decimal(18,2)"}
+      - {name: direct_expense_amount, type: "decimal(18,2)"}
+      - {name: indirect_expense_amount, type: "decimal(18,2)"}
+      - {name: allocated_overhead_amount, type: "decimal(18,2)"}
+      - {name: capital_charge_amount, type: "decimal(18,2)"}
+      - {name: tax_amount, type: "decimal(18,2)"}
+      - {name: other_income_amount, type: "decimal(18,2)"}
+      - {name: other_expense_amount, type: "decimal(18,2)"}
+      - {name: fee_waiver_amount, type: "decimal(18,2)"}
+      - {name: rebate_amount, type: "decimal(18,2)"}
+      - {name: gross_profit_amount, type: "decimal(18,2)"}
+      - {name: net_profit_amount, type: "decimal(18,2)"}

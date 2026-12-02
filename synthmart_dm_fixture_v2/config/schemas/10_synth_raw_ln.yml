@@ -1,0 +1,29 @@
+# Table definitions for SYNTH_RAW_LN. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw_ln
+    location: /data/landing/synth_raw_ln
+tables:
+  - name: loan_master_h
+    database: synth_raw_ln
+    comment: "Installment loan master (unq_id_in_src_sys encrypted)"
+    location: /data/landing/synth_raw_ln/loan_master_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: unq_id_in_src_sys, type: "string"}
+      - {name: cur_ln_bal_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_1_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_2_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_3_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_4_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_5_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_6_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_7_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_8_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_9_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_10_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_11_ixr, type: "decimal(18,2)"}
+      - {name: out_prn_bal_12_ixr, type: "decimal(18,2)"}

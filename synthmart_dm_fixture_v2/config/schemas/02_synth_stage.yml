@@ -1,0 +1,153 @@
+# Table definitions for SYNTH_STAGE. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_stage
+    location: /warehouse/tablespace/managed/hive/synth_stage.db
+tables:
+  - name: stg_customer
+    database: synth_stage
+    comment: "Cleansed customer"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_customer
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: full_nm, type: "string"}
+      - {name: age_yrs, type: "smallint"}
+      - {name: segment_cd, type: "string"}
+      - {name: branch_id, type: "string"}
+      - {name: tenure_months, type: "int"}
+      - {name: status_cd, type: "string"}
+      - {name: zip5, type: "string"}
+  - name: stg_account
+    database: synth_stage
+    comment: "Cleansed account with product family"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_account
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: load_date, type: string}
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: product_cd, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: open_dt, type: "date"}
+      - {name: close_dt, type: "date"}
+      - {name: is_open, type: "tinyint"}
+      - {name: branch_id, type: "string"}
+  - name: stg_daily_balance
+    database: synth_stage
+    comment: "Account end-of-day balance"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_daily_balance
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: ledger_bal, type: "decimal(18,2)"}
+      - {name: avail_bal, type: "decimal(18,2)"}
+      - {name: product_family, type: "string"}
+  - name: stg_txn_enriched
+    database: synth_stage
+    comment: "Unified transactions (deposit, loan, card)"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_txn_enriched
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: txn_month, type: string}
+    fields:
+      - {name: txn_id, type: "string"}
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: txn_ts, type: "timestamp"}
+      - {name: txn_amt, type: "decimal(18,2)"}
+      - {name: txn_type_cd, type: "string"}
+      - {name: channel_cd, type: "string"}
+      - {name: source_sys, type: "string"}
+  - name: stg_loan_position
+    database: synth_stage
+    comment: "Loan positions"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_loan_position
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: principal_bal, type: "decimal(18,2)"}
+      - {name: rate_pct, type: "float"}
+      - {name: days_past_due, type: "smallint"}
+  - name: stg_card_position
+    database: synth_stage
+    comment: "Card positions"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_card_position
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: card_bal, type: "decimal(18,2)"}
+      - {name: credit_limit, type: "decimal(18,2)"}
+      - {name: utilization_pct, type: "float"}
+  - name: stg_channel_events
+    database: synth_stage
+    comment: "Channel events, deduplicated"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_channel_events
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: event_date, type: string}
+    fields:
+      - {name: event_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: event_ts, type: "timestamp"}
+      - {name: channel_cd, type: "string"}
+      - {name: event_type, type: "string"}
+      - {name: device_type, type: "string"}
+  - name: stg_product_holdings
+    database: synth_stage
+    comment: "Product holdings snapshot"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_product_holdings
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: snapshot_month, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: product_cd, type: "string"}
+      - {name: acct_cnt, type: "int"}
+      - {name: first_open_dt, type: "date"}
+  - name: stg_rm_portfolio
+    database: synth_stage
+    comment: "RM portfolio snapshot"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_rm_portfolio
+    stored_as: parquet
+    external: 'false'
+    partitions:
+      - {name: snapshot_month, type: string}
+    fields:
+      - {name: a_user_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: rm_role_cd, type: "string"}
+      - {name: is_primary, type: "tinyint"}
+  - name: stg_business_calendar
+    database: synth_stage
+    comment: "Business calendar with prior business date"
+    location: /warehouse/tablespace/managed/hive/synth_stage.db/stg_business_calendar
+    stored_as: parquet
+    external: 'false'
+    partitions: []
+    fields:
+      - {name: cal_date, type: "date"}
+      - {name: is_business_day, type: "tinyint"}
+      - {name: prior_business_date, type: "date"}
+      - {name: fiscal_month, type: "string"}

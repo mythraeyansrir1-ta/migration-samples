@@ -1,0 +1,32 @@
+Feature,TEXT
+DD_dpm_balcur_shap,RECENT DEPOSIT BALANCES
+DD_ls_dpm_balavg_Q0_avg_shap,RECENT DEPOSIT BALANCES
+DD_ls_dpm_balavg_Q1_avg_shap,DEPOSIT BALANCE TREND
+DD_ls_dpm_balavg_Q2_avg_shap,DEPOSIT BALANCE TREND
+DD_ls_dpm_balavg_Q3_avg_shap,DEPOSIT BALANCE TREND
+rev_1_shap,HISTORICAL REVENUE
+rev_2_shap,HISTORICAL REVENUE
+rev_3_shap,HISTORICAL REVENUE
+rev_4_shap,RECENT REVENUE
+rev_5_shap,RECENT REVENUE
+rev_6_shap,RECENT REVENUE
+rev_C0_avg_shap,RECENT REVENUE
+rev_C1_avg_shap,HISTORICAL REVENUE
+rev_C0_C1_diff_shap,CHANGE IN REVENUE
+ods_tramt0_shap,TRANSACTION AMOUNTS
+ods_tramt1_shap,TRANSACTION AMOUNTS
+ods_tramt2_shap,TRANSACTION AMOUNTS
+ods_tramt3_shap,TRANSACTION AMOUNTS
+ods_tramt4_shap,TRANSACTION AMOUNTS
+ods_tramt5_shap,TRANSACTION AMOUNTS
+ods_trcntC0_avg_shap,TRANSACTION ACTIVITY
+ods_trcntC1_avg_shap,TRANSACTION ACTIVITY
+ods_trcntC0_C1_perc_shap,CHANGE IN TRANSACTION ACTIVITY
+no_of_products_C0_avg_shap,"FEWER PRODUCTS, PRODUCT CLOSURES"
+no_of_products_C1_avg_shap,"FEWER PRODUCTS, PRODUCT CLOSURES"
+single_svc_ind_shap,SINGLE SERVICE RELATIONSHIP
+priority_banking_bus_ind_shap,SINGLE SERVICE RELATIONSHIP
+mob_active_ind_shap,DIGITAL ENGAGEMENT
+olb_active_ind_shap,DIGITAL ENGAGEMENT
+bill_pay_active_ind_shap,DIGITAL ENGAGEMENT
+TD_dpm_balcur_shap,RECENT DEPOSIT BALANCES

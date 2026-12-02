@@ -1,0 +1,337 @@
+# Table definitions for SYNTH_CORE. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_core
+    location: /warehouse/tablespace/external/hive/synth_core.db
+tables:
+  - name: core_customer_dim
+    database: synth_core
+    comment: "Customer dimension (SCD1)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_customer_dim
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: full_nm, type: "string"}
+      - {name: segment_cd, type: "string"}
+      - {name: branch_id, type: "string"}
+      - {name: region_cd, type: "string"}
+      - {name: age_yrs, type: "smallint"}
+      - {name: tenure_months, type: "int"}
+      - {name: household_id, type: "string"}
+      - {name: is_active, type: "tinyint"}
+  - name: core_account_dim
+    database: synth_core
+    comment: "Account dimension"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_account_dim
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: acct_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: product_cd, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: line_of_business, type: "string"}
+      - {name: open_dt, type: "date"}
+      - {name: close_dt, type: "date"}
+      - {name: is_open, type: "tinyint"}
+  - name: core_daily_balances
+    database: synth_core
+    comment: "Daily balances with MTD average"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_daily_balances
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: business_date, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: acct_id, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: ledger_bal, type: "decimal(18,2)"}
+      - {name: avail_bal, type: "decimal(18,2)"}
+      - {name: avg_bal_mtd, type: "decimal(18,2)"}
+  - name: core_monthly_balances
+    database: synth_core
+    comment: "Monthly balance rollup"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_monthly_balances
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: month_end_dt, type: "date"}
+      - {name: avg_bal, type: "decimal(18,2)"}
+      - {name: end_bal, type: "decimal(18,2)"}
+      - {name: max_bal, type: "decimal(18,2)"}
+      - {name: min_bal, type: "decimal(18,2)"}
+  - name: core_txn_monthly
+    database: synth_core
+    comment: "Monthly transaction rollup"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_txn_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: channel_cd, type: "string"}
+      - {name: txn_cnt, type: "int"}
+      - {name: txn_amt, type: "decimal(18,2)"}
+      - {name: debit_cnt, type: "int"}
+      - {name: credit_cnt, type: "int"}
+  - name: core_product_holdings
+    database: synth_core
+    comment: "Monthly product holdings"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_product_holdings
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: acct_cnt, type: "smallint"}
+      - {name: holding_flag, type: "tinyint"}
+      - {name: tenure_months, type: "int"}
+  - name: core_household
+    database: synth_core
+    comment: "Household membership"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_household
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: household_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: hh_role_cd, type: "string"}
+      - {name: hh_size, type: "tinyint"}
+  - name: core_branch_dim
+    database: synth_core
+    comment: "Branch dimension"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_branch_dim
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: branch_id, type: "string"}
+      - {name: branch_nm, type: "string"}
+      - {name: region_cd, type: "string"}
+      - {name: market_cd, type: "string"}
+  - name: core_revenue_monthly
+    database: synth_core
+    comment: "Monthly revenue by product family"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_revenue_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: product_family, type: "string"}
+      - {name: nii_amt, type: "decimal(18,2)"}
+      - {name: fee_amt, type: "decimal(18,2)"}
+      - {name: total_rev, type: "decimal(18,2)"}
+  - name: core_channel_usage_monthly
+    database: synth_core
+    comment: "Monthly channel usage"
+    location: /warehouse/tablespace/external/hive/synth_core.db/core_channel_usage_monthly
+    stored_as: parquet
+    external: 'true'
+    partitions:
+      - {name: period, type: string}
+    fields:
+      - {name: cust_id, type: "string"}
+      - {name: channel_cd, type: "string"}
+      - {name: session_cnt, type: "int"}
+      - {name: txn_cnt, type: "int"}
+      - {name: last_event_ts, type: "timestamp"}
+  - name: customer
+    database: synth_core
+    comment: "Customer master, one row per cust_key/cust_seq (Hive)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/customer
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: cust_key, type: "string"}
+      - {name: cust_seq, type: "string"}
+      - {name: cust_name, type: "string"}
+      - {name: close_dt, type: "string"}
+      - {name: web_banking_nbr, type: "string"}
+      - {name: household_id, type: "string"}
+      - {name: cust_type, type: "string"}
+      - {name: tax_id, type: "string"}
+      - {name: cust_id, type: "string"}
+      - {name: private_wlth_ind, type: "string"}
+      - {name: charge_off_ind, type: "string"}
+      - {name: priority_bnk_ind, type: "string"}
+      - {name: valid_email_ind, type: "string"}
+      - {name: valid_prim_phone_ind, type: "string"}
+      - {name: first_acct_open_dt, type: "string"}
+      - {name: pwm_code, type: "string"}
+      - {name: priority_banking_bus_ind, type: "string"}
+      - {name: ccsi_current_ind, type: "string"}
+      - {name: cust_tiebreaker, type: "string"}
+      - {name: create_business_dt, type: "string"}
+  - name: customer_account
+    database: synth_core
+    comment: "Customer-to-account bridge (Hive)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/customer_account
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: cust_key, type: "string"}
+      - {name: cust_seq, type: "string"}
+      - {name: ar_id, type: "string"}
+      - {name: acct_holder_ind, type: "string"}
+      - {name: prim_cust_ind, type: "string"}
+  - name: account
+    database: synth_core
+    comment: "Account master (Hive)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/account
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: ar_id, type: "string"}
+      - {name: close_dt, type: "string"}
+      - {name: closed_ind, type: "string"}
+      - {name: product_cd, type: "string"}
+      - {name: business_segment_cd, type: "string"}
+      - {name: open_dt, type: "string"}
+      - {name: closed_to_post_type_cd, type: "string"}
+  - name: product_hier
+    database: synth_core
+    comment: "Product hierarchy, small; broadcast joined (Hive)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/product_hier
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: product_cd, type: "string"}
+      - {name: core_product_class_desc, type: "string"}
+      - {name: current_product_ind, type: "string"}
+  - name: customer_demograph
+    database: synth_core
+    comment: "Customer demographic segment codes"
+    location: /warehouse/tablespace/external/hive/synth_core.db/customer_demograph
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: cust_seq, type: "string"}
+      - {name: cust_key, type: "string"}
+      - {name: segment_ne, type: "string"}
+      - {name: spending_velocity, type: "double"}
+  - name: segment_codes
+    database: synth_core
+    comment: "Segment code lookup"
+    location: /warehouse/tablespace/external/hive/synth_core.db/segment_codes
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: segment_code, type: "string"}
+      - {name: lifestage, type: "string"}
+      - {name: affluence, type: "string"}
+  - name: merchant_services
+    database: synth_core
+    comment: "Merchant services relationships by tax id"
+    location: /warehouse/tablespace/external/hive/synth_core.db/merchant_services
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: tax_id, type: "string"}
+      - {name: date_open, type: "string"}
+      - {name: last_deposit_date, type: "string"}
+      - {name: current_ind, type: "string"}
+  - name: customer_monthly_snapshot
+    database: synth_core
+    comment: "Monthly customer snapshot stored in Kudu (impala::synth_core.customer_monthly_snapshot)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/customer_monthly_snapshot
+    stored_as: kudu
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: business_dt, type: "string"}
+      - {name: priority_bnk_ind, type: "string"}
+      - {name: wlth_mgmt_ind, type: "string"}
+      - {name: pcs_pwm_cust_ind, type: "string"}
+      - {name: vcc_active_ind, type: "string"}
+      - {name: quality_checking_ind, type: "string"}
+      - {name: private_wlth_mgmt_ind, type: "string"}
+      - {name: managed_cust_ind, type: "string"}
+      - {name: rrr_elig_ind, type: "string"}
+      - {name: rrr_activated_ind, type: "string"}
+      - {name: email_contactability_ind, type: "string"}
+      - {name: phone_contactability_ind, type: "string"}
+      - {name: mail_contactability_ind, type: "string"}
+      - {name: footprint_ind, type: "string"}
+      - {name: vcc_pix_ind, type: "string"}
+      - {name: cc_pix_ind, type: "string"}
+      - {name: mob_active_ind, type: "string"}
+      - {name: olb_active_ind, type: "string"}
+      - {name: bill_pay_active_ind, type: "string"}
+      - {name: pfm_active_ind, type: "string"}
+      - {name: direct_deposit_ind, type: "string"}
+      - {name: od_protection_ind, type: "string"}
+      - {name: estmt_ind, type: "string"}
+      - {name: insurance_ind, type: "string"}
+      - {name: single_svc_ind, type: "string"}
+      - {name: sd_acct_ind, type: "string"}
+      - {name: psycle_ne_ind, type: "string"}
+      - {name: priority_banking_bus_ind, type: "string"}
+      - {name: rdc_active_ind, type: "string"}
+      - {name: lockit_active_ind, type: "string"}
+      - {name: cust_type, type: "string"}
+      - {name: lifestyle_segment, type: "string"}
+      - {name: value_segment, type: "string"}
+      - {name: income, type: "double"}
+      - {name: orig_cust_key, type: "string"}
+      - {name: orig_cust_seq, type: "string"}
+      - {name: cust_tiebreaker, type: "string"}
+  - name: account_fact_profit
+    database: synth_core
+    comment: "Monthly account profitability fact. VERY LARGE: ~31 billion rows (one row per account per month since 2012)"
+    location: /warehouse/tablespace/external/hive/synth_core.db/account_fact_profit
+    stored_as: parquet
+    external: 'true'
+    partitions: []
+    fields:
+      - {name: ar_id, type: "string"}
+      - {name: business_date, type: "string"}
+      - {name: revenue_amount, type: "decimal(18,2)"}
+      - {name: deposit_fee_amount, type: "decimal(18,2)"}
+      - {name: loan_fee_amount, type: "decimal(18,2)"}
+      - {name: card_fee_amount, type: "decimal(18,2)"}
+      - {name: service_charge_amount, type: "decimal(18,2)"}
+      - {name: overdraft_fee_amount, type: "decimal(18,2)"}
+      - {name: nsf_fee_amount, type: "decimal(18,2)"}
+      - {name: wire_fee_amount, type: "decimal(18,2)"}
+      - {name: atm_fee_amount, type: "decimal(18,2)"}
+      - {name: interchange_amount, type: "decimal(18,2)"}
+      - {name: net_interest_income_amount, type: "decimal(18,2)"}
+      - {name: interest_income_amount, type: "decimal(18,2)"}
+      - {name: interest_expense_amount, type: "decimal(18,2)"}
+      - {name: ftp_credit_amount, type: "decimal(18,2)"}
+      - {name: ftp_charge_amount, type: "decimal(18,2)"}
+      - {name: provision_amount, type: "decimal(18,2)"}
+      - {name: charge_off_amount, type: "decimal(18,2)"}
+      - {name: recovery_amount, type: "decimal(18,2)"}
+      - {name: direct_expense_amount, type: "decimal(18,2)"}
+      - {name: indirect_expense_amount, type: "decimal(18,2)"}
+      - {name: allocated_overhead_amount, type: "decimal(18,2)"}
+      - {name: capital_charge_amount, type: "decimal(18,2)"}
+      - {name: tax_amount, type: "decimal(18,2)"}
+      - {name: other_income_amount, type: "decimal(18,2)"}
+      - {name: other_expense_amount, type: "decimal(18,2)"}
+      - {name: fee_waiver_amount, type: "decimal(18,2)"}
+      - {name: rebate_amount, type: "decimal(18,2)"}
+      - {name: gross_profit_amount, type: "decimal(18,2)"}
+      - {name: net_profit_amount, type: "decimal(18,2)"}

@@ -1,0 +1,31 @@
+# Table definitions for SYNTH_RAW_CC. Generated from synthetic_table_catalog.csv; fully synthetic.
+# Applied with hive_apply.apply_hive(get_schema(<pkg>, '<this file>'), env).
+databases:
+  - name: synth_raw_cc
+    location: /data/landing/synth_raw_cc
+tables:
+  - name: call_master_h
+    database: synth_raw_cc
+    comment: "Contact-center call header"
+    location: /data/landing/synth_raw_cc/call_master_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: id, type: "bigint"}
+      - {name: cust_key, type: "string"}
+      - {name: updatedon, type: "string"}
+  - name: call_reason_h
+    database: synth_raw_cc
+    comment: "Contact-center call reasons"
+    location: /data/landing/synth_raw_cc/call_reason_h
+    stored_as: orc
+    external: 'true'
+    partitions:
+      - {name: ods_business_dt, type: string}
+    fields:
+      - {name: callmasterid, type: "bigint"}
+      - {name: callcategory, type: "string"}
+      - {name: callreason, type: "string"}
+      - {name: updatedon, type: "string"}
