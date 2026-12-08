@@ -1,0 +1,28 @@
+$ /home/bhupendra/mig/cloudera_store/.t2-spark-venv/bin/python /home/bhupendra/m2m-acc/clones/lite-assessment/claude-cld2snpAPI-cliTool/cld2snp/t2local/runners/cld2snp_t2_spark.py setup /tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/source_spec.json
+26/12/08 12:36:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 12:36:51 WARN ObjectStore: Version information not found in metastore. hive.metastore.schema.verification is not enabled so recording the schema version 1.2.0
+26/12/08 12:36:52 WARN ObjectStore: Failed to get database default, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database global_temp, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_stage, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_stage, returning NoSuchObjectException
+26/12/08 12:36:53 WARN ObjectStore: Failed to get database synth_stage, returning NoSuchObjectException
+26/12/08 12:36:53 WARN HiveMetaStore: Location: file:/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/source/warehouse/synth_raw.db/inventory_snapshot_raw specified for non-external table:inventory_snapshot_raw
+[Stage 0:>                                                          (0 + 0) / 2][Stage 0:>                                                          (0 + 2) / 2]SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+                                                                                26/12/08 12:37:01 WARN log: Updating partition stats fast for: inventory_snapshot_raw
+26/12/08 12:37:01 WARN log: Updated size to 3455
+26/12/08 12:37:01 WARN log: Updating partition stats fast for: inventory_snapshot_raw
+26/12/08 12:37:01 WARN log: Updated size to 5050
+26/12/08 12:37:01 WARN log: Updating partition stats fast for: inventory_snapshot_raw
+26/12/08 12:37:01 WARN log: Updated size to 3457
+26/12/08 12:37:02 WARN HiveMetaStore: Location: file:/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/source/warehouse/synth_stage.db/stg_inventory_snapshot specified for non-external table:stg_inventory_snapshot
+table synth_raw.inventory_snapshot_raw: 120 row(s) loaded
+table synth_stage.stg_inventory_snapshot: 0 row(s) loaded
+CLD2SNP_T2={"loaded": {"synth_raw.inventory_snapshot_raw": 120, "synth_stage.stg_inventory_snapshot": 0}}

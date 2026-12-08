@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Local T2 at S021</title><meta name='viewport' content='width=device-width,initial-scale=1'><style>
+:root{--ok:#1a7f37;--okbg:#e7f5ec;--bad:#c62828;--badbg:#fdecea;--warn:#9a6700;--warnbg:#fff4d6;--muted:#57606a;
+--mutedbg:#f0f2f4;--line:#d8dee4;--ink:#1f2328;--soft:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--ok:#4ac26b;--okbg:#12301c;--bad:#ff7b72;--badbg:#3b1416;--warn:#d29922;
+--warnbg:#3a2a08;--muted:#9198a1;--mutedbg:#21262d;--line:#30363d;--ink:#e6edf3;--soft:#161b22}
+body{background:#0d1117}}
+body{font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);margin:0}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:14px;margin:18px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:120px;background:var(--soft)}
+.tile b{display:block;font-size:22px}.tile span{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okbg)}.bad{color:var(--bad);background:var(--badbg)}
+.warn{color:var(--warn);background:var(--warnbg)}.muted{color:var(--muted);background:var(--mutedbg)}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px}
+details{margin:6px 0}summary{cursor:pointer}
+.note{border-left:3px solid var(--warn);padding:4px 10px;background:var(--warnbg);margin:8px 0}
+a{color:inherit}
+</style></head><body><main>
+<h1>Local T2 at S021: Cloudera PySpark vs migrated Snowpark <span class='pill ok'>Match</span></h1>
+<p class='sub'>cloudera_store_analytics &middot; steps S000&ndash;S021 &middot; run 20261208-123633 &middot; 3m12s</p>
+<div class='tiles'><div class='tile'><b>3/3</b><span>table snapshots match</span></div><div class='tile'><b>0</b><span>differ</span></div><div class='tile'><b>0</b><span>inconclusive (local testing)</span></div><div class='tile'><b>0</b><span>no baseline / missing</span></div><div class='tile'><b>0</b><span>empty on both sides</span></div><div class='tile'><b>3</b><span>run dates</span></div><div class='tile'><b>1</b><span>jobs</span></div></div>
+<p>Every job from S000 to this step ran unchanged on both sides, in step order, once per run date, on the same generated input. After each date every table the jobs write was exported from both sides and compared row by row. <b>Source:</b> PySpark 2.4.8 local mode with a Hive metastore (Java 1.8.0_514). <b>Migrated:</b> Snowpark 1.59.0 local testing with 56 Snowflake-semantics patches; SQL (SQL steps, <code>session.sql</code>) on DuckDB 2.0.1 30.38.0, the statements transpiled from Snowflake SQL with sqlglot. A local pass is strong evidence about the logic, not proof of Snowflake's behaviour: confirm with T2 against an account.</p>
+<h2>Tables after each run date</h2><table><tr><th>step</th><th>table</th><th>r1_2025-07-01</th><th>r2_2025-07-02</th><th>r3_2025-07-01_rerun</th></tr>
+<tr><td>S021</td><td><code>synth_stage.stg_inventory_snapshot</code></td>
+<td><a href='#synth_stage.stg_inventory_snapshot__r1_2025-07-01'><span class="pill ok" title="every row and value matches">match</span></a> <span class='sub'>19/19</span></td>
+<td><a href='#synth_stage.stg_inventory_snapshot__r2_2025-07-02'><span class="pill ok" title="every row and value matches">match</span></a> <span class='sub'>38/38</span></td>
+<td><a href='#synth_stage.stg_inventory_snapshot__r3_2025-07-01_rerun'><span class="pill ok" title="every row and value matches">match</span></a> <span class='sub'>38/38</span></td>
+</tr>
+</table><p class='sub'>Cells show source rows / migrated rows.</p>
+<h2>Steps</h2><table><tr><th>step</th><th>kind</th><th>title</th><th>local T2</th><th>jobs</th></tr>
+<tr><td>S000</td><td>foundation</td><td>Foundation 1/3: build and configuration</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S001</td><td>foundation</td><td>Foundation 2/3: Snowflake DDL</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S002</td><td>foundation</td><td>Foundation 3/3: Snowflake DDL</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S003</td><td>common</td><td>Common code 1/11: src/store_analytics, src/store_analytics/common</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S004</td><td>common</td><td>Common code 2/11: src/store_analytics/common, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S005</td><td>common</td><td>Common code 3/11: tests, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S006</td><td>common</td><td>Common code 4/11: src/store_analytics/analytics, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S007</td><td>common</td><td>Common code 5/11: src/store_analytics/analytics, src/store_analytics/common</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S008</td><td>common</td><td>Common code 6/11: src/store_analytics/common, src/store_analytics/engineering</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S009</td><td>common</td><td>Common code 7/11: src/store_analytics/engineering, src/store_analytics/features</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S010</td><td>common</td><td>Common code 8/11: src/store_analytics/features, src/store_analytics/ingestion, src/store_analytics/monitorin</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S011</td><td>common</td><td>Common code 9/11: src/store_analytics/common, src/store_analytics/reporting, src/store_analytics/scoring</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S012</td><td>common</td><td>Common code 10/11: src/store_analytics/common, src/store_analytics/engineering, src/store_analytics/features</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S013</td><td>common</td><td>Common code 11/11: src/store_analytics/ingestion, src/store_analytics/reporting</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S014</td><td>runtime</td><td>Runtime 1/3: job launchers and environment</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S015</td><td>runtime</td><td>Runtime 2/3: job runners</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S016</td><td>runtime</td><td>Runtime 3/3: job runners</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S017</td><td>table</td><td>Table synth_raw.clickstream_events_raw</td><td>not selected (--only): its tables are generated for the steps that read them</td><td></td></tr>
+<tr><td>S018</td><td>table</td><td>Table synth_raw.customer_master_raw</td><td>not selected (--only): its tables are generated for the steps that read them</td><td></td></tr>
+<tr><td>S019</td><td>table</td><td>Table synth_raw.ecom_orders_raw</td><td>not selected (--only): its tables are generated for the steps that read them</td><td></td></tr>
+<tr><td>S020</td><td>table</td><td>Table synth_raw.inventory_snapshot_raw</td><td>not selected (--only): its tables are generated for the steps that read them</td><td></td></tr>
+<tr><td>S021</td><td>table</td><td>Table synth_stage.stg_inventory_snapshot</td><td>ran</td><td><code>sql/staging/stg_inventory_snapshot_load.hql -&gt; sql/staging/stg_inventory_snapshot_load.sql snapshot_dt={date}</code></td></tr>
+</table>
+<h2>Job runs</h2><table><tr><th>run</th><th>job</th><th>arguments</th><th>Cloudera (Spark 2.4)</th><th>migrated (Snowpark local)</th></tr>
+<tr><td>r1_2025-07-01</td><td>S021_stg_inventory_snapshot_load</td><td><code>snapshot_dt=2025-07-01</code></td><td><span class='pill ok'>ok</span> 30s <a href='logs/source/r1_2025-07-01__S021_stg_inventory_snapshot_load.log'>log</a></td><td><span class='pill ok'>ok</span> 1s <a href='logs/target/r1_2025-07-01__S021_stg_inventory_snapshot_load.log'>log</a></td></tr>
+<tr><td>r2_2025-07-02</td><td>S021_stg_inventory_snapshot_load</td><td><code>snapshot_dt=2025-07-02</code></td><td><span class='pill ok'>ok</span> 28s <a href='logs/source/r2_2025-07-02__S021_stg_inventory_snapshot_load.log'>log</a></td><td><span class='pill ok'>ok</span> 0s <a href='logs/target/r2_2025-07-02__S021_stg_inventory_snapshot_load.log'>log</a></td></tr>
+<tr><td>r3_2025-07-01_rerun</td><td>S021_stg_inventory_snapshot_load</td><td><code>snapshot_dt=2025-07-01</code></td><td><span class='pill ok'>ok</span> 28s <a href='logs/source/r3_2025-07-01_rerun__S021_stg_inventory_snapshot_load.log'>log</a></td><td><span class='pill ok'>ok</span> 0s <a href='logs/target/r3_2025-07-01_rerun__S021_stg_inventory_snapshot_load.log'>log</a></td></tr>
+</table>
+<h2>Details</h2>
+<p>No differences.</p>
+<h2>Columns not compared</h2><table><tr><th>table</th><th>column</th><th>why</th><th>runs</th></tr>
+<tr><td><code>synth_stage.stg_inventory_snapshot</code></td><td><code>load_ts</code></td><td>set from the clock when the job ran (every value on both sides is from the run)</td><td>r1_2025-07-01, r2_2025-07-02, r3_2025-07-01_rerun</td></tr>
+</table><p class='sub'>t2.ignore_columns in cld2snp.yaml (<code>&lt;table&gt;: [columns]</code>) adds columns; a clock column is found by its values, all from the moment the job ran.</p>
+<h2>Input data</h2><table><tr><th>table</th><th>role</th><th>read by</th><th>rows</th><th>origin</th><th>DDL</th></tr>
+<tr><td><code>synth_raw.inventory_snapshot_raw</code></td><td>seeded stand-in (written by S020 with code local T2 cannot run)</td><td>S021</td><td class='n'>120</td><td>generated</td><td>sql/ddl/raw/040_raw_supply_chain.hql:40</td></tr>
+</table><p class='sub'>Generated with seed 1, 40 rows per table and partition; files in <code>data/input/</code>. Put a CSV or JSON lines file at <code>&lt;workdir&gt;/t2/data/&lt;db.table&gt;.csv</code> to use your own rows for a table.</p>
+<details><summary>Values taken from the code for the generated data</summary><pre>{
+ &quot;snapshot_dt&quot;: [
+  &quot;${hivevar:snapshot_dt}&quot;
+ ],
+ &quot;location_type&quot;: [
+  &quot;DC&quot;,
+  &quot;STORE&quot;
+ ]
+}</pre></details>
+<h2>Artifacts</h2><ul><li><code>plan.json</code>: steps, jobs, arguments, tables</li><li><code>data/input/</code>: the input both sides loaded</li><li><code>outputs/source/&lt;run&gt;/</code> and <code>outputs/target/&lt;run&gt;/</code>: every compared table after each run date (<code>.jsonl</code> rows, <code>.schema.json</code> types)</li><li><code>logs/</code>: every job run on both sides</li><li><code>report.json</code>: this report as data</li></ul>
+</main></body></html>

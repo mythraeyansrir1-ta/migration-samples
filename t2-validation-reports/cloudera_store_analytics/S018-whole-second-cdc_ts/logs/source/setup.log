@@ -1,0 +1,28 @@
+$ /home/bhupendra/mig/cloudera_store/.t2-spark-venv/bin/python /home/bhupendra/m2m-acc/clones/lite-assessment/claude-cld2snpAPI-cliTool/cld2snp/t2local/runners/cld2snp_t2_spark.py setup /tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/work/source_spec.json
+26/12/08 12:33:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 12:33:52 WARN ObjectStore: Version information not found in metastore. hive.metastore.schema.verification is not enabled so recording the schema version 1.2.0
+26/12/08 12:33:52 WARN ObjectStore: Failed to get database default, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_audit, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_audit, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database global_temp, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_audit, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:33:53 WARN ObjectStore: Failed to get database synth_raw, returning NoSuchObjectException
+26/12/08 12:33:53 WARN HiveMetaStore: Location: file:/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/work/source/warehouse/synth_audit.db/job_run_log specified for non-external table:job_run_log
+[Stage 0:>                                                          (0 + 2) / 2]SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+                                                                                26/12/08 12:33:58 WARN log: Updating partition stats fast for: job_run_log
+26/12/08 12:33:58 WARN log: Updated size to 5010
+26/12/08 12:33:58 WARN log: Updating partition stats fast for: job_run_log
+26/12/08 12:33:58 WARN log: Updated size to 8086
+26/12/08 12:33:58 WARN log: Updating partition stats fast for: job_run_log
+26/12/08 12:33:58 WARN log: Updated size to 4988
+table synth_audit.job_run_log: 120 row(s) loaded
+table synth_raw.customer_master_raw: created from its own DDL
+table synth_raw.customer_master_raw: 0 row(s) loaded
+CLD2SNP_T2={"loaded": {"synth_audit.job_run_log": 120, "synth_raw.customer_master_raw": 0}}

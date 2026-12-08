@@ -1,0 +1,24 @@
+$ /tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql on DuckDB (snapshot_dt=2025-07-02)
+[1] BEGIN TRANSACTION  (skipped: no local effect)
+[2] DELETE FROM CLOUDERA_STORE_ANALYTICS.SYNTH_STAGE.STG_INVENTORY_SNAPSHOT WHERE snapshot_dt = '2025-07-02'
+    duckdb: DELETE FROM "CLOUDERA_STORE_ANALYTICS"."SYNTH_STAGE"."STG_INVENTORY_SNAPSHOT" WHERE snapshot_dt = '2025-07-02'
+    number of rows deleted
+    0
+[3] INSERT INTO CLOUDERA_STORE_ANALYTICS.SYNTH_STAGE.STG_INVENTORY_SNAPSHOT ( store_id, sku_id, on_hand_qty, on_order_qty, in_transit_qty, reserved_qty, safety_stoc
+    duckdb: INSERT INTO "CLOUDERA_STORE_ANALYTICS"."SYNTH_STAGE"."STG_INVENTORY_SNAPSHOT" (store_id, sku_id, on_hand_qty, on_order_qty, in_transit_qty, reserved_qty, safety_stock_qty, snapshot_ts, location_type, load_ts, snapshot_dt) WITH raw_fields AS (SELECT UPPER(TRIM(r.store_id)) AS store_id, UPPER(TRIM(r.sku_id)) AS sku_id, TRY_CAST(TRIM(r.on_hand_qty) AS BIGINT) AS on_hand_qty, TRY_CAST(TRIM(r.on_order_
+    number of rows inserted
+    19
+[4] COMMIT  (skipped: no local effect)
+[5] SELECT i.location_type, COUNT(*) AS row_cnt, COUNT(DISTINCT i.store_id) AS location_cnt, COUNT(DISTINCT i.sku_id) AS sku_cnt, SUM(CASE WHEN i.on_hand_qty < 0 TH
+    duckdb: SELECT i.location_type, COUNT(*) AS row_cnt, COUNT(DISTINCT i.store_id) AS location_cnt, COUNT(DISTINCT i.sku_id) AS sku_cnt, SUM(CASE WHEN i.on_hand_qty < 0 THEN 1 ELSE 0 END) AS negative_on_hand_cnt, SUM(CASE WHEN i.on_hand_qty = 0 THEN 1 ELSE 0 END) AS zero_on_hand_cnt, SUM(CASE WHEN i.on_hand_qty - i.reserved_qty < i.safety_stock_qty THEN 1 ELSE 0 END) AS below_safety_cnt, SUM(CAST(i.on_hand_q
+    LOCATION_TYPE | row_cnt | location_cnt | sku_cnt | negative_on_hand_cnt | zero_on_hand_cnt | below_safety_cnt | total_on_hand_units | total_in_transit_units | first_snapshot_ts | last_snapshot_ts
+    STORE | 15 | 15 | 13 | 2 | 0 | 9 | 3478 | 3761 | 2025-07-02 00:13:34 | 2025-07-02 23:38:29
+    NULL | 4 | 4 | 4 | 0 | 0 | 4 | 1106 | 1142 | 2025-07-01 06:07:41 | 2025-07-02 21:37:36
+[6] WITH profile_fields AS ( SELECT UPPER(TRIM(r.store_id)) AS store_id, UPPER(TRIM(r.sku_id)) AS sku_id, TRY_CAST(TRIM(r.on_hand_qty) AS INT) AS on_hand_qty, TRY_T
+    duckdb: WITH profile_fields AS (SELECT UPPER(TRIM(r.store_id)) AS store_id, UPPER(TRIM(r.sku_id)) AS sku_id, TRY_CAST(TRIM(r.on_hand_qty) AS BIGINT) AS on_hand_qty, CAST(TRY_STRPTIME(TRIM(r.snapshot_ts), '%Y-%m-%d %H:%M:%S') AS TIMESTAMP) AS snapshot_ts, UPPER(TRIM(r.location_type)) AS location_type FROM "CLOUDERA_STORE_ANALYTICS"."SYNTH_RAW"."INVENTORY_SNAPSHOT_RAW" AS r WHERE r.snapshot_dt = '2025-07-02
+    reject_reason | row_cnt | location_cnt | sample_location
+    BAD_SNAPSHOT_TS | 1 | 1 | S5915
+    BAD_SKU | 2 | 2 | S3040
+    BAD_DC_ID | 13 | 13 | S2139
+    LOADED | 19 | 19 | S0259
+    BAD_LOCATION_TYPE | 5 | 5 | S1693

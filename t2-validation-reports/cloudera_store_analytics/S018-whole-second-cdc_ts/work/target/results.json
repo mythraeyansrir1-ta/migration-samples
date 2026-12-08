@@ -1,0 +1,154 @@
+{
+ "patches": [
+  "trim",
+  "ltrim",
+  "rtrim",
+  "replace",
+  "regexp_replace",
+  "repeat",
+  "lpad",
+  "rpad",
+  "right",
+  "left",
+  "md5",
+  "sha2",
+  "hash",
+  "round",
+  "floor",
+  "ceil",
+  "sign",
+  "exp",
+  "log",
+  "abs",
+  "div0",
+  "div0null",
+  "nullifzero",
+  "zeroifnull",
+  "nullif",
+  "width_bucket",
+  "year",
+  "month",
+  "quarter",
+  "dayofmonth",
+  "dayofyear",
+  "dayofweek",
+  "add_months",
+  "last_day",
+  "months_between",
+  "date_trunc",
+  "<sort with NaN>",
+  "<empty filter>",
+  "<decimal in variant>",
+  "<nullability on write>",
+  "<function row order>",
+  "<substring row order>",
+  "<isnan on non-numbers>",
+  "<float with decimal>",
+  "<negate NULL>",
+  "<NaN to decimal>",
+  "split",
+  "array_size",
+  "seq1",
+  "seq2",
+  "seq4",
+  "seq8",
+  "<FLATTEN>",
+  "<RLIKE NULL>",
+  "<LAG type>",
+  "<exact DECIMAL cast>"
+ ],
+ "runs": {
+  "r1_2025-07-01": {
+   "jobs": [
+    {
+     "key": "S018_customer_master",
+     "step": "S018",
+     "module": "store_analytics.jobs.run_ingestion",
+     "argv": [
+      "--run-date",
+      "2025-07-01",
+      "--step",
+      "customer_master"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/logs/target/r1_2025-07-01__S018_customer_master.log",
+     "duration_s": 2.7
+    }
+   ],
+   "export": {
+    "synth_raw.customer_master_raw": {
+     "rows": 30
+    }
+   },
+   "files": [
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250701/CUST_CDC_20250701.dat",
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250701/CUST_CDC_20250701.ctl"
+   ]
+  },
+  "r2_2025-07-02": {
+   "jobs": [
+    {
+     "key": "S018_customer_master",
+     "step": "S018",
+     "module": "store_analytics.jobs.run_ingestion",
+     "argv": [
+      "--run-date",
+      "2025-07-02",
+      "--step",
+      "customer_master"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/logs/target/r2_2025-07-02__S018_customer_master.log",
+     "duration_s": 2.2
+    }
+   ],
+   "export": {
+    "synth_raw.customer_master_raw": {
+     "rows": 60
+    }
+   },
+   "files": [
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250702/CUST_CDC_20250702.dat",
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250702/CUST_CDC_20250702.ctl"
+   ]
+  },
+  "r3_2025-07-01_rerun": {
+   "jobs": [
+    {
+     "key": "S018_customer_master",
+     "step": "S018",
+     "module": "store_analytics.jobs.run_ingestion",
+     "argv": [
+      "--run-date",
+      "2025-07-01",
+      "--step",
+      "customer_master"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/logs/target/r3_2025-07-01_rerun__S018_customer_master.log",
+     "duration_s": 2.4
+    }
+   ],
+   "export": {
+    "synth_raw.customer_master_raw": {
+     "rows": 60
+    }
+   },
+   "files": [
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250701/CUST_CDC_20250701.dat",
+    "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250701/CUST_CDC_20250701.ctl"
+   ]
+  }
+ },
+ "setup": {
+  "synth_audit.job_run_log": {
+   "rows": 120
+  },
+  "synth_raw.customer_master_raw": {
+   "rows": 0
+  }
+ },
+ "snowpark": "1.59.0",
+ "formats": 12,
+ "sql_engine": "duckdb 2.0.1, sqlglot 30.38.0"
+}

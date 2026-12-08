@@ -1,0 +1,44 @@
+{
+  "feed": "customer_master",
+  "feed_code": "CUST_CDC",
+  "ingest_date": "2025-07-01",
+  "hour": null,
+  "run_id": "ingest_customer_master-20250701-20261208T123628-d4dab244",
+  "files": [
+    "CUST_CDC_20250701.dat"
+  ],
+  "unexpected_files": [],
+  "bytes_landed": 5128,
+  "records_read": "30",
+  "records_loaded": "30",
+  "records_rejected": "0",
+  "reject_pct": 0.0,
+  "rejects_by_reason": {},
+  "control_record_count": 30,
+  "validator_record_count": 30,
+  "md5_verified": true,
+  "publish_mode": "move",
+  "raw_partition_dir": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW/customer_master/ingest_dt=2025-07-01",
+  "partition_spec": {
+    "ingest_dt": "2025-07-01"
+  },
+  "archive_dir": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.ARCHIVE/customer_master/20250701",
+  "reject_dir": null,
+  "warnings": [
+    "30.0% of the CDC records are deletes (CRM purge job?)"
+  ],
+  "extra": {
+    "cdc_inserts": 12,
+    "cdc_updates": 9,
+    "cdc_deletes": 9,
+    "customers_changed": 30,
+    "out_of_order_changes": 0,
+    "malformed_emails": 0,
+    "unparseable_phones": 0,
+    "phones_parenthesised": 9,
+    "customers_without_loyalty_id": 2,
+    "full_extract_files_in_partition": 0
+  },
+  "started_ts": "2026-12-08 12:36:28",
+  "finished_ts": "2026-12-08 12:36:30"
+}

@@ -1,0 +1,204 @@
+{
+ "databases": [
+  "synth_audit",
+  "synth_raw"
+ ],
+ "tables": {
+  "synth_raw.customer_master_raw": {
+   "schema": {
+    "name": "synth_raw.customer_master_raw",
+    "columns": [
+     [
+      "customer_ref",
+      "string"
+     ],
+     [
+      "loyalty_id",
+      "string"
+     ],
+     [
+      "first_name",
+      "string"
+     ],
+     [
+      "last_name",
+      "string"
+     ],
+     [
+      "email",
+      "string"
+     ],
+     [
+      "phone",
+      "string"
+     ],
+     [
+      "birth_date",
+      "string"
+     ],
+     [
+      "gender_cd",
+      "string"
+     ],
+     [
+      "address_line1",
+      "string"
+     ],
+     [
+      "city",
+      "string"
+     ],
+     [
+      "region_cd",
+      "string"
+     ],
+     [
+      "postal_cd",
+      "string"
+     ],
+     [
+      "country_cd",
+      "string"
+     ],
+     [
+      "enrollment_date",
+      "string"
+     ],
+     [
+      "loyalty_tier",
+      "string"
+     ],
+     [
+      "marketing_opt_in",
+      "string"
+     ],
+     [
+      "preferred_store_id",
+      "string"
+     ],
+     [
+      "cdc_op",
+      "string"
+     ],
+     [
+      "cdc_ts",
+      "string"
+     ]
+    ],
+    "partitions": [
+     [
+      "ingest_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/raw/020_raw_customer_digital.hql:40",
+    "hive_ddl": "CREATE EXTERNAL TABLE IF NOT EXISTS synth_raw.customer_master_raw (\n    customer_ref            STRING      COMMENT 'CRM customer reference, CRM + 8 digits, business key of the customer',\n    loyalty_id              STRING      COMMENT 'SynthRewards member id, L + 9 digits, empty for CRM contacts without a loyalty account',\n    first_name              STRING      COMMENT 'Given name as captured in CRM, free text (PII)',\n    last_name               STRING      COMMENT 'Family name as captured in CRM, free text (PII)',\n    email                   STRING      COMMENT 'Contact e-mail address (PII), hashed and reduced to its domain in staging',\n    phone                   STRING      COMMENT 'Contact phone number in any format (PII), normalised and hashed in staging',\n    birth_date              STRING      COMMENT 'Date of birth yyyy-MM-dd (PII), only the birth year is kept downstream',\n    gender_cd               STRING      COMMENT 'Self declared gender: F, M, X or U (unknown)',\n    address_line1           STRING      COMMENT 'Street address line of the home address (PII)',\n    city                    STRING      COMMENT 'City of the home address',\n    region_cd               STRING      COMMENT 'SynthMart region of the home address (R01 to R04), empty outside the store footprint',\n    postal_cd               STRING      COMMENT 'Postal or ZIP code of the home address',\n    country_cd              STRING      COMMENT 'ISO alpha-2 country of the home address, US or CA',\n    enrollment_date         STRING      COMMENT 'SynthRewards enrollment date yyyy-MM-dd, empty for non members',\n    loyalty_tier            STRING      COMMENT 'Current loyalty tier: BASIC, SILVER, GOLD or PLATINUM',\n    marketing_opt_in        STRING      COMMENT 'Marketing consent as Y or N text, absent consent is treated as N',\n    preferred_store_id      STRING      COMMENT 'Home store chosen by the member, S + 4 digits',\n    cdc_op                  STRING      COMMENT 'Change type from the CRM CDC export: I insert, U update, D delete',\n    cdc_ts                  STRING      COMMENT 'Commit time of the change in CRM, yyyy-MM-dd HH:mm:ss.SSS in UTC'\n)\nCOMMENT 'CRM customer master change records (CDC) as delivered, clear-text PII, all columns text'\nPARTITIONED BY (\n    ingest_dt               STRING      COMMENT 'Landing date of the CDC file (YYYY-MM-DD) registered by the ingestion job'\n)\nROW FORMAT DELIMITED\n    FIELDS TERMINATED BY '|'\n    LINES TERMINATED BY '\\n'\n    NULL DEFINED AS ''\nSTORED AS TEXTFILE\nLOCATION '/data/synthmart/raw/customer_master'\nTBLPROPERTIES (\n    'skip.header.line.count'='1',\n    'synthmart.feed'='customer_master',\n    'synthmart.feed_code'='CUST_CDC'\n)"
+   },
+   "data": null
+  },
+  "synth_audit.job_run_log": {
+   "schema": {
+    "name": "synth_audit.job_run_log",
+    "columns": [
+     [
+      "run_id",
+      "string"
+     ],
+     [
+      "job_name",
+      "string"
+     ],
+     [
+      "pipeline",
+      "string"
+     ],
+     [
+      "env",
+      "string"
+     ],
+     [
+      "status",
+      "string"
+     ],
+     [
+      "run_date",
+      "string"
+     ],
+     [
+      "start_ts",
+      "timestamp"
+     ],
+     [
+      "end_ts",
+      "timestamp"
+     ],
+     [
+      "duration_sec",
+      "bigint"
+     ],
+     [
+      "input_tables",
+      "array<string>"
+     ],
+     [
+      "output_tables",
+      "array<string>"
+     ],
+     [
+      "metrics",
+      "map<string,string>"
+     ],
+     [
+      "error_message",
+      "string"
+     ],
+     [
+      "yarn_app_id",
+      "string"
+     ],
+     [
+      "oozie_workflow_id",
+      "string"
+     ],
+     [
+      "submitted_by",
+      "string"
+     ],
+     [
+      "load_ts",
+      "timestamp"
+     ]
+    ],
+    "partitions": [
+     [
+      "run_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/audit/500_audit_tables.hql:41"
+   },
+   "data": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/data/input/synth_audit.job_run_log"
+  }
+ },
+ "export": [
+  "synth_raw.customer_master_raw"
+ ],
+ "hdfs_root": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123341/work/source/hdfs",
+ "hdfs_prefixes": [
+  "/apps/synthmart/schemas",
+  "/data/synthmart",
+  "/data/synthmart/archive",
+  "/data/synthmart/checkpoints",
+  "/data/synthmart/control",
+  "/data/synthmart/exports",
+  "/data/synthmart/landing",
+  "/data/synthmart/models",
+  "/data/synthmart/raw",
+  "/data/synthmart/reject",
+  "/data/synthmart/tmp",
+  "/data/synthmart/warehouse",
+  "/opt/synthmart/store_analytics",
+  "/user/hive/warehouse",
+  "/var/tmp/synthmart"
+ ]
+}

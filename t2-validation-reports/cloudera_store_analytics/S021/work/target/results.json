@@ -1,0 +1,139 @@
+{
+ "patches": [
+  "trim",
+  "ltrim",
+  "rtrim",
+  "replace",
+  "regexp_replace",
+  "repeat",
+  "lpad",
+  "rpad",
+  "right",
+  "left",
+  "md5",
+  "sha2",
+  "hash",
+  "round",
+  "floor",
+  "ceil",
+  "sign",
+  "exp",
+  "log",
+  "abs",
+  "div0",
+  "div0null",
+  "nullifzero",
+  "zeroifnull",
+  "nullif",
+  "width_bucket",
+  "year",
+  "month",
+  "quarter",
+  "dayofmonth",
+  "dayofyear",
+  "dayofweek",
+  "add_months",
+  "last_day",
+  "months_between",
+  "date_trunc",
+  "<sort with NaN>",
+  "<empty filter>",
+  "<decimal in variant>",
+  "<nullability on write>",
+  "<function row order>",
+  "<substring row order>",
+  "<isnan on non-numbers>",
+  "<float with decimal>",
+  "<negate NULL>",
+  "<NaN to decimal>",
+  "split",
+  "array_size",
+  "seq1",
+  "seq2",
+  "seq4",
+  "seq8",
+  "<FLATTEN>",
+  "<RLIKE NULL>",
+  "<LAG type>",
+  "<exact DECIMAL cast>"
+ ],
+ "runs": {
+  "r1_2025-07-01": {
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "module": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "argv": [
+      "snapshot_dt=2025-07-01"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/logs/target/r1_2025-07-01__S021_stg_inventory_snapshot_load.log",
+     "engine": "duckdb",
+     "duration_s": 1.1
+    }
+   ],
+   "export": {
+    "synth_stage.stg_inventory_snapshot": {
+     "rows": 19
+    }
+   },
+   "files": []
+  },
+  "r2_2025-07-02": {
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "module": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "argv": [
+      "snapshot_dt=2025-07-02"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/logs/target/r2_2025-07-02__S021_stg_inventory_snapshot_load.log",
+     "engine": "duckdb",
+     "duration_s": 0.5
+    }
+   ],
+   "export": {
+    "synth_stage.stg_inventory_snapshot": {
+     "rows": 38
+    }
+   },
+   "files": []
+  },
+  "r3_2025-07-01_rerun": {
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "module": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "argv": [
+      "snapshot_dt=2025-07-01"
+     ],
+     "ok": true,
+     "log": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/logs/target/r3_2025-07-01_rerun__S021_stg_inventory_snapshot_load.log",
+     "engine": "duckdb",
+     "duration_s": 0.5
+    }
+   ],
+   "export": {
+    "synth_stage.stg_inventory_snapshot": {
+     "rows": 38
+    }
+   },
+   "files": []
+  }
+ },
+ "setup": {
+  "synth_raw.inventory_snapshot_raw": {
+   "rows": 120
+  },
+  "synth_stage.stg_inventory_snapshot": {
+   "rows": 0
+  }
+ },
+ "snowpark": "1.59.0",
+ "formats": 12,
+ "sql_engine": "duckdb 2.0.1, sqlglot 30.38.0"
+}

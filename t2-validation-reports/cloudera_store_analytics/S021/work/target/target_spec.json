@@ -1,0 +1,204 @@
+{
+ "import_roots": [
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/src",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/sql",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/analytics",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/common",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/engineering/core",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/engineering/staging",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/engineering",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/features",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/ingestion",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/jobs",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/monitoring",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/reporting",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/tests/unit/scoring"
+ ],
+ "patches": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/target/snowpark_local_patches.py",
+ "sql_env": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/.t2-sql/py3.11",
+ "format_files": [
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/ddl/000_create_databases.sql",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/ddl/raw/010_raw_pos_ecom.sql",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/ddl/raw/020_raw_customer_digital.sql",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/ddl/raw/030_raw_merchandising.sql",
+  "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/ddl/raw/040_raw_supply_chain.sql"
+ ],
+ "tables": {
+  "synth_stage.stg_inventory_snapshot": {
+   "schema": {
+    "name": "synth_stage.stg_inventory_snapshot",
+    "columns": [
+     [
+      "store_id",
+      "string"
+     ],
+     [
+      "sku_id",
+      "string"
+     ],
+     [
+      "on_hand_qty",
+      "int"
+     ],
+     [
+      "on_order_qty",
+      "int"
+     ],
+     [
+      "in_transit_qty",
+      "int"
+     ],
+     [
+      "reserved_qty",
+      "int"
+     ],
+     [
+      "safety_stock_qty",
+      "int"
+     ],
+     [
+      "snapshot_ts",
+      "timestamp"
+     ],
+     [
+      "location_type",
+      "string"
+     ],
+     [
+      "load_ts",
+      "timestamp"
+     ]
+    ],
+    "partitions": [
+     [
+      "snapshot_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/stage/110_stage_customer_merch_supply.hql:191"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_STAGE.STG_INVENTORY_SNAPSHOT",
+   "data": null
+  },
+  "synth_raw.inventory_snapshot_raw": {
+   "schema": {
+    "name": "synth_raw.inventory_snapshot_raw",
+    "columns": [
+     [
+      "store_id",
+      "string"
+     ],
+     [
+      "sku_id",
+      "string"
+     ],
+     [
+      "on_hand_qty",
+      "string"
+     ],
+     [
+      "on_order_qty",
+      "string"
+     ],
+     [
+      "in_transit_qty",
+      "string"
+     ],
+     [
+      "reserved_qty",
+      "string"
+     ],
+     [
+      "safety_stock_qty",
+      "string"
+     ],
+     [
+      "snapshot_ts",
+      "string"
+     ],
+     [
+      "location_type",
+      "string"
+     ]
+    ],
+    "partitions": [
+     [
+      "snapshot_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/raw/040_raw_supply_chain.hql:40",
+    "hive_ddl": "CREATE EXTERNAL TABLE IF NOT EXISTS synth_raw.inventory_snapshot_raw (\n    store_id                STRING      COMMENT 'Location id (5 chars): store S + 4 digits, or DC01 to DC04 with a trailing space',\n    sku_id                  STRING      COMMENT 'Item SKU (10 chars), SKU + 7 digits',\n    on_hand_qty             STRING      COMMENT 'Units physically on hand (7 chars, zero padded), negative values arrive with a leading minus',\n    on_order_qty            STRING      COMMENT 'Units on open purchase orders not yet shipped (7 chars, zero padded)',\n    in_transit_qty          STRING      COMMENT 'Units shipped to the location and not yet received (7 chars, zero padded)',\n    reserved_qty            STRING      COMMENT 'Units reserved for open online orders and store transfers (7 chars, zero padded)',\n    safety_stock_qty        STRING      COMMENT 'Safety stock target maintained by replenishment (7 chars, zero padded)',\n    snapshot_ts             STRING      COMMENT 'WMS snapshot time (19 chars) yyyy-MM-dd HH:mm:ss in location local time',\n    location_type           STRING      COMMENT 'Location type (5 chars, space padded): STORE or DC'\n)\nCOMMENT 'Nightly WMS inventory position per location and SKU as delivered (fixed width, parsed with RegexSerDe)'\nPARTITIONED BY (\n    snapshot_dt             STRING      COMMENT 'WMS business date of the snapshot (YYYY-MM-DD), taken from the file name'\n)\nROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.RegexSerDe'\nWITH SERDEPROPERTIES (\n    'input.regex'='^(.{5})(.{10})(.{7})(.{7})(.{7})(.{7})(.{7})(.{19})(.{5})$'\n)\nSTORED AS TEXTFILE\nLOCATION '/data/synthmart/raw/inventory_snapshot'\nTBLPROPERTIES (\n    'synthmart.feed'='inventory_snapshot',\n    'synthmart.feed_code'='WMS_INV_SNAP',\n    'synthmart.record_length'='74'\n)"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.INVENTORY_SNAPSHOT_RAW",
+   "data": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/data/input/synth_raw.inventory_snapshot_raw"
+  }
+ },
+ "runs": [
+  {
+   "id": "r1_2025-07-01",
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "kind": "sql",
+     "file": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "params": {
+      "snapshot_dt": "2025-07-01"
+     },
+     "argv": [
+      "snapshot_dt=2025-07-01"
+     ]
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "r2_2025-07-02",
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "kind": "sql",
+     "file": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "params": {
+      "snapshot_dt": "2025-07-02"
+     },
+     "argv": [
+      "snapshot_dt=2025-07-02"
+     ]
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "r3_2025-07-01_rerun",
+   "jobs": [
+    {
+     "key": "S021_stg_inventory_snapshot_load",
+     "step": "S021",
+     "kind": "sql",
+     "file": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/target/sql/staging/stg_inventory_snapshot_load.sql",
+     "params": {
+      "snapshot_dt": "2025-07-01"
+     },
+     "argv": [
+      "snapshot_dt=2025-07-01"
+     ]
+    }
+   ],
+   "files": []
+  }
+ ],
+ "export": [
+  "synth_stage.stg_inventory_snapshot"
+ ],
+ "env": {},
+ "out_dir": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/outputs/target",
+ "logs_dir": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/logs/target",
+ "results": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/target/results.json",
+ "cwd": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/target/cwd",
+ "stages_dir": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/target/stages"
+}

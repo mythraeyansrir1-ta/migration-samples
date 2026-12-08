@@ -1,0 +1,34 @@
+$ /home/bhupendra/mig/cloudera_store/.t2-spark-venv/bin/python /home/bhupendra/m2m-acc/clones/lite-assessment/claude-cld2snpAPI-cliTool/cld2snp/t2local/runners/cld2snp_t2_spark.py sql /tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S021/20261208-123633/work/source_spec.json /home/bhupendra/m2m-acc/app-migration/unified-migration-framework/source_repos/cloudera-pyspark/cloudera_store_analytics/sql/staging/stg_inventory_snapshot_load.hql {"snapshot_dt": "2025-07-02"}
+26/12/08 12:37:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+[1] SET hive.exec.dynamic.partition=true
+26/12/08 12:38:05 WARN SetCommand: 'SET hive.exec.dynamic.partition=true' might not work, since Spark doesn't support changing the Hive config dynamically. Please pass the Hive-specific config by adding the prefix spark.hadoop (e.g. spark.hadoop.hive.exec.dynamic.partition) when starting a Spark application. For details, see the link: https://spark.apache.org/docs/latest/configuration.html#dynamically-loading-spark-properties.
+[2] SET hive.exec.dynamic.partition.mode=nonstrict
+26/12/08 12:38:05 WARN SetCommand: 'SET hive.exec.dynamic.partition.mode=nonstrict' might not work, since Spark doesn't support changing the Hive config dynamically. Please pass the Hive-specific config by adding the prefix spark.hadoop (e.g. spark.hadoop.hive.exec.dynamic.partition.mode) when starting a Spark application. For details, see the link: https://spark.apache.org/docs/latest/configuration.html#dynamically-loading-spark-properties.
+[3] SET hive.exec.compress.output=true
+26/12/08 12:38:05 WARN SetCommand: 'SET hive.exec.compress.output=true' might not work, since Spark doesn't support changing the Hive config dynamically. Please pass the Hive-specific config by adding the prefix spark.hadoop (e.g. spark.hadoop.hive.exec.compress.output) when starting a Spark application. For details, see the link: https://spark.apache.org/docs/latest/configuration.html#dynamically-loading-spark-properties.
+[4] SET parquet.compression=SNAPPY
+[5] SET mapreduce.job.queuename=root.synthmart.etl
+[6] SET mapreduce.map.memory.mb=4096
+[7] SET mapreduce.reduce.memory.mb=6144
+[8] SET hive.exec.reducers.bytes.per.reducer=268435456
+26/12/08 12:38:05 WARN SetCommand: 'SET hive.exec.reducers.bytes.per.reducer=268435456' might not work, since Spark doesn't support changing the Hive config dynamically. Please pass the Hive-specific config by adding the prefix spark.hadoop (e.g. spark.hadoop.hive.exec.reducers.bytes.per.reducer) when starting a Spark application. For details, see the link: https://spark.apache.org/docs/latest/configuration.html#dynamically-loading-spark-properties.
+[9] WITH raw_fields AS ( SELECT upper(trim(r.store_id)) AS store_id, upper(trim(r.sku_id)) AS sku_id, CAST(trim(r.on_hand_qty) AS INT) AS on_hand_qty, CAST(trim(r.o
+26/12/08 12:38:12 WARN ObjectStore: Failed to get database global_temp, returning NoSuchObjectException
+[Stage 0:>                                                          (0 + 1) / 1][Stage 1:=============================>                             (2 + 2) / 4][Stage 2:>                                                          (0 + 2) / 4]SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[Stage 2:=============================>                             (2 + 2) / 4]                                                                                26/12/08 12:38:21 WARN log: Updating partition stats fast for: stg_inventory_snapshot
+26/12/08 12:38:21 WARN log: Updated size to 6693
+[10] SELECT i.location_type, count(*) AS row_cnt, count(DISTINCT i.store_id) AS location_cnt, count(DISTINCT i.sku_id) AS sku_cnt, sum(CASE WHEN i.on_hand_qty < 0 TH
+    NULL | 4 | 4 | 4 | 0 | 0 | 4 | 1106 | 1142 | 2025-07-01 06:07:41 | 2025-07-02 21:37:36
+    STORE | 15 | 15 | 13 | 2 | 0 | 9 | 3478 | 3761 | 2025-07-02 00:13:34 | 2025-07-02 23:38:29
+[11] WITH profile_fields AS ( SELECT upper(trim(r.store_id)) AS store_id, upper(trim(r.sku_id)) AS sku_id, CAST(trim(r.on_hand_qty) AS INT) AS on_hand_qty, CAST(from
+    BAD_DC_ID | 13 | 13 | S2139
+    BAD_LOCATION_TYPE | 5 | 5 | S1693
+    BAD_SKU | 2 | 2 | S3040
+    BAD_SNAPSHOT_TS | 1 | 1 | S5915
+    LOADED | 19 | 19 | S0259
+CLD2SNP_T2={"statements": 11, "done": [{"n": 1, "rows_shown": 0}, {"n": 2, "rows_shown": 0}, {"n": 3, "rows_shown": 0}, {"n": 4, "rows_shown": 0}, {"n": 5, "rows_shown": 0}, {"n": 6, "rows_shown": 0}, {"n": 7, "rows_shown": 0}, {"n": 8, "rows_shown": 0}, {"n": 9, "rows_shown": 0}, {"n": 10, "rows_shown": 2}, {"n": 11, "rows_shown": 5}]}

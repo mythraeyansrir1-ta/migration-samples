@@ -1,0 +1,513 @@
+{
+ "step": "S021",
+ "range": [
+  "S000",
+  "S001",
+  "S002",
+  "S003",
+  "S004",
+  "S005",
+  "S006",
+  "S007",
+  "S008",
+  "S009",
+  "S010",
+  "S011",
+  "S012",
+  "S013",
+  "S014",
+  "S015",
+  "S016",
+  "S017",
+  "S018",
+  "S019",
+  "S020",
+  "S021"
+ ],
+ "steps": [
+  {
+   "id": "S000",
+   "kind": "foundation",
+   "title": "Foundation 1/3: build and configuration",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S001",
+   "kind": "foundation",
+   "title": "Foundation 2/3: Snowflake DDL",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S002",
+   "kind": "foundation",
+   "title": "Foundation 3/3: Snowflake DDL",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S003",
+   "kind": "common",
+   "title": "Common code 1/11: src/store_analytics, src/store_analytics/common",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S004",
+   "kind": "common",
+   "title": "Common code 2/11: src/store_analytics/common, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S005",
+   "kind": "common",
+   "title": "Common code 3/11: tests, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S006",
+   "kind": "common",
+   "title": "Common code 4/11: src/store_analytics/analytics, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S007",
+   "kind": "common",
+   "title": "Common code 5/11: src/store_analytics/analytics, src/store_analytics/common",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S008",
+   "kind": "common",
+   "title": "Common code 6/11: src/store_analytics/common, src/store_analytics/engineering",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S009",
+   "kind": "common",
+   "title": "Common code 7/11: src/store_analytics/engineering, src/store_analytics/features",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S010",
+   "kind": "common",
+   "title": "Common code 8/11: src/store_analytics/features, src/store_analytics/ingestion, src/store_analytics/monitorin",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S011",
+   "kind": "common",
+   "title": "Common code 9/11: src/store_analytics/common, src/store_analytics/reporting, src/store_analytics/scoring",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S012",
+   "kind": "common",
+   "title": "Common code 10/11: src/store_analytics/common, src/store_analytics/engineering, src/store_analytics/features",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S013",
+   "kind": "common",
+   "title": "Common code 11/11: src/store_analytics/ingestion, src/store_analytics/reporting",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S014",
+   "kind": "runtime",
+   "title": "Runtime 1/3: job launchers and environment",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S015",
+   "kind": "runtime",
+   "title": "Runtime 2/3: job runners",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S016",
+   "kind": "runtime",
+   "title": "Runtime 3/3: job runners",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S017",
+   "kind": "table",
+   "title": "Table synth_raw.clickstream_events_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.clickstream_events_raw"
+   ],
+   "jobs": [],
+   "role": "not_selected",
+   "reason": "not selected (--only): its tables are generated for the steps that read them"
+  },
+  {
+   "id": "S018",
+   "kind": "table",
+   "title": "Table synth_raw.customer_master_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.customer_master_raw"
+   ],
+   "jobs": [],
+   "role": "not_selected",
+   "reason": "not selected (--only): its tables are generated for the steps that read them"
+  },
+  {
+   "id": "S019",
+   "kind": "table",
+   "title": "Table synth_raw.ecom_orders_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.ecom_orders_raw"
+   ],
+   "jobs": [],
+   "role": "not_selected",
+   "reason": "not selected (--only): its tables are generated for the steps that read them"
+  },
+  {
+   "id": "S020",
+   "kind": "table",
+   "title": "Table synth_raw.inventory_snapshot_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.inventory_snapshot_raw"
+   ],
+   "jobs": [],
+   "role": "not_selected",
+   "reason": "not selected (--only): its tables are generated for the steps that read them"
+  },
+  {
+   "id": "S021",
+   "kind": "table",
+   "title": "Table synth_stage.stg_inventory_snapshot",
+   "state": "GATED",
+   "tables": [
+    "synth_stage.stg_inventory_snapshot"
+   ],
+   "jobs": [
+    "S021_stg_inventory_snapshot_load"
+   ],
+   "role": "ran"
+  }
+ ],
+ "jobs": [
+  {
+   "key": "S021_stg_inventory_snapshot_load",
+   "step": "S021",
+   "kind": "sql",
+   "source": "sql/staging/stg_inventory_snapshot_load.hql",
+   "target": "sql/staging/stg_inventory_snapshot_load.sql",
+   "source_module": "",
+   "target_module": "",
+   "argv": [],
+   "params": {
+    "snapshot_dt": "{date}"
+   },
+   "how": "SQL step: snapshot_dt={date}",
+   "unknown": [],
+   "skip": false,
+   "runnable": true
+  }
+ ],
+ "tables": {
+  "synth_stage.stg_inventory_snapshot": {
+   "role": "output",
+   "schema": {
+    "name": "synth_stage.stg_inventory_snapshot",
+    "columns": [
+     [
+      "store_id",
+      "string"
+     ],
+     [
+      "sku_id",
+      "string"
+     ],
+     [
+      "on_hand_qty",
+      "int"
+     ],
+     [
+      "on_order_qty",
+      "int"
+     ],
+     [
+      "in_transit_qty",
+      "int"
+     ],
+     [
+      "reserved_qty",
+      "int"
+     ],
+     [
+      "safety_stock_qty",
+      "int"
+     ],
+     [
+      "snapshot_ts",
+      "timestamp"
+     ],
+     [
+      "location_type",
+      "string"
+     ],
+     [
+      "load_ts",
+      "timestamp"
+     ]
+    ],
+    "partitions": [
+     [
+      "snapshot_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/stage/110_stage_customer_merch_supply.hql:191"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_STAGE.STG_INVENTORY_SNAPSHOT",
+   "written_by": "S021",
+   "read_by": [
+    "S021"
+   ],
+   "keys": []
+  },
+  "synth_raw.inventory_snapshot_raw": {
+   "role": "seeded",
+   "schema": {
+    "name": "synth_raw.inventory_snapshot_raw",
+    "columns": [
+     [
+      "store_id",
+      "string"
+     ],
+     [
+      "sku_id",
+      "string"
+     ],
+     [
+      "on_hand_qty",
+      "string"
+     ],
+     [
+      "on_order_qty",
+      "string"
+     ],
+     [
+      "in_transit_qty",
+      "string"
+     ],
+     [
+      "reserved_qty",
+      "string"
+     ],
+     [
+      "safety_stock_qty",
+      "string"
+     ],
+     [
+      "snapshot_ts",
+      "string"
+     ],
+     [
+      "location_type",
+      "string"
+     ]
+    ],
+    "partitions": [
+     [
+      "snapshot_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/raw/040_raw_supply_chain.hql:40",
+    "hive_ddl": "CREATE EXTERNAL TABLE IF NOT EXISTS synth_raw.inventory_snapshot_raw (\n    store_id                STRING      COMMENT 'Location id (5 chars): store S + 4 digits, or DC01 to DC04 with a trailing space',\n    sku_id                  STRING      COMMENT 'Item SKU (10 chars), SKU + 7 digits',\n    on_hand_qty             STRING      COMMENT 'Units physically on hand (7 chars, zero padded), negative values arrive with a leading minus',\n    on_order_qty            STRING      COMMENT 'Units on open purchase orders not yet shipped (7 chars, zero padded)',\n    in_transit_qty          STRING      COMMENT 'Units shipped to the location and not yet received (7 chars, zero padded)',\n    reserved_qty            STRING      COMMENT 'Units reserved for open online orders and store transfers (7 chars, zero padded)',\n    safety_stock_qty        STRING      COMMENT 'Safety stock target maintained by replenishment (7 chars, zero padded)',\n    snapshot_ts             STRING      COMMENT 'WMS snapshot time (19 chars) yyyy-MM-dd HH:mm:ss in location local time',\n    location_type           STRING      COMMENT 'Location type (5 chars, space padded): STORE or DC'\n)\nCOMMENT 'Nightly WMS inventory position per location and SKU as delivered (fixed width, parsed with RegexSerDe)'\nPARTITIONED BY (\n    snapshot_dt             STRING      COMMENT 'WMS business date of the snapshot (YYYY-MM-DD), taken from the file name'\n)\nROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.RegexSerDe'\nWITH SERDEPROPERTIES (\n    'input.regex'='^(.{5})(.{10})(.{7})(.{7})(.{7})(.{7})(.{7})(.{19})(.{5})$'\n)\nSTORED AS TEXTFILE\nLOCATION '/data/synthmart/raw/inventory_snapshot'\nTBLPROPERTIES (\n    'synthmart.feed'='inventory_snapshot',\n    'synthmart.feed_code'='WMS_INV_SNAP',\n    'synthmart.record_length'='74'\n)"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.INVENTORY_SNAPSHOT_RAW",
+   "written_by": "S020",
+   "read_by": [
+    "S021"
+   ],
+   "keys": [],
+   "data": {
+    "rows": 120,
+    "origin": "generated"
+   }
+  }
+ },
+ "outputs": [
+  "synth_stage.stg_inventory_snapshot"
+ ],
+ "inputs": [
+  "synth_raw.inventory_snapshot_raw"
+ ],
+ "runs": [
+  {
+   "id": "r1_2025-07-01",
+   "date": "2025-07-01",
+   "rerun": false
+  },
+  {
+   "id": "r2_2025-07-02",
+   "date": "2025-07-02",
+   "rerun": false
+  },
+  {
+   "id": "r3_2025-07-01_rerun",
+   "date": "2025-07-01",
+   "rerun": true
+  }
+ ],
+ "problems": [],
+ "hint_files": [
+  "sql/staging/stg_inventory_snapshot_load.hql"
+ ],
+ "file_specs": [],
+ "only": [
+  "S021"
+ ],
+ "hdfs_prefixes": [
+  "/apps/synthmart/schemas",
+  "/data/synthmart/archive",
+  "/data/synthmart/checkpoints",
+  "/data/synthmart/control",
+  "/data/synthmart/exports",
+  "/data/synthmart/landing",
+  "/data/synthmart/models",
+  "/data/synthmart/raw",
+  "/data/synthmart/reject",
+  "/data/synthmart/tmp",
+  "/data/synthmart/warehouse",
+  "/opt/synthmart/store_analytics",
+  "/user/hive/warehouse",
+  "/var/tmp/synthmart"
+ ],
+ "stage_roots": {
+  "/apps/synthmart/schemas": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.SCHEMAS",
+  "/data/synthmart/archive": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.ARCHIVE",
+  "/data/synthmart/checkpoints": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CHECKPOINTS",
+  "/data/synthmart/control": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL",
+  "/data/synthmart/exports": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.EXPORTS",
+  "/data/synthmart/landing": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING",
+  "/data/synthmart/models": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.MODELS",
+  "/data/synthmart/raw": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW",
+  "/data/synthmart/reject": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT",
+  "/data/synthmart/tmp": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.TMP",
+  "/data/synthmart/warehouse": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.WAREHOUSE",
+  "/opt/synthmart/store_analytics": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.STORE_ANALYTICS",
+  "/user/hive/warehouse": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.WAREHOUSE",
+  "/var/tmp/synthmart": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.SYNTHMART",
+  "/x/_INGEST_STATS.json": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.INGEST_STATS_JSON"
+ },
+ "files": [],
+ "seed": 1,
+ "rows": 40,
+ "hints": {
+  "snapshot_dt": [
+   "${hivevar:snapshot_dt}"
+  ],
+  "location_type": [
+   "DC",
+   "STORE"
+  ]
+ },
+ "shapes": {
+  "store_id": {
+   "regex": "S[0-9]{4}",
+   "regexes": [
+    "S[0-9]{4}",
+    "DC0[1-4]"
+   ]
+  },
+  "sku_id": {
+   "regex": "SKU[0-9]{7}",
+   "regexes": [
+    "SKU[0-9]{7}"
+   ]
+  },
+  "on_hand_qty": {
+   "int": true
+  },
+  "on_order_qty": {
+   "int": true
+  },
+  "in_transit_qty": {
+   "int": true
+  },
+  "reserved_qty": {
+   "int": true
+  },
+  "safety_stock_qty": {
+   "int": true
+  },
+  "snapshot_ts": {
+   "ts": "yyyy-MM-dd HH:mm:ss"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+----------------------------------------------------------------
+Tue Dec 08 12:33:18 UTC 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.12.1.1 - (1704137): instance a816c00e-01a2-55a4-debf-000060a6a631 
+on database directory /tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/work/source/metastore_db with class loader org.apache.spark.sql.hive.client.IsolatedClientLoader$$anon$1@172f30ca 
+Loaded from file:/home/bhupendra/mig/cloudera_store/.t2-spark-venv/lib/python3.8/site-packages/pyspark/jars/derby-10.12.1.1.jar
+java.vendor=Ubuntu
+java.runtime.version=1.8.0_514-8u514-b01~us1-0ubuntu1~24.04.1-b01
+user.dir=/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/work/source
+os.name=Linux
+os.arch=amd64
+os.version=5.15.167.4-microsoft-standard-WSL2
+derby.system.home=/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/work/source
+derby.stream.error.file=/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/work/source/derby.log
+Database Class Loader started - derby.database.classpath=''

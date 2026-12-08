@@ -1,0 +1,945 @@
+{
+ "step": "S018",
+ "range": [
+  "S000",
+  "S001",
+  "S002",
+  "S003",
+  "S004",
+  "S005",
+  "S006",
+  "S007",
+  "S008",
+  "S009",
+  "S010",
+  "S011",
+  "S012",
+  "S013",
+  "S014",
+  "S015",
+  "S016",
+  "S017",
+  "S018"
+ ],
+ "steps": [
+  {
+   "id": "S000",
+   "kind": "foundation",
+   "title": "Foundation 1/3: build and configuration",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S001",
+   "kind": "foundation",
+   "title": "Foundation 2/3: Snowflake DDL",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S002",
+   "kind": "foundation",
+   "title": "Foundation 3/3: Snowflake DDL",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S003",
+   "kind": "common",
+   "title": "Common code 1/11: src/store_analytics, src/store_analytics/common",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S004",
+   "kind": "common",
+   "title": "Common code 2/11: src/store_analytics/common, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S005",
+   "kind": "common",
+   "title": "Common code 3/11: tests, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S006",
+   "kind": "common",
+   "title": "Common code 4/11: src/store_analytics/analytics, tests/sa_testkit",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S007",
+   "kind": "common",
+   "title": "Common code 5/11: src/store_analytics/analytics, src/store_analytics/common",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S008",
+   "kind": "common",
+   "title": "Common code 6/11: src/store_analytics/common, src/store_analytics/engineering",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S009",
+   "kind": "common",
+   "title": "Common code 7/11: src/store_analytics/engineering, src/store_analytics/features",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S010",
+   "kind": "common",
+   "title": "Common code 8/11: src/store_analytics/features, src/store_analytics/ingestion, src/store_analytics/monitorin",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S011",
+   "kind": "common",
+   "title": "Common code 9/11: src/store_analytics/common, src/store_analytics/reporting, src/store_analytics/scoring",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S012",
+   "kind": "common",
+   "title": "Common code 10/11: src/store_analytics/common, src/store_analytics/engineering, src/store_analytics/features",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S013",
+   "kind": "common",
+   "title": "Common code 11/11: src/store_analytics/ingestion, src/store_analytics/reporting",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S014",
+   "kind": "runtime",
+   "title": "Runtime 1/3: job launchers and environment",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S015",
+   "kind": "runtime",
+   "title": "Runtime 2/3: job runners",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S016",
+   "kind": "runtime",
+   "title": "Runtime 3/3: job runners",
+   "state": "GATED",
+   "tables": [],
+   "jobs": [],
+   "role": "no_tables",
+   "reason": "writes no tables"
+  },
+  {
+   "id": "S017",
+   "kind": "table",
+   "title": "Table synth_raw.clickstream_events_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.clickstream_events_raw"
+   ],
+   "jobs": [],
+   "role": "not_applicable",
+   "reason": "reads files local T2 does not have (/data/synthmart/landing/clickstream): describe the delivery under t2.files in cld2snp.yaml and local T2 generates it, in HDFS for the Spark side and on its stage for the migrated side. Its tables are generated for the steps that read them. t2.jobs.S017.run: true runs it anyway"
+  },
+  {
+   "id": "S018",
+   "kind": "table",
+   "title": "Table synth_raw.customer_master_raw",
+   "state": "GATED",
+   "tables": [
+    "synth_raw.customer_master_raw"
+   ],
+   "jobs": [
+    "S018_customer_master"
+   ],
+   "files": [
+    "customer_master"
+   ],
+   "role": "ran"
+  }
+ ],
+ "jobs": [
+  {
+   "key": "S018_customer_master",
+   "step": "S018",
+   "source": "src/store_analytics/jobs/run_ingestion.py",
+   "target": "src/store_analytics/jobs/run_ingestion.py",
+   "source_module": "store_analytics.jobs.run_ingestion",
+   "target_module": "store_analytics.jobs.run_ingestion",
+   "argv": [
+    "--run-date",
+    "{date}",
+    "--step",
+    "customer_master"
+   ],
+   "how": "registry: run_ingestion --step customer_master (STEP_REGISTRY[ingestion][customer_master] -> CustomerCdcIngestJob); argparse (with build_job_arg_parser())",
+   "unknown": [],
+   "skip": false,
+   "runnable": true,
+   "runs": "store_analytics.ingestion.customer_cdc_ingest:CustomerCdcIngestJob"
+  }
+ ],
+ "tables": {
+  "synth_raw.customer_master_raw": {
+   "role": "output",
+   "schema": {
+    "name": "synth_raw.customer_master_raw",
+    "columns": [
+     [
+      "customer_ref",
+      "string"
+     ],
+     [
+      "loyalty_id",
+      "string"
+     ],
+     [
+      "first_name",
+      "string"
+     ],
+     [
+      "last_name",
+      "string"
+     ],
+     [
+      "email",
+      "string"
+     ],
+     [
+      "phone",
+      "string"
+     ],
+     [
+      "birth_date",
+      "string"
+     ],
+     [
+      "gender_cd",
+      "string"
+     ],
+     [
+      "address_line1",
+      "string"
+     ],
+     [
+      "city",
+      "string"
+     ],
+     [
+      "region_cd",
+      "string"
+     ],
+     [
+      "postal_cd",
+      "string"
+     ],
+     [
+      "country_cd",
+      "string"
+     ],
+     [
+      "enrollment_date",
+      "string"
+     ],
+     [
+      "loyalty_tier",
+      "string"
+     ],
+     [
+      "marketing_opt_in",
+      "string"
+     ],
+     [
+      "preferred_store_id",
+      "string"
+     ],
+     [
+      "cdc_op",
+      "string"
+     ],
+     [
+      "cdc_ts",
+      "string"
+     ]
+    ],
+    "partitions": [
+     [
+      "ingest_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/raw/020_raw_customer_digital.hql:40",
+    "hive_ddl": "CREATE EXTERNAL TABLE IF NOT EXISTS synth_raw.customer_master_raw (\n    customer_ref            STRING      COMMENT 'CRM customer reference, CRM + 8 digits, business key of the customer',\n    loyalty_id              STRING      COMMENT 'SynthRewards member id, L + 9 digits, empty for CRM contacts without a loyalty account',\n    first_name              STRING      COMMENT 'Given name as captured in CRM, free text (PII)',\n    last_name               STRING      COMMENT 'Family name as captured in CRM, free text (PII)',\n    email                   STRING      COMMENT 'Contact e-mail address (PII), hashed and reduced to its domain in staging',\n    phone                   STRING      COMMENT 'Contact phone number in any format (PII), normalised and hashed in staging',\n    birth_date              STRING      COMMENT 'Date of birth yyyy-MM-dd (PII), only the birth year is kept downstream',\n    gender_cd               STRING      COMMENT 'Self declared gender: F, M, X or U (unknown)',\n    address_line1           STRING      COMMENT 'Street address line of the home address (PII)',\n    city                    STRING      COMMENT 'City of the home address',\n    region_cd               STRING      COMMENT 'SynthMart region of the home address (R01 to R04), empty outside the store footprint',\n    postal_cd               STRING      COMMENT 'Postal or ZIP code of the home address',\n    country_cd              STRING      COMMENT 'ISO alpha-2 country of the home address, US or CA',\n    enrollment_date         STRING      COMMENT 'SynthRewards enrollment date yyyy-MM-dd, empty for non members',\n    loyalty_tier            STRING      COMMENT 'Current loyalty tier: BASIC, SILVER, GOLD or PLATINUM',\n    marketing_opt_in        STRING      COMMENT 'Marketing consent as Y or N text, absent consent is treated as N',\n    preferred_store_id      STRING      COMMENT 'Home store chosen by the member, S + 4 digits',\n    cdc_op                  STRING      COMMENT 'Change type from the CRM CDC export: I insert, U update, D delete',\n    cdc_ts                  STRING      COMMENT 'Commit time of the change in CRM, yyyy-MM-dd HH:mm:ss.SSS in UTC'\n)\nCOMMENT 'CRM customer master change records (CDC) as delivered, clear-text PII, all columns text'\nPARTITIONED BY (\n    ingest_dt               STRING      COMMENT 'Landing date of the CDC file (YYYY-MM-DD) registered by the ingestion job'\n)\nROW FORMAT DELIMITED\n    FIELDS TERMINATED BY '|'\n    LINES TERMINATED BY '\\n'\n    NULL DEFINED AS ''\nSTORED AS TEXTFILE\nLOCATION '/data/synthmart/raw/customer_master'\nTBLPROPERTIES (\n    'skip.header.line.count'='1',\n    'synthmart.feed'='customer_master',\n    'synthmart.feed_code'='CUST_CDC'\n)"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.CUSTOMER_MASTER_RAW",
+   "written_by": "S018",
+   "read_by": [],
+   "keys": [
+    "customer_ref",
+    "ingest_dt"
+   ]
+  },
+  "synth_audit.job_run_log": {
+   "role": "input",
+   "schema": {
+    "name": "synth_audit.job_run_log",
+    "columns": [
+     [
+      "run_id",
+      "string"
+     ],
+     [
+      "job_name",
+      "string"
+     ],
+     [
+      "pipeline",
+      "string"
+     ],
+     [
+      "env",
+      "string"
+     ],
+     [
+      "status",
+      "string"
+     ],
+     [
+      "run_date",
+      "string"
+     ],
+     [
+      "start_ts",
+      "timestamp"
+     ],
+     [
+      "end_ts",
+      "timestamp"
+     ],
+     [
+      "duration_sec",
+      "bigint"
+     ],
+     [
+      "input_tables",
+      "array<string>"
+     ],
+     [
+      "output_tables",
+      "array<string>"
+     ],
+     [
+      "metrics",
+      "map<string,string>"
+     ],
+     [
+      "error_message",
+      "string"
+     ],
+     [
+      "yarn_app_id",
+      "string"
+     ],
+     [
+      "oozie_workflow_id",
+      "string"
+     ],
+     [
+      "submitted_by",
+      "string"
+     ],
+     [
+      "load_ts",
+      "timestamp"
+     ]
+    ],
+    "partitions": [
+     [
+      "run_dt",
+      "string"
+     ]
+    ],
+    "origin": "sql/ddl/audit/500_audit_tables.hql:41",
+    "hive_ddl": "CREATE EXTERNAL TABLE IF NOT EXISTS synth_audit.job_run_log (\n    run_id                      STRING          COMMENT 'Unique id of the job run (common/audit.py new_run_id)',\n    job_name                    STRING          COMMENT 'Job name, for example build_fact_sales or stage_pos_transactions',\n    pipeline                    STRING          COMMENT 'Pipeline of the job, for example daily_sales or customer_360',\n    env                         STRING          COMMENT 'Environment: dev, qa or prod',\n    status                      STRING          COMMENT 'Run status: RUNNING, SUCCESS, FAILED, SKIPPED or PARTIAL',\n    run_date                    STRING          COMMENT 'Business date processed by the run (YYYY-MM-DD)',\n    start_ts                    TIMESTAMP       COMMENT 'Start time of the run',\n    end_ts                      TIMESTAMP       COMMENT 'End time of the run, null while running',\n    duration_sec                BIGINT          COMMENT 'Run time in seconds, null while running',\n    input_tables                ARRAY<STRING>   COMMENT 'Tables declared as inputs of the job',\n    output_tables               ARRAY<STRING>   COMMENT 'Tables declared as outputs of the job',\n    metrics                     MAP<STRING,STRING> COMMENT 'Metrics returned by the job (row counts, rejects, timings) as text',\n    error_message               STRING          COMMENT 'Error message of a failed run, null otherwise',\n    yarn_app_id                 STRING          COMMENT 'YARN application id of the Spark application',\n    oozie_workflow_id           STRING          COMMENT 'Oozie workflow id when launched by Oozie, null for manual runs',\n    submitted_by                STRING          COMMENT 'Kerberos principal or OS user that submitted the run',\n    load_ts                     TIMESTAMP       COMMENT 'Time the audit record was written'\n)\nCOMMENT 'Audit trail of every job run with status, timings, declared lineage and metrics'\nPARTITIONED BY (\n    run_dt                      STRING          COMMENT 'Date of the run (YYYY-MM-DD)'\n)\nSTORED AS PARQUET\nLOCATION '/data/synthmart/audit/job_run_log'\nTBLPROPERTIES ('parquet.compression'='SNAPPY')"
+   },
+   "snowflake": "CLOUDERA_STORE_ANALYTICS.SYNTH_AUDIT.JOB_RUN_LOG",
+   "written_by": "",
+   "read_by": [
+    "S018"
+   ],
+   "keys": [],
+   "data": {
+    "rows": 120,
+    "origin": "generated"
+   }
+  }
+ },
+ "outputs": [
+  "synth_raw.customer_master_raw"
+ ],
+ "inputs": [
+  "synth_audit.job_run_log"
+ ],
+ "runs": [
+  {
+   "id": "r1_2025-07-01",
+   "date": "2025-07-01",
+   "rerun": false
+  },
+  {
+   "id": "r2_2025-07-02",
+   "date": "2025-07-02",
+   "rerun": false
+  },
+  {
+   "id": "r3_2025-07-01_rerun",
+   "date": "2025-07-01",
+   "rerun": true
+  }
+ ],
+ "problems": [],
+ "hint_files": [
+  "src/store_analytics/__init__.py",
+  "src/store_analytics/common/__init__.py",
+  "src/store_analytics/common/audit.py",
+  "src/store_analytics/common/cli.py",
+  "src/store_analytics/common/config_loader.py",
+  "src/store_analytics/common/constants.py",
+  "src/store_analytics/common/date_utils.py",
+  "src/store_analytics/common/exceptions.py",
+  "src/store_analytics/common/hdfs_utils.py",
+  "src/store_analytics/common/hive_utils.py",
+  "src/store_analytics/common/impala_utils.py",
+  "src/store_analytics/common/job_base.py",
+  "src/store_analytics/common/logging_utils.py",
+  "src/store_analytics/common/metrics_publisher.py",
+  "src/store_analytics/common/partition_utils.py",
+  "src/store_analytics/common/path_registry.py",
+  "src/store_analytics/common/retry.py",
+  "src/store_analytics/common/schema_registry.py",
+  "src/store_analytics/common/spark_session.py",
+  "src/store_analytics/common/sql_runner.py",
+  "src/store_analytics/common/table_registry.py",
+  "src/store_analytics/ingestion/__init__.py",
+  "src/store_analytics/ingestion/base_ingest.py",
+  "src/store_analytics/ingestion/customer_cdc_ingest.py",
+  "src/store_analytics/ingestion/feed_registry.py",
+  "src/store_analytics/ingestion/file_landing_validator.py",
+  "src/store_analytics/version.py"
+ ],
+ "file_specs": [
+  {
+   "path": "/data/synthmart/landing/customer_master/{yyyymmdd}/CUST_CDC_{yyyymmdd}.dat",
+   "table": "synth_raw.customer_master_raw",
+   "format": "delimited",
+   "delimiter": "|",
+   "header": true,
+   "rows": 30,
+   "values": {
+    "customer_ref": "CRM{n:08d}",
+    "loyalty_id": {
+     "pattern": "L\\d{9}",
+     "nulls": 0.2
+    },
+    "first_name": [
+     "Ava",
+     "Ben",
+     "Chen",
+     "Dara",
+     "Eli"
+    ],
+    "last_name": [
+     "Testerson",
+     "Lopez",
+     "Okafor",
+     "Singh"
+    ],
+    "email": "user{n}@example.com",
+    "phone": [
+     "555-010-0100",
+     "(555) 010-0199",
+     "5550100123"
+    ],
+    "birth_date": {
+     "values": [
+      "1988-04-12",
+      "1975-11-30",
+      "2001-02-28"
+     ],
+     "nulls": 0.2
+    },
+    "gender_cd": [
+     "F",
+     "M",
+     "X",
+     "U"
+    ],
+    "address_line1": "{n} Sample Street",
+    "city": [
+     "Harbor City",
+     "Lakeside"
+    ],
+    "region_cd": [
+     "R01",
+     "R02",
+     "R03",
+     "R04"
+    ],
+    "postal_cd": "1{n:04d}",
+    "country_cd": [
+     "US",
+     "CA"
+    ],
+    "enrollment_date": [
+     "2019-06-01",
+     "2021-03-15",
+     "2023-10-02"
+    ],
+    "loyalty_tier": [
+     "BASIC",
+     "SILVER",
+     "GOLD",
+     "PLATINUM"
+    ],
+    "marketing_opt_in": [
+     "Y",
+     "N"
+    ],
+    "preferred_store_id": {
+     "pattern": "S0\\d{3}"
+    },
+    "cdc_op": [
+     "I",
+     "U",
+     "D"
+    ],
+    "cdc_ts": "{date} {time}.{ms}"
+   },
+   "control": {
+    "path": "/data/synthmart/control/customer_master/{yyyymmdd}/CUST_CDC_{yyyymmdd}.ctl",
+    "text": "CUST_CDC|{date}|{records}|{md5}|{date} 02:00:00"
+   },
+   "name": "customer_master"
+  }
+ ],
+ "only": [],
+ "hdfs_prefixes": [
+  "/apps/synthmart/schemas",
+  "/data/synthmart",
+  "/data/synthmart/archive",
+  "/data/synthmart/checkpoints",
+  "/data/synthmart/control",
+  "/data/synthmart/exports",
+  "/data/synthmart/landing",
+  "/data/synthmart/models",
+  "/data/synthmart/raw",
+  "/data/synthmart/reject",
+  "/data/synthmart/tmp",
+  "/data/synthmart/warehouse",
+  "/opt/synthmart/store_analytics",
+  "/user/hive/warehouse",
+  "/var/tmp/synthmart"
+ ],
+ "stage_roots": {
+  "/apps/synthmart/schemas": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.SCHEMAS",
+  "/data/synthmart/archive": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.ARCHIVE",
+  "/data/synthmart/checkpoints": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CHECKPOINTS",
+  "/data/synthmart/control": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL",
+  "/data/synthmart/exports": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.EXPORTS",
+  "/data/synthmart/landing": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING",
+  "/data/synthmart/models": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.MODELS",
+  "/data/synthmart/raw": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW",
+  "/data/synthmart/reject": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT",
+  "/data/synthmart/tmp": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.TMP",
+  "/data/synthmart/warehouse": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.WAREHOUSE",
+  "/opt/synthmart/store_analytics": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.STORE_ANALYTICS",
+  "/user/hive/warehouse": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.WAREHOUSE",
+  "/var/tmp/synthmart": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.SYNTHMART",
+  "/x/_INGEST_STATS.json": "@CLOUDERA_STORE_ANALYTICS.PUBLIC.INGEST_STATS_JSON"
+ },
+ "files": [
+  {
+   "name": "customer_master",
+   "date": "2025-07-01",
+   "hdfs": "/data/synthmart/landing/customer_master/20250701/CUST_CDC_20250701.dat",
+   "local": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/data/files/2025-07-01/data/synthmart/landing/customer_master/20250701/CUST_CDC_20250701.dat",
+   "kind": "data",
+   "rows": 30,
+   "bytes": 5248,
+   "md5": "d610cbe165985db045cc369f73c4bd4d",
+   "origin": "generated"
+  },
+  {
+   "name": "customer_master",
+   "date": "2025-07-01",
+   "hdfs": "/data/synthmart/control/customer_master/20250701/CUST_CDC_20250701.ctl",
+   "local": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/data/files/2025-07-01/data/synthmart/control/customer_master/20250701/CUST_CDC_20250701.ctl",
+   "kind": "control",
+   "rows": null,
+   "bytes": 76,
+   "md5": "b71d16e30a2c4da5c5a98104545ffcf0",
+   "origin": "generated"
+  },
+  {
+   "name": "customer_master",
+   "date": "2025-07-02",
+   "hdfs": "/data/synthmart/landing/customer_master/20250702/CUST_CDC_20250702.dat",
+   "local": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/data/files/2025-07-02/data/synthmart/landing/customer_master/20250702/CUST_CDC_20250702.dat",
+   "kind": "data",
+   "rows": 30,
+   "bytes": 5244,
+   "md5": "3d959ff4657ab67cb72cebcfe7bcb9f5",
+   "origin": "generated"
+  },
+  {
+   "name": "customer_master",
+   "date": "2025-07-02",
+   "hdfs": "/data/synthmart/control/customer_master/20250702/CUST_CDC_20250702.ctl",
+   "local": "/tmp/claude-1000/s/567500569558/scratchpad/ws3/t2-local/S018/20261208-123034/data/files/2025-07-02/data/synthmart/control/customer_master/20250702/CUST_CDC_20250702.ctl",
+   "kind": "control",
+   "rows": null,
+   "bytes": 76,
+   "md5": "0f3f10180e62cdf5814a97a36a6bd0b2",
+   "origin": "generated"
+  }
+ ],
+ "seed": 1,
+ "rows": 40,
+ "hints": {
+  "name": [
+   "DOUBLE",
+   "FLOAT",
+   "HADOOP_USER_NAME",
+   "SA_SUBMITTED_BY",
+   "STRING",
+   "end_date",
+   "end_ts",
+   "load_ts",
+   "start_date",
+   "start_ts"
+  ],
+  "lowered": [
+   "false",
+   "no",
+   "none",
+   "null",
+   "off",
+   "on",
+   "true",
+   "yes",
+   "~"
+  ],
+  "unit": [
+   "fiscal_period",
+   "period"
+  ],
+  "__name__": [
+   "AnalysisException",
+   "ParseException",
+   "Py4JJavaError"
+  ],
+  "marker": [
+   ""
+  ],
+  "line": [
+   ""
+  ],
+  "col1": [
+   "v1"
+  ],
+  "col2": [
+   "v2"
+  ],
+  "value": [
+   "",
+   "NULL",
+   "spark.extra_conf"
+  ],
+  "not": [
+   ""
+  ],
+  "sale_dt": [
+   "2024-01-15"
+  ],
+  "cast": [
+   "date",
+   "list"
+  ],
+  "table_name": [
+   "TABLE_METADATA"
+  ],
+  "text": [
+   ".",
+   "..",
+   "0",
+   "1",
+   "CRITICAL",
+   "DEBUG",
+   "ERROR",
+   "INFO",
+   "NOTSET",
+   "WARNING",
+   "false",
+   "n",
+   "no",
+   "off",
+   "on",
+   "true",
+   "y",
+   "yes"
+  ],
+  "business_dt": [
+   "2024-01-15"
+  ],
+  "snapshot_month": [
+   "2024-01"
+  ],
+  "fiscal_period_id": [
+   "FY2023P12"
+  ],
+  "ingest_hour": [
+   "03"
+  ],
+  "col": [
+   "a",
+   "b",
+   "value"
+  ],
+  "key": [
+   "core",
+   "features",
+   "fetchsize",
+   "lookback_days",
+   "mart",
+   "min_expected_rows",
+   "num_partitions",
+   "spark.app.name",
+   "spark.master",
+   "spark.submit.deployMode",
+   "stage"
+  ],
+  "kind": [
+   "code",
+   "hint",
+   "ident",
+   "number",
+   "punct",
+   "quoted",
+   "string",
+   "table",
+   "view"
+  ],
+  "layer": [
+   "raw"
+  ],
+  "word": [
+   "CHAR",
+   "VARCHAR"
+  ],
+  "class_name": [
+   "CharType",
+   "VarcharType"
+  ],
+  "format": [
+   "submit"
+  ],
+  "flag": [
+   "skip_add_jar"
+  ],
+  "char": [
+   "",
+   ", ",
+   "`"
+  ],
+  "first": [
+   "ALTER",
+   "ANALYZE",
+   "CACHE",
+   "COMPUTE",
+   "CREATE",
+   "DELETE",
+   "DESC",
+   "DESCRIBE",
+   "DROP",
+   "EXPLAIN",
+   "FROM",
+   "INSERT",
+   "INVALIDATE",
+   "LOAD",
+   "MERGE",
+   "MSCK",
+   "REFRESH",
+   "RESET",
+   "SELECT",
+   "SET",
+   "SHOW",
+   "TABLE",
+   "TRUNCATE",
+   "UNCACHE",
+   "UPDATE",
+   "VALUES"
+  ],
+  "prefix": [
+   "hiveconf:",
+   "hivevar:"
+  ],
+  "database": [
+   "hive.databases"
+  ],
+  "severity": [
+   "ERROR"
+  ],
+  "publish_mode": [
+   "auto",
+   "rewrite"
+  ],
+  "compression": [
+   "gzip"
+  ],
+  "file_format": [
+   "avro",
+   "csv_quoted",
+   "delimited",
+   "fixed_width",
+   "json"
+  ],
+  "op": [
+   "D",
+   "I",
+   "U"
+  ],
+  "gender_cd": [
+   "F",
+   "M",
+   "U",
+   "X"
+  ],
+  "loyalty_tier": [
+   "BASIC",
+   "GOLD",
+   "PLATINUM",
+   "SILVER"
+  ],
+  "country_cd": [
+   "CA",
+   "US"
+  ],
+  "marketing_opt_in": [
+   "N",
+   "Y"
+  ],
+  "partition_scheme": [
+   "hourly",
+   "snapshot"
+  ],
+  "fmt": [
+   "%Y%m%d",
+   "%Y-%m-%d"
+  ],
+  "file_pattern": [
+   "pos_transactions"
+  ],
+  "controlrecord": [
+   "business_date",
+   "feed_code",
+   "generated_ts",
+   "md5",
+   "record_count"
+  ]
+ },
+ "shapes": {
+  "cleaned": {
+   "ts": "yyyy-MM-dd HH:mm:ss"
+  },
+  "phone": {
+   "regex": "\\(\\d{3}\\)",
+   "regexes": [
+    "\\(\\d{3}\\)"
+   ]
+  },
+  "customer_ref": {
+   "regex": "CRM\\d{8}",
+   "regexes": [
+    "CRM\\d{8}"
+   ]
+  },
+  "loyalty_id": {
+   "regex": "L\\d{9}",
+   "regexes": [
+    "L\\d{9}"
+   ]
+  },
+  "preferred_store_id": {
+   "regex": "S\\d{4}",
+   "regexes": [
+    "S\\d{4}"
+   ]
+  },
+  "cdc_ts": {
+   "ts": "yyyy-MM-dd HH:mm:ss"
+  }
+ }
+}

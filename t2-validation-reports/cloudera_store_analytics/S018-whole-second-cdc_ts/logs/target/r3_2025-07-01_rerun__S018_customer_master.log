@@ -1,0 +1,61 @@
+$ python -m store_analytics.jobs.run_ingestion --run-date 2025-07-01 --step customer_master
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-] ==============================================================================
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-] run_ingestion 2025-07-01
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-]   dry_run:       False
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-]   env:           dev
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-]   fail_fast:     True
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-]   steps:         customer_master
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-] ==============================================================================
+2026-12-08 12:36:28 INFO    [store_analytics.common.spark_session] [job=- run_id=-] Using CLD2SNP_SNOWPARK_MODE=local: Snowpark local-testing session for synthmart-dev-run_ingestion
+2026-12-08 12:36:28 INFO    [store_analytics.common.spark_session] [job=- run_id=-] Snowpark session ready: query_tag=synthmart-dev-run_ingestion profile=small warehouse=<connection default> size=XSMALL
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] ==============================================================================
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] START ingest_customer_master
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   dry_run:       False
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   env:           dev
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   params:        {'fail_fast': 'true', 'feed': 'customer_master'}
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   pipeline:      customer_360
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   run_date:      2025-07-01
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244]   run_id:        ingest_customer_master-20250701-20261208T123628-d4dab244
+2026-12-08 12:36:28 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] ==============================================================================
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_functions.py:1635: FutureWarning: The behavior of array concatenation with empty entries is deprecated. In a future version, this will no longer exclude empty items when determining the result dtype. To retain the old behavior, exclude the empty entries before the concat operation.
+  res = res.combine_first(expr)
+
+2026-12-08 12:36:29 WARNING [py.warnings] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] /home/bhupendra/mig/cloudera_store/.t1-venv/lib/python3.11/site-packages/snowflake/snowpark/mock/_plan.py:2604: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  ).fillna(value=False)
+
+2026-12-08 12:36:29 WARNING [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] customer_master: 30.0% of the CDC records are deletes (CRM purge job?)
+2026-12-08 12:36:29 WARNING [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] Replaced 1 file(s) of an earlier customer_master load in @CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW/customer_master/ingest_dt=2025-07-01
+2026-12-08 12:36:29 INFO    [store_analytics.common.hive_utils] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] No partition registration needed on Snowflake: CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.CUSTOMER_MASTER_RAW (ingest_dt='2025-07-01')
+2026-12-08 12:36:29 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] Replacing CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.CUSTOMER_MASTER_RAW {'ingest_dt': '2025-07-01'}: 30 row(s) of an earlier load deleted
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] Loaded 30 row(s) from 1 file(s) of @CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW/customer_master/ingest_dt=2025-07-01 into CLOUDERA_STORE_ANALYTICS.SYNTH_RAW.CUSTOMER_MASTER_RAW
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] Ingested customer_master 2025-07-01: 30 read, 30 loaded, 0 rejected (move) -> @CLOUDERA_STORE_ANALYTICS.PUBLIC.RAW/customer_master/ingest_dt=2025-07-01
+2026-12-08 12:36:30 WARNING [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] ingest_customer_master finished PARTIAL: 30.0% of the CDC records are deletes (CRM purge job?)
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.ingest_customer_master] [job=ingest_customer_master run_id=ingest_customer_master-20250701-20261208T123628-d4dab244] END ingest_customer_master status=PARTIAL duration=2.0s
+2026-12-08 12:36:30 INFO    [store_analytics.common.spark_session] [job=- run_id=-] Snowpark session closed
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-] run_ingestion summary: 1 step(s)
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-]   ingestion    customer_master              PARTIAL      2.1s attempts=1
+2026-12-08 12:36:30 INFO    [store_analytics.jobs.run_ingestion] [job=- run_id=-] Ingestion totals for 2025-07-01: loaded=30 rejected=0

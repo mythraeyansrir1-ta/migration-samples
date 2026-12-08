@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Local T2 reports: S018, S021</title>
+<style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#1f2328}
+li{margin:10px 0}code{font:13px ui-monospace,Consolas,monospace}.ok{color:#1a7f37}.bad{color:#c62828}</style></head><body>
+<h1>Local T2 reports: S018 and S021</h1>
+<p>Cloudera PySpark 2.4 vs migrated Snowpark (local testing; SQL on DuckDB), 3 run dates: 2025-07-01, 2025-07-02, rerun of 2025-07-01.</p>
+<ul>
+<li><a href="S021/report.html"><b>S021</b> stg_inventory_snapshot_load</a> (SQL step: HiveQL on Spark vs migrated SQL on DuckDB):
+ <span class="ok">3/3 match</span>, 19 / 38 / 38 rows; load_ts (CURRENT_TIMESTAMP) not compared.</li>
+<li><a href="S018/report.html"><b>S018</b> customer_cdc_ingest</a> (CDC file + control file delivered to HDFS and to the stage):
+ <span class="bad">differs</span>: the migrated job rejects all 30 records as INVALID_CDC_TS and fails its 1% reject limit.
+ cdc_ts carries milliseconds (the DDL says yyyy-MM-dd HH:mm:ss.SSS); Spark 2.4's lenient parse accepts them,
+ TRY_TO_TIMESTAMP_NTZ(..., 'YYYY-MM-DD HH24:MI:SS') does not.</li>
+<li><a href="S018-whole-second-cdc_ts/report.html"><b>S018</b>, same run with whole-second cdc_ts</a>:
+ <span class="ok">3/3 match</span>, 30 / 60 / 60 rows, every value equal by (customer_ref, ingest_dt): the rest of the job agrees.</li>
+</ul></body></html>

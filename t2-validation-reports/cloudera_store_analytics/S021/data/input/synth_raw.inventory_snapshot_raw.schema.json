@@ -1,0 +1,1 @@
+[["store_id", "string"], ["sku_id", "string"], ["on_hand_qty", "string"], ["on_order_qty", "string"], ["in_transit_qty", "string"], ["reserved_qty", "string"], ["safety_stock_qty", "string"], ["snapshot_ts", "string"], ["location_type", "string"], ["snapshot_dt", "string"]]

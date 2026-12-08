@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Local T2 at S018</title><meta name='viewport' content='width=device-width,initial-scale=1'><style>
+:root{--ok:#1a7f37;--okbg:#e7f5ec;--bad:#c62828;--badbg:#fdecea;--warn:#9a6700;--warnbg:#fff4d6;--muted:#57606a;
+--mutedbg:#f0f2f4;--line:#d8dee4;--ink:#1f2328;--soft:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--ok:#4ac26b;--okbg:#12301c;--bad:#ff7b72;--badbg:#3b1416;--warn:#d29922;
+--warnbg:#3a2a08;--muted:#9198a1;--mutedbg:#21262d;--line:#30363d;--ink:#e6edf3;--soft:#161b22}
+body{background:#0d1117}}
+body{font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);margin:0}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:14px;margin:18px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:120px;background:var(--soft)}
+.tile b{display:block;font-size:22px}.tile span{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okbg)}.bad{color:var(--bad);background:var(--badbg)}
+.warn{color:var(--warn);background:var(--warnbg)}.muted{color:var(--muted);background:var(--mutedbg)}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px}
+details{margin:6px 0}summary{cursor:pointer}
+.note{border-left:3px solid var(--warn);padding:4px 10px;background:var(--warnbg);margin:8px 0}
+a{color:inherit}
+</style></head><body><main>
+<h1>Local T2 at S018: Cloudera PySpark vs migrated Snowpark <span class='pill bad'>Differences</span></h1>
+<p class='sub'>cloudera_store_analytics &middot; steps S000&ndash;S018 &middot; run 20261208-123034 &middot; 3m05s</p>
+<div class='tiles'><div class='tile'><b>0/3</b><span>table snapshots match</span></div><div class='tile'><b>3</b><span>differ</span></div><div class='tile'><b>0</b><span>inconclusive (local testing)</span></div><div class='tile'><b>0</b><span>no baseline / missing</span></div><div class='tile'><b>0</b><span>empty on both sides</span></div><div class='tile'><b>3</b><span>run dates</span></div><div class='tile'><b>1</b><span>jobs</span></div></div>
+<p>Every job from S000 to this step ran unchanged on both sides, in step order, once per run date, on the same generated input. After each date every table the jobs write was exported from both sides and compared row by row. <b>Source:</b> PySpark 2.4.8 local mode with a Hive metastore (Java 1.8.0_514). <b>Migrated:</b> Snowpark 1.59.0 local testing with 56 Snowflake-semantics patches; SQL (SQL steps, <code>session.sql</code>) on DuckDB 2.0.1 30.38.0, the statements transpiled from Snowflake SQL with sqlglot; stages emulated in local folders, files delivered on both sides before each run date. A local pass is strong evidence about the logic, not proof of Snowflake's behaviour: confirm with T2 against an account.</p>
+<h2>Tables after each run date</h2><table><tr><th>step</th><th>table</th><th>r1_2025-07-01</th><th>r2_2025-07-02</th><th>r3_2025-07-01_rerun</th></tr>
+<tr><td>S018</td><td><code>synth_raw.customer_master_raw</code></td>
+<td><a href='#synth_raw.customer_master_raw__r1_2025-07-01'><span class="pill bad" title="rows or values differ">differs</span></a> <span class='sub'>30/0</span></td>
+<td><a href='#synth_raw.customer_master_raw__r2_2025-07-02'><span class="pill bad" title="rows or values differ">differs</span></a> <span class='sub'>60/0</span></td>
+<td><a href='#synth_raw.customer_master_raw__r3_2025-07-01_rerun'><span class="pill bad" title="rows or values differ">differs</span></a> <span class='sub'>60/0</span></td>
+</tr>
+</table><p class='sub'>Cells show source rows / migrated rows.</p>
+<div class='note'>Spark 2.4 reads the header line of every file as a row of a Hive text table with <code>skip.header.line.count</code> (Hive itself, and Snowflake's SKIP_HEADER, skip it). The source side's <code>synth_raw.customer_master_raw</code> is compared as Hive shows it: those header rows dropped. A Spark 2.4 job reading the table in production does see them.</div>
+<h2>Steps</h2><table><tr><th>step</th><th>kind</th><th>title</th><th>local T2</th><th>jobs</th></tr>
+<tr><td>S000</td><td>foundation</td><td>Foundation 1/3: build and configuration</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S001</td><td>foundation</td><td>Foundation 2/3: Snowflake DDL</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S002</td><td>foundation</td><td>Foundation 3/3: Snowflake DDL</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S003</td><td>common</td><td>Common code 1/11: src/store_analytics, src/store_analytics/common</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S004</td><td>common</td><td>Common code 2/11: src/store_analytics/common, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S005</td><td>common</td><td>Common code 3/11: tests, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S006</td><td>common</td><td>Common code 4/11: src/store_analytics/analytics, tests/sa_testkit</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S007</td><td>common</td><td>Common code 5/11: src/store_analytics/analytics, src/store_analytics/common</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S008</td><td>common</td><td>Common code 6/11: src/store_analytics/common, src/store_analytics/engineering</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S009</td><td>common</td><td>Common code 7/11: src/store_analytics/engineering, src/store_analytics/features</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S010</td><td>common</td><td>Common code 8/11: src/store_analytics/features, src/store_analytics/ingestion, src/store_analytics/monitorin</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S011</td><td>common</td><td>Common code 9/11: src/store_analytics/common, src/store_analytics/reporting, src/store_analytics/scoring</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S012</td><td>common</td><td>Common code 10/11: src/store_analytics/common, src/store_analytics/engineering, src/store_analytics/features</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S013</td><td>common</td><td>Common code 11/11: src/store_analytics/ingestion, src/store_analytics/reporting</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S014</td><td>runtime</td><td>Runtime 1/3: job launchers and environment</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S015</td><td>runtime</td><td>Runtime 2/3: job runners</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S016</td><td>runtime</td><td>Runtime 3/3: job runners</td><td>nothing to compare (writes no tables)</td><td></td></tr>
+<tr><td>S017</td><td>table</td><td>Table synth_raw.clickstream_events_raw</td><td>not applicable: reads files local T2 does not have (/data/synthmart/landing/clickstream): describe the delivery under t2.files in cld2snp.yaml and local T2 generates it, in HDFS for the Spark side and on its stage for the migrated side. Its tables are generated for the steps that read them. t2.jobs.S017.run: true runs it anyway</td><td></td></tr>
+<tr><td>S018</td><td>table</td><td>Table synth_raw.customer_master_raw</td><td>ran (files: customer_master)</td><td><code>store_analytics.jobs.run_ingestion --run-date {date} --step customer_master</code></td></tr>
+</table>
+<h2>Job runs</h2><table><tr><th>run</th><th>job</th><th>arguments</th><th>Cloudera (Spark 2.4)</th><th>migrated (Snowpark local)</th></tr>
+<tr><td>r1_2025-07-01</td><td>S018_customer_master</td><td><code>--run-date 2025-07-01 --step customer_master</code></td><td><span class='pill ok'>ok</span> 33s <a href='logs/source/r1_2025-07-01__S018_customer_master.log'>log</a></td><td><span class='pill bad'>failed</span> <a href='logs/target/r1_2025-07-01__S018_customer_master.log'>log</a><br><code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records (rule_id=INGEST_REJECT_RATE)</code></td></tr>
+<tr><td>r2_2025-07-02</td><td>S018_customer_master</td><td><code>--run-date 2025-07-02 --step customer_master</code></td><td><span class='pill ok'>ok</span> 27s <a href='logs/source/r2_2025-07-02__S018_customer_master.log'>log</a></td><td><span class='pill bad'>failed</span> <a href='logs/target/r2_2025-07-02__S018_customer_master.log'>log</a><br><code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250702/records (rule_id=INGEST_REJECT_RATE)</code></td></tr>
+<tr><td>r3_2025-07-01_rerun</td><td>S018_customer_master</td><td><code>--run-date 2025-07-01 --step customer_master</code></td><td><span class='pill ok'>ok</span> 29s <a href='logs/source/r3_2025-07-01_rerun__S018_customer_master.log'>log</a></td><td><span class='pill bad'>failed</span> <a href='logs/target/r3_2025-07-01_rerun__S018_customer_master.log'>log</a><br><code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records (rule_id=INGEST_REJECT_RATE)</code></td></tr>
+</table>
+<h2>Details</h2>
+<h3 id='synth_raw.customer_master_raw__r1_2025-07-01'><code>synth_raw.customer_master_raw</code> after r1_2025-07-01 <span class="pill bad" title="rows or values differ">differs</span></h3>
+<div class='note'><b>Migrated job failed</b> (S018_customer_master in r1_2025-07-01): <code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records (rule_id=INGEST_REJECT_RATE)</code></div>
+<p>30 source rows, 0 migrated rows; key: <code>customer_ref, ingest_dt</code>; rows only in the source: 30, only in the migrated table: 0</p>
+<h3>Rows only in the source (first few)</h3><table><tr><th>customer_ref</th><th>loyalty_id</th><th>first_name</th><th>last_name</th><th>email</th><th>phone</th><th>birth_date</th><th>gender_cd</th><th>address_line1</th><th>city</th><th>region_cd</th><th>postal_cd</th><th>country_cd</th><th>enrollment_date</th><th>loyalty_tier</th><th>marketing_opt_in</th><th>preferred_store_id</th><th>cdc_op</th><th>cdc_ts</th><th>ingest_dt</th></tr><tr><td>CRM00000001</td><td>L995946660</td><td>Ben</td><td>Singh</td><td>user1@example.com</td><td>555-010-0100</td><td>1975-11-30</td><td>X</td><td>1 Sample Street</td><td>Harbor City</td><td>R02</td><td>10001</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>N</td><td>S0225</td><td>U</td><td>2025-07-01 02:12:03.037</td><td>2025-07-01</td></tr><tr><td>CRM00000002</td><td>L899121581</td><td>Dara</td><td>Singh</td><td>user2@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>2 Sample Street</td><td>Harbor City</td><td>R03</td><td>10002</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>Y</td><td>S0216</td><td>D</td><td>2025-07-01 04:24:02.074</td><td>2025-07-01</td></tr><tr><td>CRM00000003</td><td>L998628874</td><td>Dara</td><td>Lopez</td><td>user3@example.com</td><td>(555) 010-0199</td><td>2001-02-28</td><td>U</td><td>3 Sample Street</td><td>Lakeside</td><td>R03</td><td>10003</td><td>US</td><td>2021-03-15</td><td>GOLD</td><td>Y</td><td>S0246</td><td>U</td><td>2025-07-01 06:36:01.111</td><td>2025-07-01</td></tr><tr><td>CRM00000004</td><td><i>NULL</i></td><td>Ben</td><td>Testerson</td><td>user4@example.com</td><td>(555) 010-0199</td><td>1988-04-12</td><td>F</td><td>4 Sample Street</td><td>Lakeside</td><td>R02</td><td>10004</td><td>CA</td><td>2023-10-02</td><td>SILVER</td><td>Y</td><td>S0684</td><td>D</td><td>2025-07-01 08:48:00.148</td><td>2025-07-01</td></tr><tr><td>CRM00000005</td><td>L518989476</td><td>Eli</td><td>Testerson</td><td>user5@example.com</td><td>5550100123</td><td>2001-02-28</td><td>X</td><td>5 Sample Street</td><td>Harbor City</td><td>R02</td><td>10005</td><td>US</td><td>2019-06-01</td><td>GOLD</td><td>Y</td><td>S0268</td><td>U</td><td>2025-07-01 10:59:59.185</td><td>2025-07-01</td></tr><tr><td>CRM00000006</td><td>L754711154</td><td>Eli</td><td>Lopez</td><td>user6@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>U</td><td>6 Sample Street</td><td>Lakeside</td><td>R04</td><td>10006</td><td>US</td><td>2021-03-15</td><td>BASIC</td><td>Y</td><td>S0844</td><td>I</td><td>2025-07-01 13:11:58.222</td><td>2025-07-01</td></tr><tr><td>CRM00000007</td><td>L670663500</td><td>Ben</td><td>Testerson</td><td>user7@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>7 Sample Street</td><td>Harbor City</td><td>R04</td><td>10007</td><td>US</td><td>2019-06-01</td><td>SILVER</td><td>Y</td><td>S0813</td><td>U</td><td>2025-07-01 15:23:57.259</td><td>2025-07-01</td></tr><tr><td>CRM00000008</td><td>L322473137</td><td>Ava</td><td>Testerson</td><td>user8@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>F</td><td>8 Sample Street</td><td>Lakeside</td><td>R01</td><td>10008</td><td>US</td><td>2019-06-01</td><td>BASIC</td><td>Y</td><td>S0494</td><td>I</td><td>2025-07-01 17:35:56.296</td><td>2025-07-01</td></tr></table>
+
+<h3 id='synth_raw.customer_master_raw__r2_2025-07-02'><code>synth_raw.customer_master_raw</code> after r2_2025-07-02 <span class="pill bad" title="rows or values differ">differs</span></h3>
+<div class='note'><b>Migrated job failed</b> (S018_customer_master in r1_2025-07-01): <code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records (rule_id=INGEST_REJECT_RATE)</code></div>
+<p>60 source rows, 0 migrated rows; key: <code>customer_ref, ingest_dt</code>; rows only in the source: 60, only in the migrated table: 0</p>
+<h3>Rows only in the source (first few)</h3><table><tr><th>customer_ref</th><th>loyalty_id</th><th>first_name</th><th>last_name</th><th>email</th><th>phone</th><th>birth_date</th><th>gender_cd</th><th>address_line1</th><th>city</th><th>region_cd</th><th>postal_cd</th><th>country_cd</th><th>enrollment_date</th><th>loyalty_tier</th><th>marketing_opt_in</th><th>preferred_store_id</th><th>cdc_op</th><th>cdc_ts</th><th>ingest_dt</th></tr><tr><td>CRM00000001</td><td>L995946660</td><td>Ben</td><td>Singh</td><td>user1@example.com</td><td>555-010-0100</td><td>1975-11-30</td><td>X</td><td>1 Sample Street</td><td>Harbor City</td><td>R02</td><td>10001</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>N</td><td>S0225</td><td>U</td><td>2025-07-01 02:12:03.037</td><td>2025-07-01</td></tr><tr><td>CRM00000002</td><td>L899121581</td><td>Dara</td><td>Singh</td><td>user2@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>2 Sample Street</td><td>Harbor City</td><td>R03</td><td>10002</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>Y</td><td>S0216</td><td>D</td><td>2025-07-01 04:24:02.074</td><td>2025-07-01</td></tr><tr><td>CRM00000003</td><td>L998628874</td><td>Dara</td><td>Lopez</td><td>user3@example.com</td><td>(555) 010-0199</td><td>2001-02-28</td><td>U</td><td>3 Sample Street</td><td>Lakeside</td><td>R03</td><td>10003</td><td>US</td><td>2021-03-15</td><td>GOLD</td><td>Y</td><td>S0246</td><td>U</td><td>2025-07-01 06:36:01.111</td><td>2025-07-01</td></tr><tr><td>CRM00000004</td><td><i>NULL</i></td><td>Ben</td><td>Testerson</td><td>user4@example.com</td><td>(555) 010-0199</td><td>1988-04-12</td><td>F</td><td>4 Sample Street</td><td>Lakeside</td><td>R02</td><td>10004</td><td>CA</td><td>2023-10-02</td><td>SILVER</td><td>Y</td><td>S0684</td><td>D</td><td>2025-07-01 08:48:00.148</td><td>2025-07-01</td></tr><tr><td>CRM00000005</td><td>L518989476</td><td>Eli</td><td>Testerson</td><td>user5@example.com</td><td>5550100123</td><td>2001-02-28</td><td>X</td><td>5 Sample Street</td><td>Harbor City</td><td>R02</td><td>10005</td><td>US</td><td>2019-06-01</td><td>GOLD</td><td>Y</td><td>S0268</td><td>U</td><td>2025-07-01 10:59:59.185</td><td>2025-07-01</td></tr><tr><td>CRM00000006</td><td>L754711154</td><td>Eli</td><td>Lopez</td><td>user6@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>U</td><td>6 Sample Street</td><td>Lakeside</td><td>R04</td><td>10006</td><td>US</td><td>2021-03-15</td><td>BASIC</td><td>Y</td><td>S0844</td><td>I</td><td>2025-07-01 13:11:58.222</td><td>2025-07-01</td></tr><tr><td>CRM00000007</td><td>L670663500</td><td>Ben</td><td>Testerson</td><td>user7@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>7 Sample Street</td><td>Harbor City</td><td>R04</td><td>10007</td><td>US</td><td>2019-06-01</td><td>SILVER</td><td>Y</td><td>S0813</td><td>U</td><td>2025-07-01 15:23:57.259</td><td>2025-07-01</td></tr><tr><td>CRM00000008</td><td>L322473137</td><td>Ava</td><td>Testerson</td><td>user8@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>F</td><td>8 Sample Street</td><td>Lakeside</td><td>R01</td><td>10008</td><td>US</td><td>2019-06-01</td><td>BASIC</td><td>Y</td><td>S0494</td><td>I</td><td>2025-07-01 17:35:56.296</td><td>2025-07-01</td></tr></table>
+
+<h3 id='synth_raw.customer_master_raw__r3_2025-07-01_rerun'><code>synth_raw.customer_master_raw</code> after r3_2025-07-01_rerun <span class="pill bad" title="rows or values differ">differs</span></h3>
+<div class='note'><b>Migrated job failed</b> (S018_customer_master in r1_2025-07-01): <code>exit code 1: store_analytics.common.exceptions.DataQualityError: customer_master rejected 30 of 30 records (100.00% &gt; 1.00%); rejects in @CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records (rule_id=INGEST_REJECT_RATE)</code></div>
+<p>60 source rows, 0 migrated rows; key: <code>customer_ref, ingest_dt</code>; rows only in the source: 60, only in the migrated table: 0</p>
+<h3>Rows only in the source (first few)</h3><table><tr><th>customer_ref</th><th>loyalty_id</th><th>first_name</th><th>last_name</th><th>email</th><th>phone</th><th>birth_date</th><th>gender_cd</th><th>address_line1</th><th>city</th><th>region_cd</th><th>postal_cd</th><th>country_cd</th><th>enrollment_date</th><th>loyalty_tier</th><th>marketing_opt_in</th><th>preferred_store_id</th><th>cdc_op</th><th>cdc_ts</th><th>ingest_dt</th></tr><tr><td>CRM00000001</td><td>L995946660</td><td>Ben</td><td>Singh</td><td>user1@example.com</td><td>555-010-0100</td><td>1975-11-30</td><td>X</td><td>1 Sample Street</td><td>Harbor City</td><td>R02</td><td>10001</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>N</td><td>S0225</td><td>U</td><td>2025-07-01 02:12:03.037</td><td>2025-07-01</td></tr><tr><td>CRM00000002</td><td>L899121581</td><td>Dara</td><td>Singh</td><td>user2@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>2 Sample Street</td><td>Harbor City</td><td>R03</td><td>10002</td><td>CA</td><td>2023-10-02</td><td>BASIC</td><td>Y</td><td>S0216</td><td>D</td><td>2025-07-01 04:24:02.074</td><td>2025-07-01</td></tr><tr><td>CRM00000003</td><td>L998628874</td><td>Dara</td><td>Lopez</td><td>user3@example.com</td><td>(555) 010-0199</td><td>2001-02-28</td><td>U</td><td>3 Sample Street</td><td>Lakeside</td><td>R03</td><td>10003</td><td>US</td><td>2021-03-15</td><td>GOLD</td><td>Y</td><td>S0246</td><td>U</td><td>2025-07-01 06:36:01.111</td><td>2025-07-01</td></tr><tr><td>CRM00000004</td><td><i>NULL</i></td><td>Ben</td><td>Testerson</td><td>user4@example.com</td><td>(555) 010-0199</td><td>1988-04-12</td><td>F</td><td>4 Sample Street</td><td>Lakeside</td><td>R02</td><td>10004</td><td>CA</td><td>2023-10-02</td><td>SILVER</td><td>Y</td><td>S0684</td><td>D</td><td>2025-07-01 08:48:00.148</td><td>2025-07-01</td></tr><tr><td>CRM00000005</td><td>L518989476</td><td>Eli</td><td>Testerson</td><td>user5@example.com</td><td>5550100123</td><td>2001-02-28</td><td>X</td><td>5 Sample Street</td><td>Harbor City</td><td>R02</td><td>10005</td><td>US</td><td>2019-06-01</td><td>GOLD</td><td>Y</td><td>S0268</td><td>U</td><td>2025-07-01 10:59:59.185</td><td>2025-07-01</td></tr><tr><td>CRM00000006</td><td>L754711154</td><td>Eli</td><td>Lopez</td><td>user6@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>U</td><td>6 Sample Street</td><td>Lakeside</td><td>R04</td><td>10006</td><td>US</td><td>2021-03-15</td><td>BASIC</td><td>Y</td><td>S0844</td><td>I</td><td>2025-07-01 13:11:58.222</td><td>2025-07-01</td></tr><tr><td>CRM00000007</td><td>L670663500</td><td>Ben</td><td>Testerson</td><td>user7@example.com</td><td>5550100123</td><td>2001-02-28</td><td>M</td><td>7 Sample Street</td><td>Harbor City</td><td>R04</td><td>10007</td><td>US</td><td>2019-06-01</td><td>SILVER</td><td>Y</td><td>S0813</td><td>U</td><td>2025-07-01 15:23:57.259</td><td>2025-07-01</td></tr><tr><td>CRM00000008</td><td>L322473137</td><td>Ava</td><td>Testerson</td><td>user8@example.com</td><td>555-010-0100</td><td>1988-04-12</td><td>F</td><td>8 Sample Street</td><td>Lakeside</td><td>R01</td><td>10008</td><td>US</td><td>2019-06-01</td><td>BASIC</td><td>Y</td><td>S0494</td><td>I</td><td>2025-07-01 17:35:56.296</td><td>2025-07-01</td></tr></table>
+
+<h2>Files delivered</h2><table><tr><th>date</th><th>t2.files</th><th>kind</th><th>HDFS path (Spark side)</th><th>stage (migrated side)</th><th>records</th><th>bytes</th><th>MD5</th><th>origin</th></tr>
+<tr><td>2025-07-01</td><td>customer_master</td><td>data</td><td><code>/data/synthmart/landing/customer_master/20250701/CUST_CDC_20250701.dat</code></td><td><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250701/CUST_CDC_20250701.dat</code></td><td class='n'>30</td><td class='n'>5248</td><td><code>d610cbe16598</code></td><td>generated</td></tr>
+<tr><td>2025-07-01</td><td>customer_master</td><td>control</td><td><code>/data/synthmart/control/customer_master/20250701/CUST_CDC_20250701.ctl</code></td><td><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250701/CUST_CDC_20250701.ctl</code></td><td class='n'>-</td><td class='n'>76</td><td><code>b71d16e30a2c</code></td><td>generated</td></tr>
+<tr><td>2025-07-02</td><td>customer_master</td><td>data</td><td><code>/data/synthmart/landing/customer_master/20250702/CUST_CDC_20250702.dat</code></td><td><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250702/CUST_CDC_20250702.dat</code></td><td class='n'>30</td><td class='n'>5244</td><td><code>3d959ff4657a</code></td><td>generated</td></tr>
+<tr><td>2025-07-02</td><td>customer_master</td><td>control</td><td><code>/data/synthmart/control/customer_master/20250702/CUST_CDC_20250702.ctl</code></td><td><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250702/CUST_CDC_20250702.ctl</code></td><td class='n'>-</td><td class='n'>76</td><td><code>0f3f10180e62</code></td><td>generated</td></tr>
+</table><p class='sub'>The same bytes on both sides: copied into the local HDFS folder the Spark side's <code>hdfs dfs</code> and file reads use, and put on the emulated stage before each run date. Files in <code>data/files/</code>.</p>
+<h2>Files after the run</h2><p>What the jobs left in the file system after the last run date: deliveries they did not move, archives, rejects, the raw table's partition files.</p>
+<h3>Cloudera (local HDFS folder)</h3>
+<table><tr><th>path</th><th>lines</th><th>bytes</th></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/archive/customer_master/20250701/CUST_CDC_20250701.dat'><code>/data/synthmart/archive/customer_master/20250701/CUST_CDC_20250701.dat</code></a></td><td class='n'>31</td><td class='n'>5248</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/archive/customer_master/20250702/CUST_CDC_20250702.dat'><code>/data/synthmart/archive/customer_master/20250702/CUST_CDC_20250702.dat</code></a></td><td class='n'>31</td><td class='n'>5244</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/control/customer_master/20250701/CUST_CDC_20250701.ctl'><code>/data/synthmart/control/customer_master/20250701/CUST_CDC_20250701.ctl</code></a></td><td class='n'>1</td><td class='n'>76</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/control/customer_master/20250701/_INGEST_STATS.json'><code>/data/synthmart/control/customer_master/20250701/_INGEST_STATS.json</code></a></td><td class='n'>44</td><td class='n'>1207</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/control/customer_master/20250702/CUST_CDC_20250702.ctl'><code>/data/synthmart/control/customer_master/20250702/CUST_CDC_20250702.ctl</code></a></td><td class='n'>1</td><td class='n'>76</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/control/customer_master/20250702/_INGEST_STATS.json'><code>/data/synthmart/control/customer_master/20250702/_INGEST_STATS.json</code></a></td><td class='n'>44</td><td class='n'>1208</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/raw/customer_master/ingest_dt=2025-07-01/CUST_CDC_20250701.dat'><code>/data/synthmart/raw/customer_master/ingest_dt=2025-07-01/CUST_CDC_20250701.dat</code></a></td><td class='n'>31</td><td class='n'>5248</td></tr>
+<tr><td><a href='work/source/hdfs/data/synthmart/raw/customer_master/ingest_dt=2025-07-02/CUST_CDC_20250702.dat'><code>/data/synthmart/raw/customer_master/ingest_dt=2025-07-02/CUST_CDC_20250702.dat</code></a></td><td class='n'>31</td><td class='n'>5244</td></tr>
+</table>
+<h3>Migrated (emulated stages)</h3>
+<table><tr><th>path</th><th>lines</th><th>bytes</th></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250701/CUST_CDC_20250701.ctl'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250701/CUST_CDC_20250701.ctl</code></a></td><td class='n'>1</td><td class='n'>76</td></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250702/CUST_CDC_20250702.ctl'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.CONTROL/customer_master/20250702/CUST_CDC_20250702.ctl</code></a></td><td class='n'>1</td><td class='n'>76</td></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250701/CUST_CDC_20250701.dat'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250701/CUST_CDC_20250701.dat</code></a></td><td class='n'>31</td><td class='n'>5248</td></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250702/CUST_CDC_20250702.dat'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.LANDING/customer_master/20250702/CUST_CDC_20250702.dat</code></a></td><td class='n'>31</td><td class='n'>5244</td></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records/part-00000.json'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250701/records/part-00000.json</code></a></td><td class='n'>30</td><td class='n'>15268</td></tr>
+<tr><td><a href='work/target/stages/CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250702/records/part-00000.json'><code>@CLOUDERA_STORE_ANALYTICS.PUBLIC.REJECT/customer_master/20250702/records/part-00000.json</code></a></td><td class='n'>30</td><td class='n'>15253</td></tr>
+</table>
+<h2>Input data</h2><table><tr><th>table</th><th>role</th><th>read by</th><th>rows</th><th>origin</th><th>DDL</th></tr>
+<tr><td><code>synth_audit.job_run_log</code></td><td>input</td><td>S018</td><td class='n'>120</td><td>generated</td><td>sql/ddl/audit/500_audit_tables.hql:41</td></tr>
+</table><p class='sub'>Generated with seed 1, 40 rows per table and partition; files in <code>data/input/</code>. Put a CSV or JSON lines file at <code>&lt;workdir&gt;/t2/data/&lt;db.table&gt;.csv</code> to use your own rows for a table.</p>
+<details><summary>Values taken from the code for the generated data</summary><pre>{
+ &quot;name&quot;: [
+  &quot;DOUBLE&quot;,
+  &quot;FLOAT&quot;,
+  &quot;HADOOP_USER_NAME&quot;,
+  &quot;SA_SUBMITTED_BY&quot;,
+  &quot;STRING&quot;,
+  &quot;end_date&quot;,
+  &quot;end_ts&quot;,
+  &quot;load_ts&quot;,
+  &quot;start_date&quot;,
+  &quot;start_ts&quot;
+ ],
+ &quot;lowered&quot;: [
+  &quot;false&quot;,
+  &quot;no&quot;,
+  &quot;none&quot;,
+  &quot;null&quot;,
+  &quot;off&quot;,
+  &quot;on&quot;,
+  &quot;true&quot;,
+  &quot;yes&quot;,
+  &quot;~&quot;
+ ],
+ &quot;unit&quot;: [
+  &quot;fiscal_period&quot;,
+  &quot;period&quot;
+ ],
+ &quot;__name__&quot;: [
+  &quot;AnalysisException&quot;,
+  &quot;ParseException&quot;,
+  &quot;Py4JJavaError&quot;
+ ],
+ &quot;marker&quot;: [
+  &quot;&quot;
+ ],
+ &quot;line&quot;: [
+  &quot;&quot;
+ ],
+ &quot;col1&quot;: [
+  &quot;v1&quot;
+ ],
+ &quot;col2&quot;: [
+  &quot;v2&quot;
+ ],
+ &quot;value&quot;: [
+  &quot;&quot;,
+  &quot;NULL&quot;,
+  &quot;spark.extra_conf&quot;
+ ],
+ &quot;not&quot;: [
+  &quot;&quot;
+ ],
+ &quot;sale_dt&quot;: [
+  &quot;2024-01-15&quot;
+ ],
+ &quot;cast&quot;: [
+  &quot;date&quot;,
+  &quot;list&quot;
+ ],
+ &quot;table_name&quot;: [
+  &quot;TABLE_METADATA&quot;
+ ],
+ &quot;text&quot;: [
+  &quot;.&quot;,
+  &quot;..&quot;,
+  &quot;0&quot;,
+  &quot;1&quot;,
+  &quot;CRITICAL&quot;,
+  &quot;DEBUG&quot;,
+  &quot;ERROR&quot;,
+  &quot;INFO&quot;,
+  &quot;NOTSET&quot;,
+  &quot;WARNING&quot;,
+  &quot;false&quot;,
+  &quot;n&quot;,
+  &quot;no&quot;,
+  &quot;off&quot;,
+  &quot;on&quot;,
+  &quot;true&quot;,
+  &quot;y&quot;,
+  &quot;yes&quot;
+ ],
+ &quot;business_dt&quot;: [
+  &quot;2024-01-15&quot;
+ ],
+ &quot;snapshot_month&quot;: [
+  &quot;2024-01&quot;
+ ],
+ &quot;fiscal_period_id&quot;: [
+  &quot;FY2023P12&quot;
+ ],
+ &quot;ingest_hour&quot;: [
+  &quot;03&quot;
+ ],
+ &quot;col&quot;: [
+  &quot;a&quot;,
+  &quot;b&quot;,
+  &quot;value&quot;
+ ],
+ &quot;key&quot;: [
+  &quot;core&quot;,
+  &quot;features&quot;,
+  &quot;fetchsize&quot;,
+  &quot;lookback_days&quot;,
+  &quot;mart&quot;,
+  &quot;min_expected_rows&quot;,
+  &quot;num_partitions&quot;,
+  &quot;spark.app.name&quot;,
+  &quot;spark.master&quot;,
+  &quot;spark.submit.deployMode&quot;,
+  &quot;stage&quot;
+ ],
+ &quot;kind&quot;: [
+  &quot;code&quot;,
+  &quot;hint&quot;,
+  &quot;ident&quot;,
+  &quot;number&quot;,
+  &quot;punct&quot;,
+  &quot;quoted&quot;,
+  &quot;string&quot;,
+  &quot;table&quot;,
+  &quot;view&quot;
+ ],
+ &quot;layer&quot;: [
+  &quot;raw&quot;
+ ],
+ &quot;word&quot;: [
+  &quot;CHAR&quot;,
+  &quot;VARCHAR&quot;
+ ],
+ &quot;class_name&quot;: [
+  &quot;CharType&quot;,
+  &quot;VarcharType&quot;
+ ],
+ &quot;format&quot;: [
+  &quot;submit&quot;
+ ],
+ &quot;flag&quot;: [
+  &quot;skip_add_jar&quot;
+ ],
+ &quot;char&quot;: [
+  &quot;&quot;,
+  &quot;, &quot;,
+  &quot;`&quot;
+ ],
+ &quot;first&quot;: [
+  &quot;ALTER&quot;,
+  &quot;ANALYZE&quot;,
+  &quot;CACHE&quot;,
+  &quot;COMPUTE&quot;,
+  &quot;CREATE&quot;,
+  &quot;DELETE&quot;,
+  &quot;DESC&quot;,
+  &quot;DESCRIBE&quot;,
+  &quot;DROP&quot;,
+  &quot;EXPLAIN&quot;,
+  &quot;FROM&quot;,
+  &quot;INSERT&quot;,
+  &quot;INVALIDATE&quot;,
+  &quot;LOAD&quot;,
+  &quot;MERGE&quot;,
+  &quot;MSCK&quot;,
+  &quot;REFRESH&quot;,
+  &quot;RESET&quot;,
+  &quot;SELECT&quot;,
+  &quot;SET&quot;,
+  &quot;SHOW&quot;,
+  &quot;TABLE&quot;,
+  &quot;TRUNCATE&quot;,
+  &quot;UNCACHE&quot;,
+  &quot;UPDATE&quot;,
+  &quot;VALUES&quot;
+ ],
+ &quot;prefix&quot;: [
+  &quot;hiveconf:&quot;,
+  &quot;hivevar:&quot;
+ ],
+ &quot;database&quot;: [
+  &quot;hive.databases&quot;
+ ],
+ &quot;severity&quot;: [
+  &quot;ERROR&quot;
+ ],
+ &quot;publish_mode&quot;: [
+  &quot;auto&quot;,
+  &quot;rewrite&quot;
+ ],
+ &quot;compression&quot;: [
+  &quot;gzip&quot;
+ ],
+ &quot;file_format&quot;: [
+  &quot;avro&quot;,
+  &quot;csv_quoted&quot;,
+  &quot;delimited&quot;,
+  &quot;fixed_width&quot;,
+  &quot;json&quot;
+ ],
+ &quot;op&quot;: [
+  &quot;D&quot;,
+  &quot;I&quot;,
+  &quot;U&quot;
+ ],
+ &quot;gender_cd&quot;: [
+  &quot;F&quot;,
+  &quot;M&quot;,
+  &quot;U&quot;,
+  &quot;X&quot;
+ ],
+ &quot;loyalty_tier&quot;: [
+  &quot;BASIC&quot;,
+  &quot;GOLD&quot;,
+  &quot;PLATINUM&quot;,
+  &quot;SILVER&quot;
+ ],
+ &quot;country_cd&quot;: [
+  &quot;CA&quot;,
+  &quot;US&quot;
+ ],
+ &quot;marketing_opt_in&quot;: [
+  &quot;N&quot;,
+  &quot;Y&quot;
+ ],
+ &quot;partition_scheme&quot;: [
+  &quot;hourly&quot;,
+  &quot;snapshot&quot;
+ ],
+ &quot;fmt&quot;: [
+  &quot;%Y%m%d&quot;,
+  &quot;%Y-%m-%d&quot;
+ ],
+ &quot;file_pattern&quot;: [
+  &quot;pos_transactions&quot;
+ ],
+ &quot;controlrecord&quot;: [
+  &quot;business_date&quot;,
+  &quot;feed_code&quot;,
+  &quot;generated_ts&quot;,
+  &quot;md5&quot;,
+  &quot;record_count&quot;
+ ]
+}</pre></details>
+<h2>Artifacts</h2><ul><li><code>plan.json</code>: steps, jobs, arguments, tables</li><li><code>data/input/</code>: the input both sides loaded</li><li><code>data/files/</code>: the files delivered to both sides</li><li><code>outputs/source/&lt;run&gt;/</code> and <code>outputs/target/&lt;run&gt;/</code>: every compared table after each run date (<code>.jsonl</code> rows, <code>.schema.json</code> types)</li><li><code>logs/</code>: every job run on both sides</li><li><code>report.json</code>: this report as data</li></ul>
+</main></body></html>
