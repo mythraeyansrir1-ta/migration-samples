@@ -1,0 +1,12 @@
+# dev environment, read by lakeio.get_config (keys override the code defaults)
+data_mart_name: SYNTH_MART
+sql_server_host: sqlsrv-mart-dev.synthcorp.invalid
+sql_server_db: SynthIQ_Dev
+oracle_host: ora-ledger-dev.synthcorp.invalid
+impala_host: impala-dev.synthcorp.invalid
+vault_folder: synthmart/dev
+service_user: svc_synthmart_dev
+# protected ids (secure_ids): dev extracts arrive in clear
+ids_encrypted: false
+credential_provider: jceks://hdfs/user/svc_synthmart_dev/keys/synth-ids.jceks
+ids_key_alias: synth.ids.key

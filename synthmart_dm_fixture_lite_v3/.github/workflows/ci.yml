@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DRY_RUN: "1"
+  SQL_ENVIRONMENT: dev
+  PIP_INDEX_URL: https://pypi.synthcorp.invalid/simple
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.7", "3.8"]
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: "8"
+      - name: install
+        run: make dev
+      - name: lint
+        run: make lint
+      - name: test
+        run: make test
+      - name: schema dependency scan
+        run: python3 find_schema_dependencies.py --root . --out schema_dependencies_output.csv --quiet
+      - uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false

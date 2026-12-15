@@ -1,0 +1,13 @@
+# prod environment - changes need a CAB ticket
+data_mart_name: SYNTH_MART
+sql_server_host: sqlsrv-mart-prod.synthcorp.invalid
+sql_server_db: SynthIQ
+oracle_host: ora-ledger-prod.synthcorp.invalid
+impala_host: impala-prod.synthcorp.invalid
+vault_folder: synthmart/prod
+service_user: svc_synthmart_prod
+# protected ids (secure_ids): core banking encrypts cust_id at source; the synth_decrypt_id UDF reads the key
+# from this keystore (owned by the security team, rotated yearly - the alias carries the key version)
+ids_encrypted: true
+credential_provider: jceks://hdfs/user/svc_synthmart_prod/keys/synth-ids.jceks
+ids_key_alias: synth.ids.key.v2
